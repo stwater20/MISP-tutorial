@@ -1,0 +1,6 @@
+PASS partner org + User-role account ready: SecTools Partner Lab (local), role_id=3
+PASS sharing group ready: SecTools Lab Trust Circle (SecTools Lab + partner)
+PASS partner visibility — your organisation only (0): hidden
+PASS partner visibility — this community only (1): visible
+PASS partner visibility — sharing group (4): visible
+PASS partner can read the community event but cannot edit it; temporary key deleted

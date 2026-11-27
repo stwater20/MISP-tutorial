@@ -1,0 +1,4 @@
+PASS dump: /backups/misp-20261127T105834Z.sql.gz (119322944 bytes, --single-transaction)
+PASS restore: dump loaded into new database misp_restore_drill
+PASS row counts match: events=6, attributes=14, objects=2, tags=84, organisations=2, correlation_values=1
+PASS restored training event found by UUID: 99f6f54e…

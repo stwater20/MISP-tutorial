@@ -1,0 +1,6 @@
+SERVICE        IMAGE                                          STATUS                        PORTS
+db             ghcr.io/mariadb/mariadb:10.11.20               Up About a minute (healthy)   3306/tcp
+misp-core      ghcr.io/misp/misp-docker/misp-core:v2.5.53     Up About a minute (healthy)   
+misp-modules   ghcr.io/misp/misp-docker/misp-modules:v3.1.6   Up About a minute (healthy)   
+misp-nginx     ghcr.io/misp/misp-docker/misp-nginx:v2.5.53    Up 5 seconds (healthy)        8443/tcp, 127.0.0.1:18081->8080/tcp
+redis          ghcr.io/valkey-io/valkey:7.2.16                Up About a minute (healthy)   6379/tcp

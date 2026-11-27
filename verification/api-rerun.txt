@@ -1,0 +1,8 @@
+PASS taxonomies, galaxies + object templates loaded locally; tlp taxonomy enabled
+PASS write/read: event + 4 attributes + domain-ip object (reused)
+PASS context: tlp:clear tag + ATT&CK galaxy cluster Phishing - T1566
+PASS correlation: 192.0.2.10 links the case to the follow-up event
+PASS rerun: fixed UUID keeps one event
+PASS publish + to_ids search: 3 detection-ready attributes; login.example stays context-only
+PASS STIX 2.1 export: report + indicator + attack-pattern; objects=25
+RESULT {"event_uuid": "99f6f54e-d6ce-5b2a-bea3-bdbf6fda1b87", "follow_up_uuid": "91201a08-fffe-5d52-8548-deba87937598", "stix_objects": 25}

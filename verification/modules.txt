@@ -1,0 +1,4 @@
+PASS background workers alive: cache=5, default=5, email=5, prio=5, scheduler=1, update=1
+PASS misp-modules reachable from misp-core: 1 enabled module(s) listed
+PASS enrichment module round trip: valid rule accepted, broken rule rejected
+PASS warninglists: 232 shipped, 0 enabled before this run; after enabling RFC 5735 + RFC 6761, both training values are flagged as reserved

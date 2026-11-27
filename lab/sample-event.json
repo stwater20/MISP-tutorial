@@ -1,0 +1,17 @@
+{
+  "Event": {
+    "uuid": "REPLACED-PER-RUN",
+    "info": "SecTools Lab — 匯入練習：MISP JSON（虛構）",
+    "date": "2026-11-27",
+    "distribution": "0",
+    "threat_level_id": "3",
+    "analysis": "2",
+    "Tag": [{"name": "tlp:clear"}],
+    "Attribute": [
+      {"type": "domain", "category": "Network activity", "value": "import-check.example", "to_ids": false,
+       "comment": "Reserved example domain for the import exercise; not a real indicator."},
+      {"type": "ip-dst", "category": "Network activity", "value": "198.51.100.23", "to_ids": true,
+       "comment": "RFC 5737 documentation address."}
+    ]
+  }
+}

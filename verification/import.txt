@@ -1,0 +1,3 @@
+PASS MISP JSON import: new event ee1e116d… with 2 attributes + tlp:clear
+PASS STIX 2.1 import: report 3ea222cd… became event 4; indicator stix-import.example present
+RESULT {"misp_json_event": "ee1e116d-cea0-4be6-9fb9-0b2416f97858", "stix_event": "3ea222cd-af40-4144-b32b-669cb3ecc756"}
