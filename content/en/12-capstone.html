@@ -1,0 +1,49 @@
+<section id="capstone-goal">
+  <h2>Complete one traceable intelligence handoff</h2>
+  <p>Work through the fictional SecTools Lab case from incoming report to delivery. At each stage, record what you did and how another analyst can verify the result.</p>
+</section>
+<section id="stage-receive">
+  <h2>Intake and scoping</h2>
+  <p>Capture who supplied the information, when it was observed, what the business or security question is, and the permitted audience. In this case, partners need to check recent mail or proxy logs. Document source constraints and the planned review date before preparing the Event.</p>
+  <p><strong>Acceptance check.</strong> The handoff identifies an audience, expected action, time window, and owner.</p>
+</section>
+<section id="stage-model">
+  <h2>Model the Event</h2>
+  <p>Create a descriptive title and observation date. Begin with organization-only Distribution. Record the domain, IP, sender, and hash as Attributes, and use a <code>domain-ip</code> Object to describe the observed relationship.</p>
+  <div class="table-wrap"><table><thead><tr><th>Check</th><th>Acceptance condition</th></tr></thead><tbody>
+    <tr><td>Type and category</td><td>The role of each value is explicit, including source or destination for IPs.</td></tr>
+    <tr><td>Detection flags</td><td>Each flag has a reason and has been reviewed for false-positive risk.</td></tr>
+    <tr><td>Comments</td><td>Another analyst can trace each observation to its source.</td></tr>
+    <tr><td>Sharing scope</td><td>Private hostnames and personal identifiers are outside the handoff unless explicitly permitted.</td></tr>
+  </tbody></table></div>
+</section>
+<section id="stage-context">
+  <h2>Add context and assess false positives</h2>
+  <ul>
+    <li>Apply TLP and the Phishing T1566 ATT&amp;CK cluster when the evidence supports it.</li>
+    <li>Review the Related Events match for <code>192.0.2.10</code>. State that the common IP is a lead and record the remaining questions.</li>
+    <li>Check Warninglists. After enabling RFC 5735 and RFC 6761 lists, the reserved IP and domain should be flagged. In a real event, review the match reason before using the value for detection.</li>
+    <li>Summarize known facts, uncertainty, and recommended action in an Event Report.</li>
+  </ul>
+</section>
+<section id="stage-verify">
+  <h2>Check the stored and exported results</h2>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 verify.py
+docker compose exec -T misp-core python3 &lt; pymisp-check.py</code></pre></div>
+  <p>Confirm the detection query includes only the intended set. The recorded STIX 2.1 export includes <code>report</code>, <code>indicator</code>, and <code>attack-pattern</code>. Keep the relevant verification output with the handoff.</p>
+</section>
+<section id="stage-share">
+  <h2>Review, share, and collect feedback</h2>
+  <ol class="steps">
+    <li><h3>Have a Publisher review the Event</h3><p>Check source restrictions, the detection flags, comments, and the intended scope.</p></li>
+    <li><h3>Select the intended Sharing Group</h3><p>For this exercise, use the agreed SecTools Lab Trust Circle.</p></li>
+    <li><h3>Verify from the recipient’s view</h3><p>Check expected readers, a reader outside the intended scope, and edit permissions with authorized lab accounts. See <a href="09-sharing-security.html#sharing-proof">the single-instance test and its limits</a>.</p></li>
+    <li><h3>Request observations and false-positive reports</h3><p>Give partners a way to respond and set a review date.</p></li>
+  </ol>
+</section>
+<section id="stage-handover">
+  <h2>Leave a handoff record</h2>
+  <p>Record the Event UUID, the group or recipient, the evidence references, the number of Sightings, and the unresolved issues. Name the next owner and review date. If a detail changes, update the existing Event and report so recipients can follow one record of the case.</p>
+  <div class="note"><strong>Final acceptance check</strong><p>A second analyst can find the Event, retrace the evidence, explain its visibility, and continue the investigation without relying on the person who created it.</p></div>
+  <p><a href="13-verification.html">Review the lab evidence</a></p>
+</section>

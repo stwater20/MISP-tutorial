@@ -2,13 +2,13 @@
 
 由 [SecTools.tw](https://sectools.tw/?utm_source=misp-tutorial&utm_medium=referral&utm_campaign=misp-handbook&utm_content=readme) 維護的繁體中文原創教學網站。姊妹作：[OpenCTI 繁體中文實戰手冊](https://octi-zh.sectools.tw/)。
 
-**正式網站：[misp-zh.sectools.tw](https://misp-zh.sectools.tw/)**
+**正式網站：[繁體中文](https://misp-zh.sectools.tw/) · [English](https://misp-zh.sectools.tw/en/)**
 
-以完整可閱讀的章節，串起情資分享觀念、Docker 部署、資料模型、事件建模、Feed 與 Modules、分析、REST API／PyMISP、分享權限、維運及驗證。各章以虛構分析師小安的故事串起，讀起來像一段完整的學習旅程。首頁按任務提供入口，章節使用高對比閱讀版面與章內目錄。全站搜尋可直接開啟段落，實測終端輸出保留為可搜尋文字。
+以完整可閱讀的章節，串起情資分享觀念、Docker 部署、資料模型、事件建模、Feed 與 Modules、分析、REST API／PyMISP、分享權限、維運及驗證。各章以虛構分析師小安的案例串起，英文版保留章節、實驗步驟與查驗重點。首頁按任務提供入口，章節使用高對比閱讀版面與章內目錄。全站搜尋可直接開啟段落，實測終端輸出保留為可搜尋文字。
 
 ## 內容與版本
 
-目前 15 篇教學、官方文件導讀與實測紀錄，包含可下載的 Compose、MISP JSON／STIX 2.1 範例與 Python 驗證程式。手冊版本以根目錄 `VERSION` 為準；每頁顯示手冊版本、MISP 版本及日期，更新紀錄位於[版本與實測頁](https://misp-zh.sectools.tw/chapters/13-verification.html#release-history)。
+繁中與英文版各有 15 篇教學、官方文件導讀與實測紀錄，包含可下載的 Compose、MISP JSON／STIX 2.1 範例與 Python 驗證程式。手冊版本以根目錄 `VERSION` 為準；每頁顯示手冊版本、MISP 版本及日期，更新紀錄位於[版本與實測頁](https://misp-zh.sectools.tw/chapters/13-verification.html#release-history)。
 
 2026-11-27 本機實測 MISP：`2.5.53`（misp-modules `3.1.6`、PyMISP `3.0.0`）。已驗證：
 
@@ -44,10 +44,10 @@ python3 -m http.server 4173 --bind 127.0.0.1
 開啟 `http://127.0.0.1:4173/`，修改後重新整理。
 
 - `content/chapters.json`：章節順序、標題、SEO 說明。
-- `content/*.html`：文章來源，`{{evidence:xxx.txt}}` 會在建置時嵌入 `verification/` 的實測輸出。不要直接改 `chapters/` 的生成頁。
+- `content/*.html` 與 `content/en/*.html`：繁中與英文來源。`{{evidence:xxx.txt}}` 會在建置時嵌入 `verification/` 的實測輸出。新增或調整章節時，兩個語言的 slug 和段落錨點應一致。不要直接改 `chapters/` 和 `en/` 的生成頁。
 - `assets/style.css`：首頁、章節、互動示意與響應式樣式。資產網址由 build.py 自動加上內容雜湊。
 - `assets/app.js`：段落搜尋、手機目錄、已讀進度、互動示意與程式碼複製。
-- `scripts/build.py`：產生首頁、章節、搜尋索引、canonical、JSON-LD、sitemap 與 robots。
+- `scripts/build.py`：產生兩種語言的首頁、章節、政策頁、搜尋索引、canonical、hreflang、JSON-LD、sitemap 和 robots。
 - `scripts/check.py`：檢查連結、錨點、ID、metadata、版本、頁尾與機密值外洩。
 - `verification/`：公開的去識別化測試紀錄，不能放憑證。
 
@@ -72,3 +72,7 @@ UTM 只提供歸因標記；本站沒有新增追蹤程式或 Cookie。SEO 包�
 每頁提供維護宣言與官方入口：[MISP 官方網站](https://www.misp-project.org/)、[官方文件](https://www.misp-project.org/documentation/)、[官方 GitHub](https://github.com/MISP/MISP)。
 
 本網站是獨立教學資源，非 MISP Project 或 CIRCL 官方網站。相關商標屬各自權利人。
+
+## 隱私權、網站聲明與授權
+
+手冊頁尾連結到[隱私權政策](https://misp-zh.sectools.tw/privacy.html)與[網站聲明及授權](https://misp-zh.sectools.tw/disclaimer.html)。原創教材採 CC BY-SA 4.0，原創程式及技術範例採 MIT。第三方素材、MISP 介面截圖及品牌標誌不在授權範圍內，詳見 [LICENSE](LICENSE) 與 [MIT 授權全文](LICENSE-MIT)。

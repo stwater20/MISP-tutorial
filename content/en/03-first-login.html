@@ -1,0 +1,40 @@
+<section id="login-goal">
+  <h2>A login page is the first checkpoint</h2>
+  <p>Once all five containers are healthy, confirm that the site serves a login page, the administrator can create a session, the API accepts an Auth key, and background workers are running. The checks exercise separate parts of the stack.</p>
+</section>
+<section id="first-browser">
+  <h2>Sign in through the browser</h2>
+  <ol class="steps">
+    <li><h3>Open the local lab</h3><p>Browse to <code>http://localhost:18081</code>. Before sign-in, the application redirects to <code>/users/login</code>.</p></li>
+    <li><h3>Read your local credentials</h3><p>In a local editor, open <code>lab/.env</code> and find <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code>. Keep these out of terminal recordings and screenshots.</p></li>
+    <li><h3>Confirm the identity after signing in</h3><p>Check that you are signed in as the expected user in <code>SecTools Lab</code>. Use the credentials generated for your own lab.</p></li>
+  </ol>
+  <figure class="ui-figure login-figure">
+    <a href="../assets/screenshots/misp-login.jpg" aria-label="Open the full-size MISP login screenshot"><img src="../assets/screenshots/misp-login.jpg" alt="The MISP login form shows empty Email and Password fields and a Login button." width="580" height="440" loading="lazy"></a>
+    <figcaption><strong>Local login page.</strong> MISP asks for an email and password before opening the application.<span>MISP 2.5.53 · 2026-12-02</span></figcaption>
+  </figure>
+  <p>The lab sets <code>DISABLE_PRINTING_PLAINTEXT_CREDENTIALS=true</code> to suppress generated credentials in the container logs.</p>
+</section>
+<section id="http-check">
+  <h2>Reproduce the login and API checks</h2>
+  <p><a href="../lab/http-check.py">http-check.py</a> reads the local environment and connects to the loopback-bound lab. Run it from the <code>lab</code> directory.</p>
+  <div class="terminal"><div class="terminal-title">Host terminal</div><pre><code>python3 http-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded HTTP, session, and API output</div><pre><code>{{evidence:http.txt}}</code></pre></div>
+  <p>The script checks the redirect and CSRF-protected password login. It reads back the authenticated role and organization, then tests the separate Auth key against <code>/servers/getVersion</code>.</p>
+</section>
+<section id="diagnostics">
+  <h2>Inspect server diagnostics</h2>
+  <p>Open <strong>Administration → Server Settings &amp; Maintenance</strong>. In <strong>Overview</strong>, review the flagged settings. In <strong>Diagnostics</strong>, inspect paths, permissions, database status, and dependencies. In <strong>Workers</strong>, confirm that the processes for the expected queues are active.</p>
+  <p>A local lab may have mail or HTTPS settings left unused. Resolve warnings according to the deployment’s purpose. Remove private paths, endpoints, and credentials before sharing diagnostic output.</p>
+</section>
+<section id="workers-check">
+  <h2>Verify workers and module connectivity</h2>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 modules-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded workers, modules, and Warninglist output</div><pre><code>{{evidence:modules.txt}}</code></pre></div>
+  <p>The first line reports live workers by queue. This lab script also enables two module settings and two Warninglists. If a required queue has zero workers, compare the Diagnostics view with Supervisor messages in the core logs.</p>
+</section>
+<section id="login-done">
+  <h2>Deployment acceptance checklist</h2>
+  <ul><li>All five services are healthy and nginx binds to localhost.</li><li>Password login works and the session resolves to the expected organization.</li><li>The Auth key returns MISP 2.5.53 from the recorded lab configuration.</li><li>Required queues have live workers.</li></ul>
+  <p><a href="04-data-model.html">Continue to the data model</a> · <a href="https://www.misp-project.org/openapi/">MISP OpenAPI</a> · <a href="https://www.circl.lu/doc/misp/administration/">MISP administration guide</a></p>
+</section>

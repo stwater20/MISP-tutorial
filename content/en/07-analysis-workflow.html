@@ -1,0 +1,44 @@
+<section id="analysis-goal">
+  <h2>From shared values to a useful assessment</h2>
+  <p>Two Events in the lab share a destination address. That gives An a place to investigate. It could represent a linked incident, reused infrastructure, or a coincidence. Keep the observation separate from the conclusion.</p>
+</section>
+<section id="question-first">
+  <h2>Write the question before following links</h2>
+  <div class="question-list">
+    <div><span>Time</span><p>When did the two observations occur? Do their windows overlap in a way that matters?</p></div>
+    <div><span>Sources</span><p>Were they independent reports or copies of the same original source?</p></div>
+    <div><span>Other evidence</span><p>Do hashes, mail headers, delivery patterns, or hosting details support the same explanation?</p></div>
+    <div><span>Purpose</span><p>Will the reader triage alert volume, hunt for evidence, or decide how widely to share?</p></div>
+  </div>
+  <p>Leave a reproducible trail: search parameters, relevant Event UUIDs, time windows, reasons for excluding noisy values, and outstanding questions.</p>
+</section>
+<section id="warninglists">
+  <h2>Use Warninglists to spot possible false positives</h2>
+  <p>Warninglists flag values such as shared services, reserved addresses, or special-use domains. A match calls for review. It does not resolve maliciousness by itself.</p>
+  <div class="terminal" data-output><div class="terminal-title">Recorded Warninglist result</div><pre><code>PASS warninglists: 232 shipped, 0 enabled before this run; after enabling RFC 5735 + RFC 6761, both training values are flagged as reserved</code></pre></div>
+  <p>The fictional address and domain should be flagged once the lists are enabled. Decide whether to keep a matched value as context, clear its detection flag, or apply an export filter such as <code>enforceWarninglist</code>.</p>
+</section>
+<section id="sightings">
+  <h2>Use Sightings to capture feedback</h2>
+  <p>A Sighting records that a consumer observed a value, considered it a false positive, or considers it expired, depending on the type used. Record an observation time and appropriate source so others can interpret it.</p>
+  <p>Ask partners to report sightings from their own telemetry. Repeated reports from the same source may represent one underlying observation. The <a href="13-verification.html#pymisp-proof">PyMISP check</a> adds a Sighting on each run and verifies it by reading back the result.</p>
+</section>
+<section id="decay">
+  <h2>Reassess stale indicators</h2>
+  <p>Freshness depends on the category of data and how fast it changes. A leased IP or a throwaway domain may need review sooner than a file hash. A Decaying Model applies configurable scoring over time. Use the score to inform review or export decisions.</p>
+  <p>Before enabling decay-based filtering, confirm the selected model, threshold, and expected treatment of fresh and old Attributes on a known dataset. This handbook’s lab does not verify production decay policies.</p>
+</section>
+<section id="attack-mapping">
+  <h2>Map observed behavior to ATT&amp;CK</h2>
+  <p>In the example, the evidence supports the use of phishing as an initial-access behavior, so the Event carries T1566. A technique mapping describes observed behavior. Attribution and sub-technique claims need their own evidence.</p>
+  <p>Include the reason for the mapping in an Event Report or comment so someone else can reach the same conclusion.</p>
+</section>
+<section id="deliver">
+  <h2>Write an assessment others can act on</h2>
+  <ol class="steps">
+    <li><h3>State what you observed</h3><p>Give the source, timing, and shared values, with links to evidence the recipient can access.</p></li>
+    <li><h3>State what remains uncertain</h3><p>Report that the example’s common IP alone does not establish that the same actor was involved.</p></li>
+    <li><h3>Propose a bounded action</h3><p>Specify the dataset, date range, review date, and how to report a new sighting or suspected false positive.</p></li>
+  </ol>
+  <p><a href="https://github.com/MISP/misp-warninglists">MISP Warninglists</a> · <a href="https://www.circl.lu/doc/misp/sightings/">Official Sightings guide</a> · <a href="https://www.circl.lu/doc/misp/decaying-models/">Decaying Models</a></p>
+</section>

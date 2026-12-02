@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP Feeds, Modules, Import, and Export | SecTools.tw</title>
+  <meta name="description" content="Choose a data source, import MISP JSON or STIX 2.1, check a module, and select an export format for downstream use.">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/en/chapters/06-feeds-modules.html">
+  <link rel="alternate" hreflang="zh-Hant" href="https://misp-zh.sectools.tw/chapters/06-feeds-modules.html">
+  <link rel="alternate" hreflang="en" href="https://misp-zh.sectools.tw/en/chapters/06-feeds-modules.html">
+  <link rel="alternate" hreflang="x-default" href="https://misp-zh.sectools.tw/chapters/06-feeds-modules.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:site_name" content="MISP Hands-on Handbook">
+  <meta property="og:title" content="MISP Feeds, Modules, Import, and Export">
+  <meta property="og:description" content="Choose a data source, import MISP JSON or STIX 2.1, check a module, and select an export format for downstream use.">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/en/chapters/06-feeds-modules.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/style.css?v=f9ec92d6a7">
+  <script src="../../assets/app.js?v=af3f4dd4f2" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP Feeds, Modules, Import, and Export", "headline": "MISP Feeds, Modules, Import, and Export", "description": "Choose a data source, import MISP JSON or STIX 2.1, check a module, and select an export format for downstream use.", "url": "https://misp-zh.sectools.tw/en/chapters/06-feeds-modules.html", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.2.0"}</script>
+</head>
+<body data-prefix="../" data-page="06-feeds-modules" data-search-index="../../assets/search-index.en.json">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>Handbook</span></span>
+    </a>
+    <nav class="header-nav" aria-label="Main navigation">
+      <a href="../index.html#roadmap">Learning path</a>
+      <a href="../chapters/13-verification.html">Test evidence</a>
+      <a href="../chapters/14-official-reference.html">Reference</a>
+      <a href="../index.html#about-sectools">About SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>Search</span><kbd>/</kbd></button>
+      <a class="language-switch button secondary" href="../../chapters/06-feeds-modules.html" hreflang="zh-Hant" lang="zh-Hant" data-language-switch>繁中</a>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>Chapters</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="Handbook chapters"><div class="sidebar-group"><p>Getting started and deployment</p><a href="00-introduction.html">
+  <span>Start here</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="Read">✓</span>
+</a><a href="01-architecture.html">
+  <span>Architecture and prerequisites</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="Read">✓</span>
+</a><a href="02-docker.html">
+  <span>Docker installation</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="Read">✓</span>
+</a><a href="03-first-login.html">
+  <span>First login and verification</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Event modeling and analysis</p><a href="04-data-model.html">
+  <span>The data model and to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="Read">✓</span>
+</a><a href="05-first-event.html">
+  <span>Create and correlate an event</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="Read">✓</span>
+</a><a href="07-analysis-workflow.html">
+  <span>Analysis, sightings, and delivery</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Integration and automation</p><a href="06-feeds-modules.html" aria-current="page">
+  <span>Feeds, modules, and imports</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="Read">✓</span>
+</a><a href="08-api-automation.html">
+  <span>REST API and Python automation</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Sharing and operations</p><a href="09-sharing-security.html">
+  <span>Sharing, permissions, and security</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="Read">✓</span>
+</a><a href="10-operations.html">
+  <span>Backup, upgrades, and monitoring</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="Read">✓</span>
+</a><a href="11-troubleshooting.html">
+  <span>Troubleshooting checklist</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Practice, evidence, and reference</p><a href="12-capstone.html">
+  <span>End-to-end practice</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="Read">✓</span>
+</a><a href="13-verification.html">
+  <span>Test evidence and releases</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="Read">✓</span>
+</a><a href="14-official-reference.html">
+  <span>Official documentation index</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="Read">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Handbook chapters"><div class="sidebar-group"><p>Getting started and deployment</p><a href="00-introduction.html">
+  <span>Start here</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="Read">✓</span>
+</a><a href="01-architecture.html">
+  <span>Architecture and prerequisites</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="Read">✓</span>
+</a><a href="02-docker.html">
+  <span>Docker installation</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="Read">✓</span>
+</a><a href="03-first-login.html">
+  <span>First login and verification</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Event modeling and analysis</p><a href="04-data-model.html">
+  <span>The data model and to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="Read">✓</span>
+</a><a href="05-first-event.html">
+  <span>Create and correlate an event</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="Read">✓</span>
+</a><a href="07-analysis-workflow.html">
+  <span>Analysis, sightings, and delivery</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Integration and automation</p><a href="06-feeds-modules.html" aria-current="page">
+  <span>Feeds, modules, and imports</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="Read">✓</span>
+</a><a href="08-api-automation.html">
+  <span>REST API and Python automation</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Sharing and operations</p><a href="09-sharing-security.html">
+  <span>Sharing, permissions, and security</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="Read">✓</span>
+</a><a href="10-operations.html">
+  <span>Backup, upgrades, and monitoring</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="Read">✓</span>
+</a><a href="11-troubleshooting.html">
+  <span>Troubleshooting checklist</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Practice, evidence, and reference</p><a href="12-capstone.html">
+  <span>End-to-end practice</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="Read">✓</span>
+</a><a href="13-verification.html">
+  <span>Test evidence and releases</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="Read">✓</span>
+</a><a href="14-official-reference.html">
+  <span>Official documentation index</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="Read">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="../index.html">Handbook home</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">Learning path</a><span aria-hidden="true">/</span><span>Integration</span></nav>
+      <h1>MISP Feeds, Modules, Import, and Export</h1>
+      <p class="chapter-description">Choose a data source, import MISP JSON or STIX 2.1, check a module, and select an export format for downstream use.</p>
+      <div class="chapter-meta"><span>About 3 min</span><a href="13-verification.html#tested-environment">Lab MISP 2.5.53</a><span data-read-mark="06-feeds-modules" hidden>✓ Read</span></div>
+    </div>
+    <details class="mobile-toc"><summary>In this chapter</summary><nav class="chapter-toc" aria-label="Chapter sections"><a href="#flow-goal">Choose how data enters, changes, and leaves</a><a href="#feeds">Evaluate a feed before importing it</a><a href="#import">Import MISP JSON and STIX 2.1</a><a href="#modules">Check the module service and extension settings</a><a href="#export">Export only what the recipient needs</a></nav></details>
+    <div class="chapter-outcome"><strong>After this chapter, you can</strong><p>Choose between a feed, file import, enrichment module, or export for a real integration task.</p></div>
+    <article>
+      <section id="flow-goal">
+  <h2>Choose how data enters, changes, and leaves</h2>
+  <p>Feeds bring recurring data into the platform, file imports handle a particular bundle, modules can enrich or convert selected material, and exports move validated data to a recipient. Keep the origin and intended use visible at each step.</p>
+</section>
+<section id="feeds">
+  <h2>Evaluate a feed before importing it</h2>
+  <p>In <strong>Sync Actions → List Feeds</strong>, confirm the provider, format, update frequency, and permitted redistribution. MISP feeds contain structured Events. CSV and free-text feeds often require explicit field mapping and give you less context.</p>
+  <ol class="steps">
+    <li><h3>Review or preview</h3><p>Check a sample of dates, indicator types, source labeling, and false-positive risk. Review TLP and destination permissions before enabling a download.</p></li>
+    <li><h3>Choose cache or import</h3><p>Caching can make feed values available for correlation while limiting write volume. Importing creates local content and requires storage, distribution, and retention decisions.</p></li>
+    <li><h3>Verify the job and stored data</h3><p>Check the job status, fetch date, sample Events or Attributes, and unexpected duplication. External feed fetching was outside this local lab’s test scope.</p></li>
+  </ol>
+</section>
+<section id="import">
+  <h2>Import MISP JSON and STIX 2.1</h2>
+  <p>MISP JSON retains MISP-specific structures. STIX 2.1 supports interchange with other systems. After converting, compare type, values, scope, timestamps, and relationships with the source since formats can differ in what they represent.</p>
+  <p>Use the <a href="../../lab/sample-event.json">MISP JSON example</a> and <a href="../../lab/sample-bundle.json">STIX 2.1 example</a>. The lab checker generates fresh UUIDs and queries the results by UUID. Each run leaves two small training Events in the lab.</p>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 import-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded import output</div><pre><code>PASS MISP JSON import: new event ee1e116d… with 2 attributes + tlp:clear
+PASS STIX 2.1 import: report 3ea222cd… became event 4; indicator stix-import.example present
+RESULT {&quot;misp_json_event&quot;: &quot;ee1e116d-cea0-4be6-9fb9-0b2416f97858&quot;, &quot;stix_event&quot;: &quot;3ea222cd-af40-4144-b32b-669cb3ecc756&quot;}
+</code></pre></div>
+</section>
+<section id="modules">
+  <h2>Check the module service and extension settings</h2>
+  <p>The core service calls <code>misp-modules</code> on the internal network. In Server Settings &amp; Maintenance, check module reachability and the relevant enablement settings. An external enrichment service may need a separate API key and may receive the value you submit. Review those conditions before sending anything.</p>
+  <div class="terminal"><div class="terminal-title">Lab-only module and Warninglist check</div><pre><code>python3 modules-check.py</code></pre></div>
+  <p>The exercise checks an offline YARA syntax module with a valid and an invalid example. It verifies the round trip between core and modules without an external service. The script also enables two Warninglists. See the <a href="13-verification.html#modules-proof">recorded result</a>.</p>
+</section>
+<section id="export">
+  <h2>Export only what the recipient needs</h2>
+  <div class="table-wrap"><table><thead><tr><th>Format</th><th>When to use it</th><th>Verify</th></tr></thead><tbody>
+    <tr><td>MISP JSON</td><td>MISP-to-MISP handoff or source retention.</td><td>Event identity, attributes, objects, tags, and scope.</td></tr>
+    <tr><td>STIX 2.1</td><td>Interchange with compatible intelligence platforms.</td><td>Object types, relationships, timestamps, and conversion loss.</td></tr>
+    <tr><td>CSV or plain text</td><td>Controlled indicator lookup or import.</td><td>Required fields, deduplication, to_ids, and handling restrictions.</td></tr>
+    <tr><td>Detection rules or lists</td><td>Integration with detection platforms.</td><td>Types accepted, time filters, false positives, and how to retract an item.</td></tr>
+  </tbody></table></div>
+  <p>For a new consumer, compare a small expected set with its actual import before scheduling recurring jobs. <a href="https://www.misp-project.org/feeds/">MISP feeds</a> · <a href="https://misp.github.io/misp-modules/">Modules documentation</a> · <a href="https://github.com/MISP/misp-stix">MISP STIX tooling</a></p>
+</section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>Chapter completion</strong><p>Your reading progress is saved in this browser.</p></div>
+        <button class="button secondary" type="button" data-mark-read="06-feeds-modules" aria-pressed="false">Mark as read</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>This browser blocked storage. Reloading may clear this session’s progress.</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="Previous and next chapter">
+  <a href="05-first-event.html"><small>Previous chapter</small><strong>Create and correlate an event</strong></a>
+  <a href="07-analysis-workflow.html"><small>Next chapter</small><strong>Analysis, sightings, and delivery</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="Chapter sections"><p>In this chapter</p><a href="#flow-goal">Choose how data enters, changes, and leaves</a><a href="#feeds">Evaluate a feed before importing it</a><a href="#import">Import MISP JSON and STIX 2.1</a><a href="#modules">Check the module service and extension settings</a><a href="#export">Export only what the recipient needs</a></nav>
+    <div class="reading-progress" hidden><span>Reading progress</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="Reading progress">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../../assets/favicon.svg" alt="" width="32" height="32"><span>MISP Hands-on Handbook</span></a>
+      <p>An independent educational resource maintained by <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a>. <a href="../index.html#about-sectools">About us</a></p>
+      <p class="site-credit">Site planning <a href="https://stwater20.github.io/en/">Dr. Sheng-Shan Chen</a></p>
+      <p><span class="footer-version">Handbook v1.2.0</span> · MISP 2.5.53 · Updated <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="Project and official resources">
+      <a href="https://www.misp-project.org/">Official MISP website</a>
+      <a href="../chapters/14-official-reference.html">Official documentation index</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">Handbook source</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">Report an issue</a>
+      <a href="../chapters/13-verification.html#release-history">Release history</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI handbook (Chinese)</a>
+      <a href="../privacy.html">Privacy policy</a>
+      <a href="../disclaimer.html">Disclaimer and licensing</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">Search the handbook</h2><button class="button secondary" type="button" id="close-search" aria-label="Close search">✕</button></div>
+  <label for="search-input">Enter a keyword, command, or error</label>
+  <input id="search-input" type="search" placeholder="Try to_ids, Docker, or backup" autocomplete="off">
+  <div class="search-suggestions" aria-label="Suggested searches">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP Hands-on Handbook", "item": "https://misp-zh.sectools.tw/en/"}, {"@type": "ListItem", "position": 2, "name": "MISP Feeds, Modules, Import, and Export", "item": "https://misp-zh.sectools.tw/en/chapters/06-feeds-modules.html"}]}</script>
+</body>
+</html>

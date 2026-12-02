@@ -1,0 +1,36 @@
+<section id="flow-goal">
+  <h2>Choose how data enters, changes, and leaves</h2>
+  <p>Feeds bring recurring data into the platform, file imports handle a particular bundle, modules can enrich or convert selected material, and exports move validated data to a recipient. Keep the origin and intended use visible at each step.</p>
+</section>
+<section id="feeds">
+  <h2>Evaluate a feed before importing it</h2>
+  <p>In <strong>Sync Actions → List Feeds</strong>, confirm the provider, format, update frequency, and permitted redistribution. MISP feeds contain structured Events. CSV and free-text feeds often require explicit field mapping and give you less context.</p>
+  <ol class="steps">
+    <li><h3>Review or preview</h3><p>Check a sample of dates, indicator types, source labeling, and false-positive risk. Review TLP and destination permissions before enabling a download.</p></li>
+    <li><h3>Choose cache or import</h3><p>Caching can make feed values available for correlation while limiting write volume. Importing creates local content and requires storage, distribution, and retention decisions.</p></li>
+    <li><h3>Verify the job and stored data</h3><p>Check the job status, fetch date, sample Events or Attributes, and unexpected duplication. External feed fetching was outside this local lab’s test scope.</p></li>
+  </ol>
+</section>
+<section id="import">
+  <h2>Import MISP JSON and STIX 2.1</h2>
+  <p>MISP JSON retains MISP-specific structures. STIX 2.1 supports interchange with other systems. After converting, compare type, values, scope, timestamps, and relationships with the source since formats can differ in what they represent.</p>
+  <p>Use the <a href="../lab/sample-event.json">MISP JSON example</a> and <a href="../lab/sample-bundle.json">STIX 2.1 example</a>. The lab checker generates fresh UUIDs and queries the results by UUID. Each run leaves two small training Events in the lab.</p>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 import-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded import output</div><pre><code>{{evidence:import.txt}}</code></pre></div>
+</section>
+<section id="modules">
+  <h2>Check the module service and extension settings</h2>
+  <p>The core service calls <code>misp-modules</code> on the internal network. In Server Settings &amp; Maintenance, check module reachability and the relevant enablement settings. An external enrichment service may need a separate API key and may receive the value you submit. Review those conditions before sending anything.</p>
+  <div class="terminal"><div class="terminal-title">Lab-only module and Warninglist check</div><pre><code>python3 modules-check.py</code></pre></div>
+  <p>The exercise checks an offline YARA syntax module with a valid and an invalid example. It verifies the round trip between core and modules without an external service. The script also enables two Warninglists. See the <a href="13-verification.html#modules-proof">recorded result</a>.</p>
+</section>
+<section id="export">
+  <h2>Export only what the recipient needs</h2>
+  <div class="table-wrap"><table><thead><tr><th>Format</th><th>When to use it</th><th>Verify</th></tr></thead><tbody>
+    <tr><td>MISP JSON</td><td>MISP-to-MISP handoff or source retention.</td><td>Event identity, attributes, objects, tags, and scope.</td></tr>
+    <tr><td>STIX 2.1</td><td>Interchange with compatible intelligence platforms.</td><td>Object types, relationships, timestamps, and conversion loss.</td></tr>
+    <tr><td>CSV or plain text</td><td>Controlled indicator lookup or import.</td><td>Required fields, deduplication, to_ids, and handling restrictions.</td></tr>
+    <tr><td>Detection rules or lists</td><td>Integration with detection platforms.</td><td>Types accepted, time filters, false positives, and how to retract an item.</td></tr>
+  </tbody></table></div>
+  <p>For a new consumer, compare a small expected set with its actual import before scheduling recurring jobs. <a href="https://www.misp-project.org/feeds/">MISP feeds</a> · <a href="https://misp.github.io/misp-modules/">Modules documentation</a> · <a href="https://github.com/MISP/misp-stix">MISP STIX tooling</a></p>
+</section>

@@ -1,0 +1,44 @@
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>Threat intelligence sharing</p>
+    <h1><span class="hero-name">MISP<span aria-hidden="true">.</span></span><span class="hero-title">Hands-on Handbook</span></h1>
+    <p class="hero-description">From Docker deployment to your first intelligence handoff. Work through one case to model an Event, query the API, and verify who can receive it.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="chapters/00-introduction.html">Start learning</a>
+      <a class="button secondary" href="#roadmap">Browse chapters</a>
+    </div>
+    <div class="hero-meta">
+      <a class="hero-proof" href="chapters/13-verification.html"><span aria-hidden="true">✓</span> Tested on MISP 2.5.53</a>
+      <a href="#about-sectools">Maintained by SecTools.tw</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="case-explorer" data-case-explorer>
+      <div class="case-header">
+        <span class="case-emblem" aria-hidden="true">✳</span>
+        <div><strong>Inside a MISP Event</strong><span>SecTools Lab · Phishing case</span></div>
+        <span class="case-label">Training example</span>
+      </div>
+      <div class="case-body" aria-label="Example event structure">
+        <div class="case-event"><span class="case-node-symbol" aria-hidden="true">▤</span><div><span>EVENT</span><strong>Phishing email</strong></div><code>tlp:clear</code></div>
+        <div class="case-nodes">
+          <div><small>ATTRIBUTE</small><code>login.example</code></div>
+          <div><small>OBJECT</small><code>domain-ip</code></div>
+          <div><small>GALAXY</small><code>ATT&amp;CK T1566</code></div>
+        </div>
+      </div>
+      <div class="case-controls" aria-label="Choose an event field" hidden>
+        <button type="button" data-case-tab="event" aria-pressed="true">Event</button>
+        <button type="button" data-case-tab="attribute" aria-pressed="false">Attribute</button>
+        <button type="button" data-case-tab="object" aria-pressed="false">Object</button>
+        <button type="button" data-case-tab="sharing" aria-pressed="false">Sharing</button>
+      </div>
+      <div class="case-details" aria-live="polite">
+        <p data-case-detail="event"><strong>Describe what happened.</strong> An Event groups observations, evidence, and distribution settings into a shareable record.</p>
+        <p data-case-detail="attribute" hidden><strong>Record a specific value.</strong> <code>login.example</code> is a domain Attribute. Use <code>to_ids</code> to flag a value for detection-oriented consumption.</p>
+        <p data-case-detail="object" hidden><strong>Keep related values together.</strong> A <code>domain-ip</code> Object connects a domain with the IP address it resolved to.</p>
+        <p data-case-detail="sharing" hidden><strong>Decide who can receive it.</strong> Distribution controls visibility in MISP. A TLP label communicates the handling limits people should follow.</p>
+      </div>
+    </div>
+  </div>
+</section>

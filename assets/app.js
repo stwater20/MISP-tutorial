@@ -1,6 +1,17 @@
 'use strict';
 
 const prefix = document.body.dataset.prefix || '';
+const english = document.documentElement.lang === 'en';
+const t = (zh, en) => english ? en : zh;
+const languageSwitch = document.querySelector('[data-language-switch]');
+if (languageSwitch) {
+  const alternatePage = languageSwitch.getAttribute('href');
+  function updateLanguageSwitch() {
+    languageSwitch.setAttribute('href', alternatePage + window.location.hash);
+  }
+  updateLanguageSwitch();
+  window.addEventListener('hashchange', updateLanguageSwitch);
+}
 const menuButton = document.querySelector('.menu-toggle');
 const mobileChapters = document.getElementById('mobile-chapters');
 
@@ -60,7 +71,12 @@ if (sharingLab) {
   sharingLab.hidden = false;
 }
 
-const nodeDetails = {
+const nodeDetails = english ? {
+  report: ['An Event describes the observation.', 'An Event records the title, date, threat level, analysis status, and distribution. You still need evidence to establish how its observations are related.'],
+  actor: ['A Galaxy provides context.', 'ATT&CK Phishing (T1566) describes the behavior in this case. Attributing the event to a real actor requires additional evidence.'],
+  malware: ['An Object groups related fields.', 'A domain-ip Object can capture the association between a domain and its resolved IP address, along with observation timing.'],
+  domain: ['An Attribute records a value.', 'login.example is a reserved example domain. Keep unverified or noisy values as context by leaving to_ids off.'],
+} : {
   report: ['Event 用來交代這份情資的來龍去脈。', 'Event 是 MISP 的分享單位，記錄標題、日期、威脅等級、分析狀態與分發範圍。同一個 Event 裡的線索共享觀察脈絡。若要主張兩筆線索有因果關係，仍需蒐集證據。'],
   actor: ['Galaxy 提供整理好的分類脈絡。', 'ATT&CK「Phishing - T1566」標記這個案例中觀察到的手法。要把事件歸因給某個真實組織，需要額外證據。'],
   malware: ['Object 把同一筆觀察裡的欄位放在一起。', 'domain-ip Object 可以保留這個網域和所解析 IP 的關係，也能補上觀察時間。'],
@@ -143,18 +159,18 @@ function renderReadingState() {
   for (const button of markButtons) {
     const marked = read.has(button.dataset.markRead);
     button.setAttribute('aria-pressed', String(marked));
-    button.textContent = marked ? '✓ 已讀，點此撤銷' : '標記已讀';
+    button.textContent = marked ? t('✓ 已讀，點此撤銷', '✓ Read · Undo') : t('標記已讀', 'Mark as read');
   }
   for (const note of document.querySelectorAll('[data-storage-note]')) note.hidden = storageAvailable;
   if (!count) return;
 
-  count.textContent = read.size + ' / ' + chapterOrder.length + ' 章已讀';
+  count.textContent = read.size + ' / ' + chapterOrder.length + t(' 章已讀', ' chapters read');
   learningBar.value = read.size;
   const next = chapterOrder.find(slug => !read.has(slug));
   continueLink.href = next ? `chapters/${next}.html` : '#route-setup';
-  continueLink.textContent = !next ? '重溫章節' : read.size ? '繼續學習' : '開始第一章';
+  continueLink.textContent = !next ? t('重溫章節', 'Review chapters') : read.size ? t('繼續學習', 'Continue learning') : t('開始第一章', 'Start the first chapter');
   const nextMark = marks.find(mark => mark.dataset.readMark === next);
-  if (nextMark) continueLink.setAttribute('aria-label', continueLink.textContent + '：' + nextMark.closest('a').querySelector('strong').textContent);
+  if (nextMark) continueLink.setAttribute('aria-label', continueLink.textContent + ' · ' + nextMark.closest('a').querySelector('strong').textContent);
   else continueLink.removeAttribute('aria-label');
 }
 
@@ -201,15 +217,15 @@ let loading = false;
 let searchReturnFocus = null;
 
 function normalize(value) {
-  return value.normalize('NFKC').toLocaleLowerCase('zh-TW');
+  return value.normalize('NFKC').toLocaleLowerCase(english ? 'en' : 'zh-TW');
 }
 
 async function loadSearch() {
   if (searchIndex || loading) return;
   loading = true;
-  status.textContent = '正在載入搜尋索引…';
+  status.textContent = t('正在載入搜尋索引…', 'Loading the search index…');
   try {
-    const response = await fetch(prefix + 'assets/search-index.json', { cache: 'no-cache' });
+    const response = await fetch(document.body.dataset.searchIndex || prefix + 'assets/search-index.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error('Search index unavailable');
     const chapters = await response.json();
     searchIndex = chapters.flatMap(chapter => chapter.sections.map(section => ({
@@ -223,7 +239,7 @@ async function loadSearch() {
     })));
     search();
   } catch {
-    status.textContent = '搜尋索引暫時無法載入。請使用學習路線，或關閉搜尋後重試。';
+    status.textContent = t('搜尋索引暫時無法載入。請使用學習路線，或關閉搜尋後重試。', 'The search index did not load. Use the learning path or reopen search to retry.');
   } finally {
     loading = false;
   }
@@ -235,7 +251,7 @@ function search() {
   const query = normalize(input.value).trim();
   const terms = query.split(/\s+/).filter(Boolean);
   if (!terms.length) {
-    status.textContent = '輸入主題，即可跳至相關段落。';
+    status.textContent = t('輸入主題，即可跳至相關段落。', 'Enter a topic to jump to a matching section.');
     return;
   }
 
@@ -251,9 +267,11 @@ function search() {
   matches.sort((left, right) => right.score - left.score);
   const limit = 12;
   const shown = matches.slice(0, limit);
-  status.textContent = shown.length
-    ? `找到 ${matches.length} 個相關段落${matches.length > limit ? `，顯示最相關的 ${limit} 個` : ''}`
-    : '找不到符合的段落，試試縮短關鍵字。';
+  const more = matches.length > limit;
+  status.textContent = matches.length
+    ? t(`找到 ${matches.length} 個相關段落${more ? `，顯示最相關的 ${limit} 個` : ''}`,
+        `${matches.length} matching ${matches.length === 1 ? 'section' : 'sections'}${more ? ` · showing the top ${limit}` : ''}`)
+    : t('找不到符合的段落，試試縮短關鍵字。', 'No matching sections. Try a shorter query.');
 
   for (const { section } of shown) {
     const li = document.createElement('li');
@@ -342,7 +360,7 @@ for (const terminal of document.querySelectorAll('.terminal:not([data-output])')
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'copy-code';
-  button.textContent = '複製';
+  button.textContent = t('複製', 'Copy');
   const label = terminal.querySelector('.terminal-title,.terminal-label');
   if (label) label.append(button);
   else terminal.prepend(button);
@@ -350,11 +368,11 @@ for (const terminal of document.querySelectorAll('.terminal:not([data-output])')
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(code.textContent);
-      button.textContent = '已複製';
+      button.textContent = t('已複製', 'Copied');
     } catch {
-      button.textContent = '請手動選取複製';
+      button.textContent = t('請手動選取複製', 'Select and copy');
     }
     clearTimeout(resetButton);
-    resetButton = setTimeout(() => { button.textContent = '複製'; }, 2200);
+    resetButton = setTimeout(() => { button.textContent = t('複製', 'Copy'); }, 2200);
   });
 }

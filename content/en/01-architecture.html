@@ -1,0 +1,42 @@
+<section id="arch-why">
+  <h2>Trace a request before debugging</h2>
+  <p>MISP is a group of services. A working login page, a working API, and a working background job exercise different paths. Knowing which path is involved helps you isolate a failure.</p>
+</section>
+<section id="components">
+  <h2>The five Docker services</h2>
+  <div class="table-wrap"><table><thead><tr><th>Service</th><th>Responsibility</th><th>First check</th></tr></thead><tbody>
+    <tr><td><code>misp-nginx</code></td><td>HTTP entry point and static content. Forwards application work to MISP core.</td><td>Local port binding and HTTP health.</td></tr>
+    <tr><td><code>misp-core</code></td><td>Application, API, PHP runtime, and supervised background workers.</td><td>Core readiness, application logs, and worker status.</td></tr>
+    <tr><td><code>db</code></td><td>MariaDB stores events, attributes, organizations, and other application records.</td><td>Database health, disk, and authentication.</td></tr>
+    <tr><td><code>redis</code></td><td>Valkey provides Redis-compatible cache and background queue storage.</td><td>Service health, connectivity, and queue growth.</td></tr>
+    <tr><td><code>misp-modules</code></td><td>Runs enrichment, import, and export modules that MISP core calls.</td><td>Module reachability from core and enabled modules.</td></tr>
+  </tbody></table></div>
+  <p>The Compose configuration follows the <a href="https://github.com/MISP/misp-docker">official MISP Docker project</a>. In this lab, only nginx publishes a host port.</p>
+</section>
+<section id="request-flow">
+  <h2>From browser or API client to storage</h2>
+  <ol class="steps">
+    <li><h3>Connect through nginx</h3><p>Your browser or API client connects to <code>127.0.0.1:18081</code>. The host port maps to nginx’s internal HTTP port <code>8080</code>.</p></li>
+    <li><h3>MISP core authenticates and applies access rules</h3><p>The web interface uses a session. API requests present an Auth key. Core checks the role, organization, and permissions before reading or writing records.</p></li>
+    <li><h3>MariaDB stores the records</h3><p>Valkey supports cached data and queues. A call that needs enrichment can also go to <code>misp-modules</code> on the internal network.</p></li>
+    <li><h3>Workers finish background work</h3><p>Some actions enqueue a job for later execution. Check the resulting job and stored or exported data to verify completion.</p></li>
+  </ol>
+</section>
+<section id="workers">
+  <h2>Background workers</h2>
+  <p>Supervisor manages worker processes inside <code>misp-core</code>. Queues in this lab include <code>cache</code>, <code>default</code>, <code>email</code>, <code>prio</code>, <code>scheduler</code>, and <code>update</code>. A login is an HTTP check. A feed update, background export, or queued job also depends on workers and Valkey.</p>
+  <p>Check the Workers tab under <strong>Administration → Server Settings &amp; Maintenance</strong>, then compare your results with the <a href="13-verification.html#modules-proof">worker evidence</a>.</p>
+</section>
+<section id="sizing">
+  <h2>Size the lab</h2>
+  <p>The documented Apple Silicon lab used a Colima VM with four CPUs, 8 GiB of RAM, and 40 GiB of disk. Treat this as a reproducible starting point. Image architecture, feeds, event retention, and additional integrations can change memory and disk needs.</p>
+  <div class="compare">
+    <div><h3>Local lab</h3><p>Use fictional data, pinned images, a loopback-only port, and named volumes so you can reason about updates and restarts.</p></div>
+    <div><h3>Team deployment</h3><p>Plan network boundaries, HTTPS, role administration, monitoring, retention, and restore drills before accepting production data.</p></div>
+  </div>
+</section>
+<section id="arch-next">
+  <h2>Ready for deployment</h2>
+  <p>Before proceeding, identify the entry point, which service owns the database, and where background workers run. If a job is slow, check worker capacity and the queue before changing web-server settings.</p>
+  <p><a href="02-docker.html">Deploy the Docker lab</a> · <a href="https://www.misp-project.org/documentation/">MISP documentation</a> · <a href="https://github.com/MISP/misp-modules">misp-modules</a></p>
+</section>

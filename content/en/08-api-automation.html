@@ -1,0 +1,43 @@
+<section id="api-why">
+  <h2>Make a manual workflow repeatable</h2>
+  <p>Start by testing one known query or write. An automation job should specify its filters, validate what was stored or returned, and tell you when results differ from expectations. Use these examples against the local lab.</p>
+</section>
+<section id="auth-key">
+  <h2>Use a dedicated Auth key</h2>
+  <p>Use a dedicated account with only the permissions its task needs. Add an expiry and source IP restrictions where supported, keep the key in a protected store, and revoke it when no longer required. Pass it in the <code>Authorization</code> header.</p>
+  <div class="terminal"><div class="terminal-title">Bash · silent input and a version check</div><pre><code>read -rs MISP_KEY &amp;&amp; export MISP_KEY
+curl -s -H "Authorization: $MISP_KEY" -H "Accept: application/json" \
+  http://localhost:18081/servers/getVersion</code></pre></div>
+  <p>Confirm the expected version. Keep the value out of source, saved shell commands, shared terminal logs, and output. Remove the shell variable with <code>unset MISP_KEY</code> after use.</p>
+</section>
+<section id="restsearch">
+  <h2>Search Events and Attributes with restSearch</h2>
+  <p>Use <code>/events/restSearch</code> when you need Event context and <code>/attributes/restSearch</code> when you need individual indicators. Explicit filters make the selection easier to reproduce.</p>
+  <div class="terminal"><div class="terminal-title">Example query against the local lab</div><pre><code>curl -s -H "Authorization: $MISP_KEY" -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"returnFormat":"text","type":"ip-dst","to_ids":1,"published":1,"last":"30d","enforceWarninglist":1}' \
+  http://localhost:18081/attributes/restSearch</code></pre></div>
+  <p>This example asks for detection-marked destination IPs from published data within a relative time window, with Warninglist enforcement. Date and list settings can legitimately exclude the fixture. Compare both a known positive and a known excluded value before feeding an export to another system. Check the correct endpoint and output format in the <a href="https://www.misp-project.org/openapi/">official OpenAPI reference</a>.</p>
+</section>
+<section id="pymisp">
+  <h2>Query with PyMISP</h2>
+  <p>The lab can run <a href="../lab/pymisp-check.py">pymisp-check.py</a> using the library inside the core container. This avoids installing a separate client on the host. The script checks a query, orders paginated results consistently, and records one Sighting per run.</p>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>docker compose exec -T misp-core python3 &lt; pymisp-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded PyMISP output</div><pre><code>{{evidence:pymisp.txt}}</code></pre></div>
+  <p>Keep page size and sorting stable, and compare IDs across pages. If data changes mid-query, use a fixed window or account for overlap and gaps.</p>
+</section>
+<section id="errors">
+  <h2>Check the response and the resulting state</h2>
+  <div class="table-wrap"><table><thead><tr><th>Signal</th><th>What to inspect</th></tr></thead><tbody>
+    <tr><td>401 or 403</td><td>Auth key, account role, allowed IPs, expiry, and target organization.</td></tr>
+    <tr><td>404 or empty output</td><td>Path, UUID, request scope, and filters. Visibility rules can hide records.</td></tr>
+    <tr><td>HTTP 200 with a failed write</td><td>Inspect application fields such as <code>saved</code> and <code>errors</code>. Read the object back.</td></tr>
+    <tr><td>5xx or timeout</td><td>Inspect service health, workers, and logs. Check the original request’s outcome before retrying a write.</td></tr>
+  </tbody></table></div>
+  <p>Record the status, target endpoint, and fixture ID. Keep credentials out of diagnostic logs. Retry temporary failures with bounds and verify the eventual state.</p>
+</section>
+<section id="idempotent">
+  <h2>Use stable UUIDs for repeatable writes</h2>
+  <p>Give one logical observation one stable identity. Query the UUID before creating an Event or Object. After a retry, read back the target and confirm whether the desired state already exists. The lab’s <a href="13-verification.html#api-proof">repeated verification</a> checks that rerunning the case leaves one Event and reuses the Object.</p>
+  <p><a href="https://github.com/MISP/PyMISP">PyMISP project</a> · <a href="https://pymisp.readthedocs.io/">PyMISP documentation</a></p>
+</section>

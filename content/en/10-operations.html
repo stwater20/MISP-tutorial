@@ -1,0 +1,42 @@
+<section id="ops-why">
+  <h2>Plan for the day the platform needs recovery</h2>
+  <p>Write down what your team needs to recover, how much data loss is acceptable, how long you can be offline, and who is responsible for the procedure. Use those answers to choose backup frequency and to test recovery.</p>
+</section>
+<section id="what-to-backup">
+  <h2>Capture a consistent set of data and settings</h2>
+  <div class="table-wrap"><table><thead><tr><th>Component</th><th>What to preserve</th><th>How to validate</th></tr></thead><tbody>
+    <tr><td>MariaDB</td><td>A consistent dump or supported backup from the compatible database version.</td><td>Restore to a clean database and compare key counts and Event UUIDs.</td></tr>
+    <tr><td>Application settings</td><td><code>misp_config</code>, configuration overlays, and locally maintained settings.</td><td>Compare required integrations, access settings, and paths.</td></tr>
+    <tr><td>Attachments</td><td><code>misp_files</code> and any connected file storage.</td><td>Retrieve known attachments and compare hashes.</td></tr>
+    <tr><td>Signing and encryption</td><td><code>misp_gnupg</code>, relevant keys, and protected <code>.env</code> configuration.</td><td>Confirm recovery of protected or signed material with the expected keys.</td></tr>
+    <tr><td>Deployment definition</td><td>Compose configuration, pinned versions, and environment notes.</td><td>Start the corresponding services in an isolated restore environment.</td></tr>
+  </tbody></table></div>
+  <p>Keep credential-bearing files encrypted and access-controlled. Coordinate the database and file backups so they represent the same recovery point. Track where backups are stored, when they expire, and which ones have been tested.</p>
+</section>
+<section id="backup-proof">
+  <h2>Rehearse a database restore</h2>
+  <p>The <a href="../lab/backup-drill.py">lab drill</a> writes a MariaDB dump to the backups volume and restores it into a fresh database named <code>misp_restore_drill</code>. It keeps the original database in place, compares row counts in six tables, and looks up the training Event by UUID.</p>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 backup-drill.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded database dump and restore</div><pre><code>{{evidence:backup.txt}}</code></pre></div>
+  <p>This result covers the database component. A complete recovery drill must also restore configuration, attachments, and keys, then start the application and verify login, event access, and required jobs.</p>
+</section>
+<section id="upgrade">
+  <h2>Set exit conditions before an upgrade</h2>
+  <ol class="steps">
+    <li><h3>Inventory the current deployment</h3><p>Record image versions, database, modules, integrations, and any custom settings.</p></li>
+    <li><h3>Review migration notes</h3><p>Read the MISP and Docker release notes. Check schema changes and prerequisites for the versions you are crossing.</p></li>
+    <li><h3>Rehearse on a restored copy</h3><p>Test user authentication, workers, authorized shares, export consumers, and expected read/write behavior.</p></li>
+    <li><h3>Decide when to stop</h3><p>Define health, error, and latency thresholds. Stop the rollout when a required check fails. A schema migration may require restoring the old database and files rather than downgrading the image alone.</p></li>
+  </ol>
+  <p><a href="https://github.com/MISP/MISP/releases">MISP releases</a> · <a href="https://github.com/MISP/misp-docker">Docker project</a> · <a href="14-official-reference.html#versions">Version guidance</a></p>
+</section>
+<section id="monitoring">
+  <h2>Monitor service health and data freshness</h2>
+  <div class="question-list">
+    <div><span>Can users and clients connect?</span><p>Watch HTTP availability, latency, authentication errors, and required API endpoints.</p></div>
+    <div><span>Do jobs finish?</span><p>Watch workers, queue age, repeated job failures, and sync or import lag.</p></div>
+    <div><span>Will storage last?</span><p>Track database growth, uploads, free disk, backup age, and restore-test results.</p></div>
+    <div><span>Is intelligence still useful?</span><p>Check source update dates, false positives, stale values, and export scope.</p></div>
+  </div>
+  <p><a href="https://mariadb.com/kb/en/mariadb-dump/">MariaDB dump documentation</a> · <a href="https://www.circl.lu/doc/misp/administration/">Official administration guide</a></p>
+</section>

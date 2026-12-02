@@ -396,3 +396,24 @@ article .reference-list { padding-left: 0; }
 .ui-figure figcaption { padding: .7rem .85rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .89rem; line-height: 1.55; }
 .ui-figure figcaption strong { color: var(--ink); }
 .ui-figure figcaption span { display: block; margin-top: .2rem; font-size: .83rem; }
+
+.language-switch { font-size: .875rem; }
+.policy-main { width: min(47rem, calc(100% - 2rem)); margin: 2.5rem auto 0; }
+.policy-main h1 { margin-top: .45rem; font-size: clamp(2rem, 5vw, 3rem); }
+.policy-main article { margin-top: .7rem; border-top: 1px solid var(--line); }
+.policy-main article > section { padding-block: 1.4rem; }
+.maintenance .site-credit { font-size: .85rem; }
+
+@media (max-width: 53rem) {
+  .header-inner { column-gap: .75rem; }
+  .header-nav { font-size: .875rem; }
+  .header-nav a { font-size: inherit; }
+  .search-trigger { min-width: 0; }
+  .search-trigger kbd { display: none; }
+}
+@media (max-width: 30rem) {
+  .header-inner:has(.menu-toggle) .brand-title span { display: none; }
+  .header-actions .button { padding-inline: .48rem; }
+  .header-actions .search-icon { display: none; }
+  .footer-links { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 1rem; }
+}

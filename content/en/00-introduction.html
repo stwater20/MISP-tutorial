@@ -1,0 +1,64 @@
+<section id="intro">
+  <h2>Why share threat intelligence?</h2>
+  <p>At SecTools Lab, an analyst named An receives an overdue-invoice email flagged by the mail gateway. An records the domain <code>login.example</code>, the destination IP <code>192.0.2.10</code>, and a file hash. By the time the analysis is ready, a colleague already knows that a partner saw the same activity last week. Their observations were scattered across screenshots and PDFs.</p>
+  <p>This handbook follows that fictional case from intake to handoff. Each chapter gives you something to verify. If you are new to intelligence sharing, start here and read the architecture chapter. If you already run MISP, jump to the <a href="04-data-model.html">data model</a> and <a href="05-first-event.html">first Event</a>.</p>
+</section>
+<section id="why">
+  <h2>What makes sharing difficult?</h2>
+  <p>Decide who can receive the information and what they need to do with it before choosing a format or publishing an event.</p>
+  <div class="question-list">
+    <div><span>Detection</span><p>Which values can a partner use for detection? Which values provide context and might cause false positives?</p></div>
+    <div><span>Audience</span><p>Can the entire community see this information, or only a set of trusted organizations?</p></div>
+    <div><span>Format</span><p>Does the recipient use MISP, a SIEM, or a STIX tool? Choose a format that preserves the details they need.</p></div>
+    <div><span>Feedback</span><p>How will the recipient report a new sighting or false positive? When will you reassess the data?</p></div>
+  </div>
+  <p>In MISP, <code>to_ids</code> flags a value for detection-oriented use, Distribution controls system visibility, TLP communicates handling restrictions, and Sightings provide feedback.</p>
+</section>
+<section id="misp">
+  <h2>What is MISP?</h2>
+  <p>MISP is an open-source threat intelligence platform used to collect, structure, correlate, and share technical observations. Events help CSIRTs, ISACs, and security teams exchange observations with their source and intended audience.</p>
+  <div class="compare">
+    <div><h3>What the platform can do</h3><ul><li>Package observations in a structured Event.</li><li>Find values shared across Events.</li><li>Apply visibility rules and exchange data with other tools or MISP instances.</li></ul></div>
+    <div><h3>What the analyst decides</h3><ul><li>Whether a source is credible and a value is suitable for detection.</li><li>Who may receive or forward the information.</li><li>How to handle false positives, stale values, and partner feedback.</li></ul></div>
+  </div>
+  <p>MISP and OpenCTI can complement each other. This handbook focuses on MISP Events and controlled indicator sharing. For a knowledge-graph workflow, see the <a href="https://octi-zh.sectools.tw/">OpenCTI handbook (Chinese)</a>. <a href="https://www.misp-project.org/features/">Official MISP features</a>.</p>
+</section>
+<section id="graph">
+  <h2>What goes into an Event?</h2>
+  <p>Select a part of the example to see what it records. All values are fictional and reserved for documentation.</p>
+  <div class="graph-demo">
+    <div class="graph-toolbar"><span>Fictional training case</span><span>Interactive</span></div>
+    <div class="graph-canvas">
+      <svg viewBox="0 0 650 230" preserveAspectRatio="none" aria-hidden="true"><path d="M325 49L105 172M325 49L325 172M325 49L545 172"/></svg>
+      <span class="edge-label edge-a">Tagged</span><span class="edge-label edge-b">Contains</span><span class="edge-label edge-c">Contains</span>
+      <button class="graph-node report selected" data-node="report" aria-pressed="true">▤ <span>Phishing case<small>Event</small></span></button>
+      <button class="graph-node actor" data-node="actor" aria-pressed="false">◇ <span>Phishing – T1566<small>Galaxy · ATT&amp;CK</small></span></button>
+      <button class="graph-node malware" data-node="malware" aria-pressed="false">⌘ <span>domain-ip<small>Object</small></span></button>
+      <button class="graph-node domain" data-node="domain" aria-pressed="false">◎ <span>login.example<small>Attribute</small></span></button>
+    </div>
+    <div class="graph-detail" aria-live="polite"><strong id="node-title">An Event describes the observation.</strong><p id="node-description">An Event records the title, date, threat level, analysis status, and distribution. You still need evidence to establish how its observations are related.</p></div>
+  </div>
+  <p class="caption">This diagram illustrates the data model. For the MISP interface, see the <a href="05-first-event.html#create-ui">event screenshot</a>.</p>
+</section>
+<section id="concepts">
+  <h2>Terms you will use</h2>
+  <dl class="glossary">
+    <div><dt>Event</dt><dd>The shareable unit for related observations, with a title, date, status, and distribution.</dd></div>
+    <div><dt>Attribute</dt><dd>A specific value such as a domain, IP, hash, or email address with a category and type.</dd></div>
+    <div><dt>to_ids</dt><dd>The detection flag. Detection exports and integrations can use it to select values. Assess false-positive risk before enabling it.</dd></div>
+    <div><dt>Distribution</dt><dd>The system-level visibility and sharing scope. It may be limited to the creating organization or an explicit sharing group.</dd></div>
+    <div><dt>Taxonomy and Galaxy</dt><dd>A taxonomy supplies consistent tags such as TLP. A Galaxy adds structured context such as an ATT&amp;CK technique.</dd></div>
+    <div><dt>Correlation</dt><dd>A link based on a value shared across observations. Verify timing and source before drawing a conclusion.</dd></div>
+  </dl>
+  <p class="caption"><a href="https://www.misp-project.org/datamodels/">MISP data models</a> · <a href="https://www.misp-project.org/taxonomies.html">MISP taxonomies</a> · <a href="https://www.first.org/tlp/">FIRST TLP 2.0</a></p>
+</section>
+<section id="workflow">
+  <h2>Practice the decision before installing</h2>
+  <ol class="steps">
+    <li><h3>Name the recipient and purpose</h3><p>For example, ask a partner ISAC to look for the observation in the last 30 days of mail-gateway logs.</p></li>
+    <li><h3>Decide which values are detection candidates</h3><p>Document your confidence in the destination IP and keep the unconfirmed domain as context. The lab addresses are placeholders.</p></li>
+    <li><h3>Set handling and visibility</h3><p>Use the original source restrictions to choose an appropriate TLP label and distribution.</p></li>
+    <li><h3>Leave a feedback path</h3><p>Ask the recipient to report observations and suspected false positives. Set a review date.</p></li>
+  </ol>
+  <div class="note"><strong>Check your result</strong><p>You can explain the audience, detection decision for each value, and next review date.</p></div>
+</section>

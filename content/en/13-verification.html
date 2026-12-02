@@ -1,0 +1,113 @@
+<section id="verification-status">
+  <h2>What the recorded lab verified</h2>
+  <p>The original tests ran on November 27, 2026 in the Asia/Taipei time zone. The local Docker environment was recreated with clean lab volumes before running the recorded checks. The data is fictional and uses reserved addresses.</p>
+  <p>Coverage includes bringing up the five services, password and API authentication, event modeling and correlation, publication and detection queries, two formats of import, STIX export, workers and modules, Warninglists, PyMISP and Sightings, local organization visibility, persistence, and a MariaDB-only restore.</p>
+  <div class="note"><strong>Test boundaries</strong><p>The recorded run was a single instance. Cross-instance synchronization, live external feeds, HTTPS or SSO, cross-version upgrades, and full disaster recovery were outside the run.</p></div>
+</section>
+<section id="tested-environment">
+  <h2>Align the environment before comparing results</h2>
+  <div class="table-wrap"><table><thead><tr><th>Component</th><th>Tested setup</th></tr></thead><tbody>
+    <tr><td>MISP core and nginx</td><td>2.5.53 from the official MISP Docker images</td></tr>
+    <tr><td>misp-modules</td><td>3.1.6, with 358 modules available</td></tr>
+    <tr><td>PyMISP</td><td>3.0.0 in the core image</td></tr>
+    <tr><td>MariaDB / Valkey</td><td>10.11.20 / 7.2.16</td></tr>
+    <tr><td>Architecture</td><td>Apple Silicon arm64, with native arm64 images</td></tr>
+    <tr><td>Docker / Compose</td><td>Engine 29.5.2 / Compose 5.6.1</td></tr>
+    <tr><td>Colima VM</td><td>4 CPUs, 8 GiB RAM, 40 GiB data disk</td></tr>
+    <tr><td>Startup</td><td>73 seconds from a clean start with images cached, and 22 seconds after down/up</td></tr>
+    <tr><td>Host endpoint</td><td><code>http://localhost:18081</code>, loopback only</td></tr>
+  </tbody></table></div>
+  <p>See the <a href="../verification/environment.json">recorded environment and image digests</a>. Pinning the image label makes the lab practical to reproduce. Use the matching digest and architecture when you need the exact image bytes.</p>
+  <div class="terminal" data-output><div class="terminal-title">Recorded service health</div><pre><code>{{evidence:services.txt}}</code></pre></div>
+</section>
+<section id="auth-proof">
+  <h2>Login form, session authentication, and Auth key</h2>
+  <p>The checker follows the login redirect, submits the password with a CSRF token, verifies the session’s role and organization, and requests the version through the API. It keeps the credentials and session value out of the output.</p>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 http-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded HTTP and authentication output</div><pre><code>{{evidence:http.txt}}</code></pre></div>
+</section>
+<section id="api-proof">
+  <h2>Write, read back, and rerun</h2>
+  <div class="terminal"><div class="terminal-title">Create and verify the fictional case</div><pre><code>python3 verify.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">First run</div><pre><code>{{evidence:api.txt}}</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Second run</div><pre><code>{{evidence:api-rerun.txt}}</code></pre></div>
+  <p>The two runs show the same Event UUID. The second reuses the Object and still finds one matching Event. The catalogs load from local files supplied by the image.</p>
+</section>
+<section id="import-proof">
+  <h2>MISP JSON and STIX 2.1 import</h2>
+  <p>Use the <a href="../lab/sample-event.json">MISP JSON fixture</a> and <a href="../lab/sample-bundle.json">STIX 2.1 fixture</a>. Each run imports two sample Events using fresh UUIDs, then queries those UUIDs so that earlier data cannot make the check pass.</p>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 import-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded import output</div><pre><code>{{evidence:import.txt}}</code></pre></div>
+</section>
+<section id="modules-proof">
+  <h2>Workers, modules, and Warninglists</h2>
+  <div class="terminal"><div class="terminal-title">Enables two module settings and two lists in the lab</div><pre><code>python3 modules-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded workers and module output</div><pre><code>{{evidence:modules.txt}}</code></pre></div>
+  <p>An offline YARA syntax check verifies round-trip module communication. The exercise also checks that the two enabled lists flag documentation values. Already enabled lists may change the initial count on a subsequent run.</p>
+</section>
+<section id="pymisp-proof">
+  <h2>PyMISP query, pagination, and Sighting</h2>
+  <div class="terminal"><div class="terminal-title">Using the client inside misp-core</div><pre><code>docker compose exec -T misp-core python3 &lt; pymisp-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded PyMISP output</div><pre><code>{{evidence:pymisp.txt}}</code></pre></div>
+  <p>The script adds one Sighting for <code>192.0.2.10</code> each time. Import runs also change the number of available Events, so compare the behavior rather than expecting identical counts.</p>
+</section>
+<section id="sharing-proof">
+  <h2>Local visibility for a second organization</h2>
+  <div class="terminal"><div class="terminal-title">Run after verify.py</div><pre><code>python3 sharing-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded Distribution and edit checks</div><pre><code>{{evidence:sharing.txt}}</code></pre></div>
+  <p>The partner sees the community Event and the Sharing Group Event. The organization-only Event is hidden. The partner cannot edit the community Event. Both organizations are on one instance.</p>
+</section>
+<section id="persistence-proof">
+  <h2>Read existing data after recreating containers</h2>
+  <p>This interrupts the local lab. The plain <code>down</code> command below retains named volumes. The read-only check fails if the expected Event has disappeared.</p>
+  <div class="terminal"><div class="terminal-title">Recreate containers and retain named volumes</div><pre><code>docker compose down
+docker compose up -d --wait --wait-timeout 900
+python3 persistence-check.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded persistence output</div><pre><code>{{evidence:persistence.txt}}</code></pre></div>
+</section>
+<section id="backup-proof">
+  <h2>Restore a MariaDB dump into a new database</h2>
+  <div class="terminal"><div class="terminal-title">Restores into a separate lab database</div><pre><code>python3 backup-drill.py</code></pre></div>
+  <div class="terminal" data-output><div class="terminal-title">Recorded backup and restore output</div><pre><code>{{evidence:backup.txt}}</code></pre></div>
+  <p>The test matches key table counts and finds the original training Event by UUID. A full recovery exercise also needs attachments, configuration, GPG material, secrets, and the restarted application.</p>
+</section>
+<section id="lessons-learned">
+  <h2>What changed during testing</h2>
+  <ul>
+    <li>The nginx probe switched from unavailable <code>wget</code> to image-provided <code>curl</code>.</li>
+    <li>TLP tags had to be initialized after enabling the taxonomy.</li>
+    <li>HTTP 200 alone was insufficient. A write can return <code>saved: false</code> or <code>errors</code>.</li>
+    <li>Object Templates had to be loaded and the Object Attribute flags set deliberately.</li>
+    <li>Warninglists had to be enabled before the expected matches appeared.</li>
+    <li>Stable pagination needed an explicit sort order.</li>
+    <li>The read/edit permission check was changed to avoid producing unrelated Events.</li>
+  </ul>
+</section>
+<section id="lab-downloads">
+  <h2>Download the fixtures and scripts</h2>
+  <ul>
+    <li><a href="../lab/compose.yaml">Docker Compose</a>, <a href="../lab/init-env.py">environment initializer</a>, and <a href="../lab/README.en.md">lab README</a>.</li>
+    <li><a href="../lab/misplab.py">shared API helper</a>, <a href="../lab/http-check.py">HTTP check</a>, and <a href="../lab/verify.py">Event verification</a>.</li>
+    <li><a href="../lab/sample-event.json">MISP JSON fixture</a>, <a href="../lab/sample-bundle.json">STIX 2.1 fixture</a>, and <a href="../lab/import-check.py">import checker</a>.</li>
+    <li><a href="../lab/modules-check.py">modules and workers</a>, <a href="../lab/pymisp-check.py">PyMISP check</a>, and <a href="../lab/sharing-check.py">sharing check</a>.</li>
+    <li><a href="../lab/persistence-check.py">persistence check</a> and <a href="../lab/backup-drill.py">MariaDB drill</a>.</li>
+    <li><a href="../verification/environment.json">image digests and environment</a>, <a href="../verification/import.txt">raw import output</a>, and <a href="../verification/backup.txt">raw restore output</a>.</li>
+  </ul>
+  <p>Use <code>docker compose stop</code> when taking a break. If using the dedicated VM, you can stop it with <code>colima stop --profile misp-tutorial</code>.</p>
+</section>
+<section id="ui-screenshots">
+  <h2>Screenshots from the local instance</h2>
+  <p>On December 2, 2026, the lab was restarted and its health, password login, and API version were checked again. The screenshots show the original interface and fictional training event.</p>
+  <ul>
+    <li><a href="03-first-login.html#first-browser">Login form</a></li>
+    <li><a href="05-first-event.html#create-ui">Event detail, with administrator identity redacted</a></li>
+  </ul>
+  <p>See the <a href="../assets/screenshots/manifest.json">screenshot provenance and hashes</a>.</p>
+</section>
+<section id="release-history">
+  <h2>Handbook release history</h2>
+  <div class="release-note"><h3>v1.2.0 · 2026-12-02</h3><p>Added the English edition, matching language links, site planning credit, privacy and disclaimer pages, and licensing for original teaching content and software.</p></div>
+  <div class="release-note"><h3>v1.1.0 · 2026-12-02</h3><p>Redesigned the handbook, introduced section-level search, reading progress, interactive Event and Distribution examples, an official reference index, and local screenshots.</p></div>
+  <div class="release-note"><h3>v1.0.0 · 2026-11-27</h3><p>Published the first 14 chapters in Traditional Chinese with the pinned MISP 2.5.53 lab and original evidence.</p></div>
+  <p>The handbook version tracks editorial and website changes. The MISP version identifies the software used in the lab.</p>
+</section>

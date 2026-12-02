@@ -1,0 +1,22 @@
+MISP Hands-on Handbook — licensing scope
+
+Copyright (c) 2026 SecTools.tw contributors.
+
+Original editorial content, including the Traditional Chinese and English
+chapters, teaching diagrams, and site policy text, is licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International license:
+
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+For attribution, identify “MISP Hands-on Handbook” by SecTools.tw, link to
+https://misp-zh.sectools.tw/ and to the license, and indicate any changes.
+
+Original software and technical examples in this repository, including the
+site generator, CSS, JavaScript, lab scripts, Compose setup, and example data,
+are licensed under the MIT License in LICENSE-MIT. Generated site pages
+contain original editorial content and software under their respective terms.
+
+Third-party material, application screenshots, product names and trademarks,
+and SecTools.tw logos and branding are excluded from these grants. Third-party
+materials remain subject to their applicable terms. The handbook is an
+independent educational resource, unaffiliated with the MISP Project and CIRCL.

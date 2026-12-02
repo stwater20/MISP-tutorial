@@ -1,0 +1,35 @@
+<section id="versions">
+  <h2>Check which MISP version the source describes</h2>
+  <p>The Docker exercises in this handbook use <strong>MISP 2.5.53</strong>. The current <a href="https://www.circl.lu/doc/misp/">MISP User Guide</a> focuses on MISP 3.0. Concepts often carry over, but check UI steps, deployment instructions, and API details against the version you operate. See <a href="13-verification.html#verification-status">what was tested locally</a>.</p>
+</section>
+<section id="getting-started">
+  <h2>Deployment and first use</h2>
+  <ul class="reference-list">
+    <li><strong>Start a Compose environment</strong><p>Check the binding, pinned images, and service readiness, then sign in.</p><a href="02-docker.html">Handbook Docker lab</a> · <a href="https://github.com/MISP/misp-docker">Official Docker project</a></li>
+    <li><strong>Plan an upgrade from 2.5 to 3.0</strong><p>Inventory compatibility, backups, and rollback before migrating.</p><a href="10-operations.html#upgrade">Handbook upgrade checks</a> · <a href="https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html">Official migration guide</a></li>
+  </ul>
+</section>
+<section id="model-and-analysis">
+  <h2>Event modeling and analysis</h2>
+  <ul class="reference-list">
+    <li><strong>Event, Attribute, and Object</strong><p>Scope the Event, group related values, and assess each detection flag.</p><a href="04-data-model.html#event">Handbook data model</a> · <a href="https://www.circl.lu/doc/misp/data-model/index.html">Official data model</a></li>
+    <li><strong>Correlation and Warninglists</strong><p>Investigate shared values and check them for likely false positives.</p><a href="05-first-event.html#correlation">Handbook correlation exercise</a> · <a href="https://www.circl.lu/doc/misp/correlation/index.html">Official correlation guide</a> · <a href="https://www.circl.lu/doc/misp/warninglists/index.html">Official Warninglists guide</a></li>
+    <li><strong>Sightings and Decaying Models</strong><p>Record feedback and revisit whether old observations remain useful.</p><a href="07-analysis-workflow.html#sightings">Handbook Sightings chapter</a> · <a href="https://www.circl.lu/doc/misp/sightings/index.html">Official Sightings guide</a> · <a href="https://www.circl.lu/doc/misp/decaying-models/index.html">Official Decaying Models guide</a></li>
+    <li><strong>Event Reports and handoff</strong><p>Document the evidence, inference, and remaining questions in the Event.</p><a href="12-capstone.html#stage-context">Handbook capstone</a> · <a href="https://www.circl.lu/doc/misp/event-reports/index.html">Official Event Reports guide</a></li>
+  </ul>
+</section>
+<section id="sharing-and-integration">
+  <h2>Sharing, import, and APIs</h2>
+  <ul class="reference-list">
+    <li><strong>Distribution, Sharing Groups, and TLP</strong><p>Check platform visibility and the recipient’s handling instructions.</p><a href="09-sharing-security.html#sharing-lab">Handbook sharing exercise</a> · <a href="https://www.circl.lu/doc/misp/sharing/index.html">Official sharing and sync guide</a> · <a href="https://www.first.org/tlp/">FIRST TLP 2.0</a></li>
+    <li><strong>Feeds and modules</strong><p>Choose a data source and review its import, export, or enrichment path.</p><a href="06-feeds-modules.html">Handbook feeds and modules</a> · <a href="https://www.circl.lu/doc/misp/managing-feeds/index.html">Official feed guide</a> · <a href="https://www.circl.lu/doc/misp/modules/index.html">Official module guide</a></li>
+    <li><strong>REST API and PyMISP</strong><p>Compare endpoints and parameters with the version you call.</p><a href="08-api-automation.html#restsearch">Handbook REST example</a> · <a href="https://www.misp-project.org/openapi/">MISP OpenAPI</a> · <a href="https://github.com/MISP/PyMISP">Official PyMISP project</a></li>
+  </ul>
+</section>
+<section id="maintenance">
+  <h2>Operations and support</h2>
+  <ul class="reference-list">
+    <li><strong>Check health and recovery</strong><p>Record worker status, storage, database, and what was restored.</p><a href="11-troubleshooting.html">Handbook checklist</a> · <a href="https://www.circl.lu/doc/misp/administration/index.html">Official administration guide</a></li>
+    <li><strong>Ask for help</strong><p>Include only the necessary version, reproduction steps, and sanitized output.</p><a href="https://www.misp-project.org/documentation/">Official documentation and support</a> · <a href="https://github.com/stwater20/MISP-tutorial/issues">Report a handbook issue</a></li>
+  </ul>
+</section>

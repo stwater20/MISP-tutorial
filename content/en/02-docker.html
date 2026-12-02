@@ -1,0 +1,45 @@
+<section id="docker-start">
+  <h2>Prepare a repeatable local lab</h2>
+  <p>This lab pins MISP core and nginx to 2.5.53, and misp-modules to 3.1.6. Make sure Docker and Compose are installed and the daemon is running. Use a terminal with Python 3 and enough free disk for images and named volumes.</p>
+  <p>The published port binds to the loopback interface. Keep the environment local and use the supplied fictional data. <a href="../lab/compose.yaml">Lab Compose configuration</a> · <a href="https://github.com/MISP/misp-docker">Official Docker project</a>.</p>
+</section>
+<section id="get-lab">
+  <h2>Clone the repository and initialize the environment</h2>
+  <div class="terminal"><div class="terminal-title">Host terminal</div><pre><code>git clone https://github.com/stwater20/MISP-tutorial.git
+cd MISP-tutorial
+python3 lab/init-env.py
+cd lab</code></pre></div>
+  <p>The <a href="../lab/init-env.py">initialization script</a> writes <code>lab/.env</code> with local credentials and an encryption key. It leaves an existing file in place. Keep a protected copy once the lab has data, and avoid sharing the file or printing its contents during a demonstration.</p>
+</section>
+<section id="inspect-config">
+  <h2>Check the Compose configuration</h2>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>docker compose config --quiet
+docker compose config --services</code></pre></div>
+  <p>The first command should exit successfully. The service list should contain <code>db</code>, <code>redis</code>, <code>misp-modules</code>, <code>misp-core</code>, and <code>misp-nginx</code>. Use <code>--quiet</code> when checking the configuration in a shared terminal to avoid printing expanded values.</p>
+</section>
+<section id="pull-and-start">
+  <h2>Pull images and wait for readiness</h2>
+  <div class="terminal"><div class="terminal-title">Start the five services</div><pre><code>docker compose pull
+docker compose up -d --wait --wait-timeout 900
+docker compose ps</code></pre></div>
+  <p>Check that all five services report healthy and that nginx publishes <code>127.0.0.1:18081</code>. Open <code>http://localhost:18081</code> to reach the login page. Allow extra time on the first run for database setup.</p>
+  <div class="terminal"><div class="terminal-title">If a service remains unhealthy</div><pre><code>docker compose ps
+docker compose logs --tail 80 misp-core
+docker compose logs --tail 40 db</code></pre></div>
+  <p>Start with the earliest failed dependency. See the <a href="11-troubleshooting.html#containers">container troubleshooting checklist</a> and the <a href="13-verification.html#tested-environment">recorded healthy state</a>.</p>
+</section>
+<section id="storage-and-network">
+  <h2>Verify what persists and what is reachable</h2>
+  <div class="terminal"><div class="terminal-title">Check bindings and named volumes</div><pre><code>docker compose ps
+docker volume ls --filter label=com.docker.compose.project=sectools-misp-lab</code></pre></div>
+  <p>Clients on the host use <code>http://localhost:18081</code>. Services inside Compose address nginx as <code>http://misp-nginx:8080</code>. The database, cache, and modules use the Compose network rather than published host ports.</p>
+  <p>Named volumes hold state such as the database, application configuration, uploads, and GPG material. Removing containers and removing volumes are separate operations. Review the <a href="10-operations.html#what-to-backup">backup scope</a> before recreating anything.</p>
+</section>
+<section id="stop-safely">
+  <h2>Stop and resume the lab</h2>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>docker compose stop
+# To resume:
+docker compose up -d --wait --wait-timeout 900</code></pre></div>
+  <p><code>stop</code> leaves containers and named volumes available for your next session. A plain <code>down</code> removes containers and the project network. Reserve a volume purge for deliberately resetting a disposable lab.</p>
+  <p><a href="03-first-login.html">Verify your first login</a> · <a href="https://docs.docker.com/compose/how-tos/startup-order/">Compose startup order</a> · <a href="https://docs.docker.com/engine/storage/volumes/">Docker volumes</a></p>
+</section>

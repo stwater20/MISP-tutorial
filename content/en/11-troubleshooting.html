@@ -1,0 +1,45 @@
+<section id="debug-mindset">
+  <h2>Find the failing layer first</h2>
+  <p>Record the symptom, timestamp, version, and most recent change. Begin with read-only checks. The five layers below narrow the problem from containers to the contents of an intelligence response.</p>
+</section>
+<section id="containers">
+  <h2>Layer 1 — containers are stopped or unhealthy</h2>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>docker compose ps
+docker compose logs --tail 80 misp-core
+docker compose logs --tail 40 db
+docker stats --no-stream</code></pre></div>
+  <p>Check that the Docker daemon is running and that you are in the correct directory and context. Look for the first unhealthy dependency. Check disk, memory, image architecture, and port conflicts.</p>
+  <p>A failing health probe can be a probe configuration issue. The lab originally used <code>wget</code> in an nginx image where it was unavailable. The recorded configuration uses the image’s <code>curl</code> instead.</p>
+</section>
+<section id="web">
+  <h2>Layer 2 — HTTP or sign-in fails</h2>
+  <div class="terminal"><div class="terminal-title">Check the local login route</div><pre><code>curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://localhost:18081/users/login</code></pre></div>
+  <p>Connection refusal points to a listener, port binding, or local runtime. A 502 or 504 indicates the proxy cannot get a timely response from core. A working form with a failed login warrants checking the initial credentials, session cookies, and CSRF token handling. For the documented lab, <a href="03-first-login.html#http-check">http-check.py</a> verifies the whole login path.</p>
+</section>
+<section id="api-issues">
+  <h2>Layer 3 — the API rejects a request or returns unexpected data</h2>
+  <div class="terminal"><div class="terminal-title">Check an Auth key already loaded in your shell</div><pre><code>curl -s -H "Authorization: $MISP_KEY" -H "Accept: application/json" \
+  http://localhost:18081/servers/getVersion
+docker compose exec -T misp-core tail -n 40 /var/www/MISP/app/tmp/logs/error.log</code></pre></div>
+  <p>For 401 or 403, check the header, role, key expiry, allowed IPs, and organization. For a 404, verify the endpoint and visibility. For HTTP 200 with an unexpected write result, inspect <code>saved</code> and <code>errors</code>, then query the target UUID.</p>
+  <p>Confirm the JSON shape, export format, and published, <code>to_ids</code>, time, and Warninglist filters. Review logs on the host and redact private fields before sharing.</p>
+</section>
+<section id="background">
+  <h2>Layer 4 — background jobs stop moving</h2>
+  <div class="question-list">
+    <div><span>Job state</span><p>Check for queued, running, and failed jobs. Compare the age of the oldest job with recent normal completion times.</p></div>
+    <div><span>Workers</span><p>Inspect the Workers page and check that the relevant queue has active processes.</p></div>
+    <div><span>Cache and modules</span><p>Verify Valkey connectivity, disk and memory, and the local misp-modules service if the job requires it.</p></div>
+    <div><span>Source or destination</span><p>Check an approved feed or sync peer separately. Confirm it is reachable and that filtering still permits the expected data.</p></div>
+  </div>
+</section>
+<section id="data-quality">
+  <h2>Layer 5 — the service works but results differ</h2>
+  <p>Check the Attribute category, type, IP direction, detection flag, and distribution. If a tag or Object is unavailable, verify the taxonomy is enabled and initialized, and that Object Templates and Galaxies have been loaded.</p>
+  <p>Review the import UUID and query the underlying Event. An empty result can also reflect a stricter Attribute scope, a missing publish step, a time filter, or a Warninglist exclusion. Compare a known included value and an excluded one.</p>
+</section>
+<section id="dont-do">
+  <h2>Keep evidence while recovering</h2>
+  <p>Capture a small sanitized log excerpt before restarting. Avoid resetting volumes, rotating the encryption key, or widening visibility as a diagnostic shortcut. Preserve the affected state and repair one layer at a time.</p>
+  <p>When asking for help, include the version, environment, exact reproduction steps, and observed result. <a href="https://github.com/MISP/misp-docker/issues">MISP Docker issues</a> · <a href="https://github.com/MISP/MISP/issues">MISP core issues</a> · <a href="https://www.circl.lu/doc/misp/">MISP User Guide</a></p>
+</section>

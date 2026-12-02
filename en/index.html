@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP Hands-on Handbook: Docker, Event Modeling, and Intelligence Sharing | SecTools.tw</title>
+  <meta name="description" content="The MISP handbook from SecTools.tw. Deploy a Docker lab, model a fictional Event, and verify who can receive it.">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/en/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://misp-zh.sectools.tw/">
+  <link rel="alternate" hreflang="en" href="https://misp-zh.sectools.tw/en/">
+  <link rel="alternate" hreflang="x-default" href="https://misp-zh.sectools.tw/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:site_name" content="MISP Hands-on Handbook">
+  <meta property="og:title" content="MISP Hands-on Handbook: Docker, Event Modeling, and Intelligence Sharing">
+  <meta property="og:description" content="The MISP handbook from SecTools.tw. Deploy a Docker lab, model a fictional Event, and verify who can receive it.">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/en/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=f9ec92d6a7">
+  <script src="../assets/app.js?v=af3f4dd4f2" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MISP Hands-on Handbook: Docker, Event Modeling, and Intelligence Sharing", "headline": "MISP Hands-on Handbook: Docker, Event Modeling, and Intelligence Sharing", "description": "The MISP handbook from SecTools.tw. Deploy a Docker lab, model a fictional Event, and verify who can receive it.", "url": "https://misp-zh.sectools.tw/en/", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}}</script>
+</head>
+<body data-prefix="" data-page="home" data-search-index="../assets/search-index.en.json">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>Handbook</span></span>
+    </a>
+    <nav class="header-nav" aria-label="Main navigation">
+      <a href="index.html#roadmap">Learning path</a>
+      <a href="chapters/13-verification.html">Test evidence</a>
+      <a href="chapters/14-official-reference.html">Reference</a>
+      <a href="index.html#about-sectools">About SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>Search</span><kbd>/</kbd></button>
+      <a class="language-switch button secondary" href="../" hreflang="zh-Hant" lang="zh-Hant" data-language-switch>繁中</a>
+
+    </div>
+  </div>
+</header>
+<main class="home-main" id="main">
+  <section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>Threat intelligence sharing</p>
+    <h1><span class="hero-name">MISP<span aria-hidden="true">.</span></span><span class="hero-title">Hands-on Handbook</span></h1>
+    <p class="hero-description">From Docker deployment to your first intelligence handoff. Work through one case to model an Event, query the API, and verify who can receive it.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="chapters/00-introduction.html">Start learning</a>
+      <a class="button secondary" href="#roadmap">Browse chapters</a>
+    </div>
+    <div class="hero-meta">
+      <a class="hero-proof" href="chapters/13-verification.html"><span aria-hidden="true">✓</span> Tested on MISP 2.5.53</a>
+      <a href="#about-sectools">Maintained by SecTools.tw</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="case-explorer" data-case-explorer>
+      <div class="case-header">
+        <span class="case-emblem" aria-hidden="true">✳</span>
+        <div><strong>Inside a MISP Event</strong><span>SecTools Lab · Phishing case</span></div>
+        <span class="case-label">Training example</span>
+      </div>
+      <div class="case-body" aria-label="Example event structure">
+        <div class="case-event"><span class="case-node-symbol" aria-hidden="true">▤</span><div><span>EVENT</span><strong>Phishing email</strong></div><code>tlp:clear</code></div>
+        <div class="case-nodes">
+          <div><small>ATTRIBUTE</small><code>login.example</code></div>
+          <div><small>OBJECT</small><code>domain-ip</code></div>
+          <div><small>GALAXY</small><code>ATT&amp;CK T1566</code></div>
+        </div>
+      </div>
+      <div class="case-controls" aria-label="Choose an event field" hidden>
+        <button type="button" data-case-tab="event" aria-pressed="true">Event</button>
+        <button type="button" data-case-tab="attribute" aria-pressed="false">Attribute</button>
+        <button type="button" data-case-tab="object" aria-pressed="false">Object</button>
+        <button type="button" data-case-tab="sharing" aria-pressed="false">Sharing</button>
+      </div>
+      <div class="case-details" aria-live="polite">
+        <p data-case-detail="event"><strong>Describe what happened.</strong> An Event groups observations, evidence, and distribution settings into a shareable record.</p>
+        <p data-case-detail="attribute" hidden><strong>Record a specific value.</strong> <code>login.example</code> is a domain Attribute. Use <code>to_ids</code> to flag a value for detection-oriented consumption.</p>
+        <p data-case-detail="object" hidden><strong>Keep related values together.</strong> A <code>domain-ip</code> Object connects a domain with the IP address it resolved to.</p>
+        <p data-case-detail="sharing" hidden><strong>Decide who can receive it.</strong> Distribution controls visibility in MISP. A TLP label communicates the handling limits people should follow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <section class="home-section" id="intro" aria-labelledby="paths-title">
+  <div class="section-heading"><h2 id="paths-title">Start with a task</h2><p>Start where you need help, whether you are new to MISP or already running an instance.</p></div>
+  <div class="task-grid"><a class="task-card" href="chapters/00-introduction.html">
+  <span class="task-icon mint" aria-hidden="true">▤</span>
+  <h3>Get to know MISP</h3><p>Turn an observation into an event that other analysts can use.</p><span class="task-link">Read the introduction</span>
+</a><a class="task-card" href="chapters/02-docker.html">
+  <span class="task-icon blue" aria-hidden="true">›_</span>
+  <h3>Set up a local lab</h3><p>Start the pinned Docker Compose stack and check each service.</p><span class="task-link">Deploy with Docker</span>
+</a><a class="task-card" href="chapters/05-first-event.html">
+  <span class="task-icon yellow" aria-hidden="true">◎</span>
+  <h3>Build and share an event</h3><p>Use a fictional case to practice modeling, correlation, tags, and sharing.</p><span class="task-link">Create your first event</span>
+</a><a class="task-card" href="chapters/11-troubleshooting.html">
+  <span class="task-icon violet" aria-hidden="true">⌕</span>
+  <h3>Troubleshoot an issue</h3><p>Check startup, login, background jobs, and data quality.</p><span class="task-link">Use the checklist</span>
+</a></div>
+</section>
+  <section class="home-section evidence-panel" aria-labelledby="evidence-title">
+  <div class="evidence-copy">
+    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>Docker lab results</p>
+    <h2 id="evidence-title">Check what the lab verified</h2>
+    <p>Compare the original output for login, event writes, organization permissions, and database restore. The evidence chapter includes the environment, steps, and downloads.</p>
+    <div class="evidence-actions">
+      <a class="button primary" href="chapters/13-verification.html">View evidence and reproduce the lab</a>
+      <a href="chapters/13-verification.html#ui-screenshots">See MISP screenshots</a>
+    </div>
+  </div>
+  <figure class="terminal evidence-terminal" data-output>
+    <figcaption class="terminal-title"><span>Recorded output excerpt</span><span>MISP 2.5.53 · <time datetime="2026-11-27">2026-11-27</time></span></figcaption>
+    <pre><code><span><b>PASS</b> API auth key: MISP 2.5.53; perm_sync=True</span><span><b>PASS</b> write/read: event + 4 attributes + domain-ip object (reused)</span><span><b>PASS</b> rerun: fixed UUID keeps one event</span><span><b>PASS</b> partner can read the community event but cannot edit it; temporary key deleted</span><span><b>PASS</b> row counts match: events=6, attributes=14, objects=2, tags=84, organisations=2, correlation_values=1</span></code></pre>
+  </figure>
+</section>
+  <section class="home-section roadmap" id="roadmap" aria-labelledby="roadmap-title">
+  <div class="section-heading"><h2 id="roadmap-title">Learning path</h2><p>Read the 15 chapters in order or jump to a topic when you need it.</p></div>
+  <div class="learning-summary" data-learning-controls hidden>
+    <div><strong>My progress</strong><span data-learning-count>0 / 15 chapters read</span><progress data-learning-bar value="0" max="15" aria-label="Chapters read"></progress></div>
+    <a class="button secondary" data-continue href="chapters/00-introduction.html">Start the first chapter</a>
+    <p class="learning-storage-note" data-storage-note role="status" hidden>This browser blocked storage. Reloading may clear this session’s progress.</p>
+  </div>
+  <nav class="route-nav" aria-label="Topic shortcuts"><a href="#route-setup">Getting started and deployment</a><a href="#route-analysis">Event modeling and analysis</a><a href="#route-integration">Integration and automation</a><a href="#route-operations">Sharing and operations</a><a href="#route-practice">Practice, evidence, and reference</a></nav>
+  <div class="route-groups"><section class="route-group" id="route-setup"><h3>Getting started and deployment</h3><ul><li><a class="route-row" href="chapters/00-introduction.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Start here</strong><p>Understand why teams share intelligence, how Events and Attributes fit together, and how TLP and trust groups shape sharing decisions.</p></div>
+  <span class="route-status" data-read-mark="00-introduction" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/01-architecture.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Architecture and prerequisites</strong><p>Follow an API request through nginx, MISP core, modules, MariaDB, Valkey, and the supervised background workers.</p></div>
+  <span class="route-status" data-read-mark="01-architecture" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/02-docker.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Docker installation</strong><p>Start a pinned MISP 2.5.53 lab, generate credentials, verify five services, and keep storage and networking under control.</p></div>
+  <span class="route-status" data-read-mark="02-docker" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/03-first-login.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>First login and verification</strong><p>Check the login page, administrator session, API Auth key, and background workers before creating your first event.</p></div>
+  <span class="route-status" data-read-mark="03-first-login" hidden>✓ Read</span>
+</a></li></ul></section><section class="route-group" id="route-analysis"><h3>Event modeling and analysis</h3><ul><li><a class="route-row" href="chapters/04-data-model.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>The data model and to_ids</strong><p>Model the relationship between Events, Attributes, Objects, Tags, Taxonomies, and Galaxies. Decide which data can be detected and shared.</p></div>
+  <span class="route-status" data-read-mark="04-data-model" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/05-first-event.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Create and correlate an event</strong><p>Use the fictional SecTools Lab phishing case to add Attributes, a domain-ip Object, TLP and ATT&amp;CK, then verify correlation and publication.</p></div>
+  <span class="route-status" data-read-mark="05-first-event" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/07-analysis-workflow.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Analysis, sightings, and delivery</strong><p>Investigate shared values, look for false positives, capture sightings, assess freshness, and explain what the evidence supports.</p></div>
+  <span class="route-status" data-read-mark="07-analysis-workflow" hidden>✓ Read</span>
+</a></li></ul></section><section class="route-group" id="route-integration"><h3>Integration and automation</h3><ul><li><a class="route-row" href="chapters/06-feeds-modules.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Feeds, modules, and imports</strong><p>Choose a data source, import MISP JSON or STIX 2.1, check a module, and select an export format for downstream use.</p></div>
+  <span class="route-status" data-read-mark="06-feeds-modules" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/08-api-automation.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>REST API and Python automation</strong><p>Use narrowly scoped Auth keys, run restSearch, verify PyMISP pagination, and design rerunnable jobs around stable UUIDs.</p></div>
+  <span class="route-status" data-read-mark="08-api-automation" hidden>✓ Read</span>
+</a></li></ul></section><section class="route-group" id="route-operations"><h3>Sharing and operations</h3><ul><li><a class="route-row" href="chapters/09-sharing-security.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Sharing, permissions, and security</strong><p>Review roles, five distribution levels, sharing groups, synchronization, and the tested permissions of a second local organization.</p></div>
+  <span class="route-status" data-read-mark="09-sharing-security" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/10-operations.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Backup, upgrades, and monitoring</strong><p>Plan consistent backups, rehearse a database restore, define rollback conditions, and monitor worker and data health.</p></div>
+  <span class="route-status" data-read-mark="10-operations" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/11-troubleshooting.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Troubleshooting checklist</strong><p>Narrow failures to containers, HTTP and login, API access, background jobs, or the data itself.</p></div>
+  <span class="route-status" data-read-mark="11-troubleshooting" hidden>✓ Read</span>
+</a></li></ul></section><section class="route-group" id="route-practice"><h3>Practice, evidence, and reference</h3><ul><li><a class="route-row" href="chapters/12-capstone.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>End-to-end practice</strong><p>Take the fictional phishing case through intake, modeling, context, verification, controlled sharing, and handoff.</p></div>
+  <span class="route-status" data-read-mark="12-capstone" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/13-verification.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Test evidence and releases</strong><p>Review the pinned environment and original output, reproduce the checks, and see the boundaries of the verified workflows.</p></div>
+  <span class="route-status" data-read-mark="13-verification" hidden>✓ Read</span>
+</a></li><li><a class="route-row" href="chapters/14-official-reference.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>Official documentation index</strong><p>Find the official MISP documentation and the corresponding handbook chapter for deployment, modeling, APIs, sharing, and maintenance.</p></div>
+  <span class="route-status" data-read-mark="14-official-reference" hidden>✓ Read</span>
+</a></li></ul></section></div>
+</section>
+  <section class="home-section about-sectools" id="about-sectools" aria-labelledby="about-title">
+  <div class="about-copy">
+    <div class="about-brand"><img src="../assets/favicon.svg" alt="" width="42" height="42"><h2 id="about-title">About SecTools.tw</h2></div>
+    <p>SecTools.tw is a Traditional Chinese cybersecurity site maintained by researchers and students. It publishes MISP and OpenCTI handbooks, open-source security tutorials, incident analysis, and free browser tools.</p>
+    <a class="button secondary" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=about-home">Visit SecTools.tw</a>
+  </div>
+  <nav class="about-links" aria-label="More from SecTools.tw">
+    <a href="https://sectools.tw/archives/category/knowledge-sharing?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=about-articles"><strong>Security articles (Chinese)</strong><span>Read incident analysis, technical perspectives, and tutorials.</span></a>
+    <a href="https://tools.sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=about-toolkit"><strong>Security toolkit</strong><span>Extract IOCs, inspect suspicious URLs, or compare file hashes.</span></a>
+    <a href="https://octi-zh.sectools.tw/"><strong>OpenCTI handbook (Chinese)</strong><span>Explore knowledge graphs, connectors, and intelligence analysis.</span></a>
+  </nav>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP Hands-on Handbook</span></a>
+      <p>An independent educational resource maintained by <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a>. <a href="index.html#about-sectools">About us</a></p>
+      <p class="site-credit">Site planning <a href="https://stwater20.github.io/en/">Dr. Sheng-Shan Chen</a></p>
+      <p><span class="footer-version">Handbook v1.2.0</span> · MISP 2.5.53 · Updated <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="Project and official resources">
+      <a href="https://www.misp-project.org/">Official MISP website</a>
+      <a href="chapters/14-official-reference.html">Official documentation index</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">Handbook source</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">Report an issue</a>
+      <a href="chapters/13-verification.html#release-history">Release history</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI handbook (Chinese)</a>
+      <a href="privacy.html">Privacy policy</a>
+      <a href="disclaimer.html">Disclaimer and licensing</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">Search the handbook</h2><button class="button secondary" type="button" id="close-search" aria-label="Close search">✕</button></div>
+  <label for="search-input">Enter a keyword, command, or error</label>
+  <input id="search-input" type="search" placeholder="Try to_ids, Docker, or backup" autocomplete="off">
+  <div class="search-suggestions" aria-label="Suggested searches">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+</body>
+</html>

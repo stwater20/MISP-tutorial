@@ -1,0 +1,52 @@
+<section id="model-why">
+  <h2>Choose fields for the way partners will use them</h2>
+  <p>A shared CDN address might be relevant to an investigation while serving many legitimate sites. Treating it as a candidate for blocking can affect all of those sites. In the fictional SecTools Lab case, the analyst records which values are context, which can be candidates for detection, and who may receive them.</p>
+</section>
+<section id="event">
+  <h2>Event — the unit of publication and sharing</h2>
+  <dl class="glossary">
+    <div><dt><code>info</code></dt><dd>A descriptive title that lets the recipient recognize the case before opening it.</dd></div>
+    <div><dt><code>date</code></dt><dd>The date of the event or observation. Entering the upload date can make old data appear recent.</dd></div>
+    <div><dt><code>threat_level_id</code></dt><dd>1 High, 2 Medium, 3 Low, 4 Undefined. Use this for potential impact and record confidence separately.</dd></div>
+    <div><dt><code>analysis</code></dt><dd>0 Initial, 1 Ongoing, or 2 Completed. Set it to the actual status of the investigation.</dd></div>
+    <div><dt><code>published</code></dt><dd>Publication signals readiness for distribution and can initiate downstream jobs. Review the audience first.</dd></div>
+  </dl>
+  <p>Putting two values in one Event gives them a common context. Capture a specific supported relationship using an Object or Object Reference.</p>
+</section>
+<section id="attribute">
+  <h2>Attribute — category, type, value, and to_ids</h2>
+  <p><code>type</code> describes the value’s format. <code>category</code> says how it was involved in the event. Direction matters: a connection’s destination is <code>ip-dst</code>, and its source is <code>ip-src</code>.</p>
+  <div class="table-wrap"><table><thead><tr><th>Value</th><th>Type / category</th><th>to_ids</th><th>Reason in the exercise</th></tr></thead><tbody>
+    <tr><td><code>login.example</code></td><td>domain / Network activity</td><td>Off</td><td>Landing-page purpose is unconfirmed.</td></tr>
+    <tr><td><code>192.0.2.10</code></td><td>ip-dst / Network activity</td><td>On</td><td>In the scenario it is the confirmed connection destination.</td></tr>
+    <tr><td><code>billing@login.example</code></td><td>email-src / Payload delivery</td><td>Off</td><td>A sender can be spoofed. Keep it useful for log review.</td></tr>
+    <tr><td>Placeholder SHA-256</td><td>sha256 / Payload delivery</td><td>On</td><td>The exercise treats it as the confirmed attachment hash.</td></tr>
+  </tbody></table></div>
+  <p><code>to_ids</code> lets detection-oriented queries and exports select the Attribute. Downstream enforcement still depends on the consuming system. Shared infrastructure and unverified values warrant an explicit decision in the comment. The exercise values are reserved under RFC 5737 and RFC 6761.</p>
+</section>
+<section id="object">
+  <h2>Object — preserve related fields</h2>
+  <p>A <code>domain-ip</code> Object records that a domain resolved to an IP. A <code>file</code> Object can keep a filename, size, and hashes together. Choose a standard Object Template so another installation can interpret the fields.</p>
+  <p>Each field is still an Attribute with its own detection flag. Check template defaults individually. In this lab, the Object’s domain remains context only. Use an Object Reference to link objects when you have supporting evidence.</p>
+</section>
+<section id="context">
+  <h2>Tags, taxonomies, and galaxies</h2>
+  <div class="compare">
+    <div><h3>Taxonomy</h3><p>Uses a consistent tag namespace for handling instructions, source reliability, or classification. Enable the taxonomy and initialize its tags before applying them. Examples include <code>tlp:clear</code> and <code>admiralty-scale:source-reliability="b"</code>.</p></div>
+    <div><h3>Galaxy</h3><p>Uses named clusters with descriptions and relationships for context. The example attaches MITRE ATT&amp;CK’s Phishing technique, T1566. Local catalog initialization is available in the pinned image.</p></div>
+  </div>
+  <p>Under FIRST TLP 2.0, CLEAR permits public sharing, GREEN permits sharing within the community, AMBER permits limited sharing within an organization and its clients on a need-to-know basis, AMBER+STRICT limits it to the organization, and RED limits it to the individual recipients. Apply the source’s restrictions and align the system’s Distribution with those instructions.</p>
+</section>
+<section id="distribution">
+  <h2>Distribution — determine visibility</h2>
+  <div class="table-wrap"><table><thead><tr><th>Value</th><th>Label</th><th>Scope</th></tr></thead><tbody>
+    <tr><td>0</td><td>Your organisation only</td><td>The creating organization.</td></tr>
+    <tr><td>1</td><td>This community only</td><td>Organizations on the local instance.</td></tr>
+    <tr><td>2</td><td>Connected communities</td><td>The local community and directly connected communities, subject to synchronization rules.</td></tr>
+    <tr><td>3</td><td>All communities</td><td>Potential onward synchronization across eligible communities.</td></tr>
+    <tr><td>4</td><td>Sharing group</td><td>The organizations in the selected group.</td></tr>
+    <tr><td>5</td><td>Inherit event</td><td>At Attribute level, use the enclosing Event’s distribution.</td></tr>
+  </tbody></table></div>
+  <p>An Attribute does not gain a wider audience than its Event. Use a narrower Attribute scope for sensitive details, and verify visibility with a recipient account. The <a href="09-sharing-security.html#sharing-lab">sharing lab</a> compares 0, 1, and 4 on one instance.</p>
+  <p><a href="https://www.misp-project.org/datamodels/">MISP data models</a> · <a href="https://www.misp-project.org/objects.html">MISP Objects</a> · <a href="https://www.first.org/tlp/">FIRST TLP 2.0</a></p>
+</section>
