@@ -1,8 +1,171 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MISP 入門：從單打獨鬥到情資分享｜SecTools.tw</title><meta name="description" content="先理解 MISP 想解決的分享問題、Event 與 Attribute 的角色、TLP 與信任圈，再用一個小練習建立可交換的情資思路。"><meta name="theme-color" content="#f7fafb"><meta name="color-scheme" content="light"><link rel="canonical" href="https://misp-zh.sectools.tw/chapters/00-introduction.html"><meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="MISP 繁體中文實戰手冊"><meta property="og:title" content="MISP 入門：從單打獨鬥到情資分享"><meta property="og:description" content="先理解 MISP 想解決的分享問題、Event 與 Attribute 的角色、TLP 與信任圈，再用一個小練習建立可交換的情資思路。"><meta property="og:url" content="https://misp-zh.sectools.tw/chapters/00-introduction.html"><meta name="twitter:card" content="summary"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css?v=8f5b78fb87"><link rel="stylesheet" href="../assets/glass.css?v=ac52ef5fa2"><script src="../assets/app.js?v=a2414bb13f" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 入門：從單打獨鬥到情資分享", "headline": "MISP 入門：從單打獨鬥到情資分享", "description": "先理解 MISP 想解決的分享問題、Event 與 Attribute 的角色、TLP 與信任圈，再用一個小練習建立可交換的情資思路。", "url": "https://misp-zh.sectools.tw/chapters/00-introduction.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-11-27", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.0.0"}</script></head><body data-prefix="../" data-page="00-introduction"><a class="skip-link" href="#main">跳至主要內容</a><header class="header"><a class="brand" href="../index.html" aria-label="MISP 繁體中文實戰手冊首頁"><span class="brand-icon" aria-hidden="true">S</span><span>MISP <span class="brand-sub">繁體中文實戰手冊</span></span></a><nav class="header-nav" aria-label="主要導覽"><a href="../index.html#roadmap">完整目錄</a><button class="search-trigger" type="button" aria-label="搜尋全部章節"><span aria-hidden="true">⌕</span> 搜尋手冊 <kbd>/</kbd></button><a class="sectools-link" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=header">探索 SecTools.tw</a></nav><button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目錄</button></header><div class="layout"><aside class="sidebar" id="sidebar"><div class="sidebar-top"><span class="overline">The MISP Handbook</span><p>把情資分享出去，<br>讓防禦不再孤單。</p></div><nav aria-label="全手冊章節"><p class="nav-label">循序學習，隨時查閱</p><a href="../chapters/00-introduction.html" class="active" aria-current="page">從這裡開始</a><a href="../chapters/01-architecture.html">平台架構與環境準備</a><a href="../chapters/02-docker.html">Docker 安裝與啟動</a><a href="../chapters/03-first-login.html">第一次登入與驗收</a><a href="../chapters/04-data-model.html">資料模型與 to_ids</a><a href="../chapters/05-first-event.html">第一個事件與關聯</a><a href="../chapters/06-feeds-modules.html">Feed、Modules 與匯入</a><a href="../chapters/07-analysis-workflow.html">分析、Sighting 與交付</a><a href="../chapters/08-api-automation.html">API 與 Python 自動化</a><a href="../chapters/09-sharing-security.html">分享、權限與安全</a><a href="../chapters/10-operations.html">備份、升級與監控</a><a href="../chapters/11-troubleshooting.html">疑難排解與查錯清單</a><a href="../chapters/12-capstone.html">端到端案例與驗收</a><a href="../chapters/13-verification.html">實測紀錄與版本</a></nav><div class="sidebar-note"><span class="version-badge">手冊 v1.0.0</span><p>MISP 2.5.53<br><a href="../chapters/13-verification.html#release-history">版本與實測紀錄</a></p></div><a class="sidebar-promo" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar"><span>繼續你的資安探索</span><strong>SecTools.tw</strong><small>資安文章、觀點與實用工具</small></a></aside><main id="main"><div class="chapter-hero"><nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span>／</span><span>理解</span></nav><h1>MISP 入門：從單打獨鬥到情資分享</h1><p>先理解 MISP 想解決的分享問題、Event 與 Attribute 的角色、TLP 與信任圈，再用一個小練習建立可交換的情資思路。</p><div class="chapter-meta"><span class="version-badge">手冊 v1.0.0</span><span>MISP 2.5.53</span><span>約 10 分鐘</span><time datetime="2026-11-27">2026-11-27</time></div></div><div class="reading-layout"><article><section class="article-section" id="intro"><div class="section-kicker">寫在開始之前</div><h2>你查到的線索，<br>也許正是別人明天需要的答案。</h2><div class="article-meta"><span>入門導讀</span><span>更新於 <time datetime="2026-11-27">2026.11.27</time></span><span>SecTools.tw 編輯手冊</span></div><p>星期二下午四點，小安剛結束第三杯咖啡。這是小安加入 SecTools Lab 資安維運團隊的第二個月，工作節奏終於從「每個告警都像世界末日」，慢慢變成「先喘口氣，再一項一項確認」。就在這時，信箱跳出一封標題寫著〈您的帳單已逾期〉的郵件，被郵件閘道標成可疑，轉進了小安的待辦清單。</p><p>接下來的兩個小時，小安做了每個分析師都做過的事：打開信件原始檔、追出連結指向的網域 <code>login.example</code>、在沙箱裡執行附件，看著它悄悄連回 <code>192.0.2.10</code>，再把附件雜湊抄進筆記。確認完畢時，窗外天色已經暗了。小安把結論貼進團隊群組，附上一張截圖，心裡有種「今天總算做完一件事」的踏實感。</p><p>隔天早上，主管阿凱在群組裡回了一句話，讓小安愣了好一會兒：「這波我們同業上週就遇過了，他們有整理，只是散在好幾張截圖跟 PDF 裡，我們這邊沒人看到。」原來，小安花了一整個下午確認的東西，別人早就查過；而小安昨天整理出來的那份結論，也同樣躺在截圖裡，下一個需要它的人，大概也很難找到。</p><p>這不是誰做錯了什麼。這是資安圈很常見、也很可惜的處境：大家都很努力，卻沒辦法好好交換彼此的努力。MISP 想解決的，正是這件事。</p><p>這份手冊會陪著你和小安，從那封釣魚信出發，一路走到能夠安心地把一份情資分享出去。我們會練習的不只是把平台跑起來，更是一種分享的習慣：每筆資料從哪裡來、能不能拿去偵測、可以給誰看，以及什麼時候該回頭重新檢視。</p><p>如果你剛接觸資安，遇到不熟悉的名詞很正常，小安一開始也是這樣。如果你已經在 SOC、CSIRT 或情資團隊工作，也可以把它當成重新整理分享流程的機會。不必一次讀完；每弄懂一個欄位為什麼存在，下一次分享就會更安心一點。</p><blockquote>把 IP 貼進群組，是傳遞資料。<br>說清楚它能不能拿去封鎖、可以轉給誰、何時會過期，才是在分享情資。</blockquote><div class="note"><strong>這份手冊怎麼讀？</strong><p>第一次接觸情資分享，建議先讀完導讀與架構，讓腦中有一張完整的地圖；想直接動手，就接著走 Docker 章節；已經有平台的人，可以從資料模型與第一個事件開始。每章都附上來源與驗收條件，實際跑過的結果集中記錄在最後的驗證章，方便你隨時核對。</p></div></section>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP 入門：從單打獨鬥到情資分享｜SecTools.tw</title>
+  <meta name="description" content="先理解 MISP 想解決的分享問題、Event 與 Attribute 的角色、TLP 與信任圈，再用一個小練習建立可交換的情資思路。">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/chapters/00-introduction.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="MISP 繁體中文實戰手冊">
+  <meta property="og:title" content="MISP 入門：從單打獨鬥到情資分享">
+  <meta property="og:description" content="先理解 MISP 想解決的分享問題、Event 與 Attribute 的角色、TLP 與信任圈，再用一個小練習建立可交換的情資思路。">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/chapters/00-introduction.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=cd08925a54">
+  <script src="../assets/app.js?v=134d46fcea" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 入門：從單打獨鬥到情資分享", "headline": "MISP 入門：從單打獨鬥到情資分享", "description": "先理解 MISP 想解決的分享問題、Event 與 Attribute 的角色、TLP 與信任圈，再用一個小練習建立可交換的情資思路。", "url": "https://misp-zh.sectools.tw/chapters/00-introduction.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.1.0"}</script>
+</head>
+<body data-prefix="../" data-page="00-introduction">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>實戰手冊</span></span>
+    </a>
+    <nav class="header-nav" aria-label="主要導覽">
+      <a href="../index.html#roadmap">學習路線</a>
+      <a href="../chapters/13-verification.html">實測紀錄</a>
+      <a href="../chapters/14-official-reference.html">官方索引</a>
+      <a href="../index.html#about-sectools">關於 SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>搜尋</span><kbd>/</kbd></button>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>章節</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html" aria-current="page">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html" aria-current="page">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>理解</span></nav>
+      <h1>MISP 入門：從單打獨鬥到情資分享</h1>
+      <p class="chapter-description">先理解 MISP 想解決的分享問題、Event 與 Attribute 的角色、TLP 與信任圈，再用一個小練習建立可交換的情資思路。</p>
+      <div class="chapter-meta"><span>約 10 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="00-introduction" hidden>✓ 已讀</span></div>
+    </div>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#intro">你查到的線索， 也許正是別人明天需要的答案。</a><a href="#why">情資分享，究竟難在哪裡？</a><a href="#misp">MISP 是什麼？</a><a href="#graph">一個 MISP 事件，裡面裝了什麼？</a><a href="#concepts">先認識名詞，不用急著背定義。</a><a href="#workflow">先完成一次分享前檢查， 不用急著裝任何東西。</a></nav></details>
+    <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>說明 Event、Attribute 與 TLP 在一次情資分享中各自負責什麼。</p></div>
+    <article>
+      <section class="article-section" id="intro"><div class="section-kicker">寫在開始之前</div><h2>你查到的線索，<br>也許正是別人明天需要的答案。</h2><div class="article-meta"><span>入門導讀</span><span>更新於 <time datetime="2026-11-27">2026.11.27</time></span><span>SecTools.tw 編輯手冊</span></div><p>星期二下午四點，小安剛結束第三杯咖啡。這是小安加入 SecTools Lab 資安維運團隊的第二個月，工作節奏終於從「每個告警都像世界末日」，慢慢變成「先喘口氣，再一項一項確認」。就在這時，信箱跳出一封標題寫著〈您的帳單已逾期〉的郵件，被郵件閘道標成可疑，轉進了小安的待辦清單。</p><p>接下來的兩個小時，小安做了每個分析師都做過的事：打開信件原始檔、追出連結指向的網域 <code>login.example</code>、在沙箱裡執行附件，看著它悄悄連回 <code>192.0.2.10</code>，再把附件雜湊抄進筆記。確認完畢時，窗外天色已經暗了。小安把結論貼進團隊群組，附上一張截圖，心裡有種「今天總算做完一件事」的踏實感。</p><p>隔天早上，主管阿凱在群組裡回了一句話，讓小安愣了好一會兒：「這波我們同業上週就遇過了，他們有整理，只是散在好幾張截圖跟 PDF 裡，我們這邊沒人看到。」原來，小安花了一整個下午確認的東西，別人早就查過；而小安昨天整理出來的那份結論，也同樣躺在截圖裡，下一個需要它的人，大概也很難找到。</p><p>這不是誰做錯了什麼。這是資安圈很常見、也很可惜的處境：大家都很努力，卻沒辦法好好交換彼此的努力。MISP 想解決的，正是這件事。</p><p>這份手冊會陪著你和小安，從那封釣魚信出發，一路走到能夠安心地把一份情資分享出去。我們會練習的不只是把平台跑起來，更是一種分享的習慣：每筆資料從哪裡來、能不能拿去偵測、可以給誰看，以及什麼時候該回頭重新檢視。</p><p>如果你剛接觸資安，遇到不熟悉的名詞很正常，小安一開始也是這樣。如果你已經在 SOC、CSIRT 或情資團隊工作，也可以把它當成重新整理分享流程的機會。不必一次讀完；每弄懂一個欄位為什麼存在，下一次分享就會更安心一點。</p><blockquote>把 IP 貼進群組，是傳遞資料。<br>說清楚它能不能拿去封鎖、可以轉給誰、何時會過期，才是在分享情資。</blockquote><div class="note"><strong>這份手冊怎麼讀？</strong><p>第一次接觸情資分享，建議先讀完導讀與架構，讓腦中有一張完整的地圖；想直接動手，就接著走 Docker 章節；已經有平台的人，可以從資料模型與第一個事件開始。每章都附上來源與驗收條件，實際跑過的結果集中記錄在實測紀錄章，方便你隨時核對。</p></div></section>
     <section class="article-section" id="why"><div class="section-kicker">先問對問題</div><h2>情資分享，究竟難在哪裡？</h2><p>聽到「情資分享」，很多人第一個想到的是技術問題：格式要用哪一種、要不要架伺服器、API 怎麼串。但小安後來發現，真正讓人在按下「送出」之前猶豫的，往往不是技術，而是一連串關於信任與責任的問題。</p><p>阿凱請小安把那波釣魚線索整理好，準備分享給合作的 ISAC 夥伴。小安盯著筆記裡的四筆資料，一筆一筆問自己，才發現每一筆背後都藏著不同的考量。</p><div class="question-list"><div><span>可用性</span><p>哪些值可以直接放進防火牆或 SIEM 比對？哪些只是調查脈絡，誤用會擋到正常服務？</p></div><div><span>範圍</span><p>這份資料可以給整個社群，還是只能給簽過保密協議的幾個組織？</p></div><div><span>格式</span><p>對方用的是 MISP、SIEM 還是 STIX 工具？要怎麼讓他不用重打一次？</p></div><div><span>回饋</span><p>對方也看到了嗎？是誤報嗎？資料多久之後就不再值得信任？</p></div></div><p>這四個問題，就是 MISP 許多設計的出發點。<code>to_ids</code> 旗標回答「能不能拿去偵測」；Distribution 與 TLP 回答「可以給誰」；各種匯出格式與 API 回答「對方怎麼用」；Sighting 與 Decaying 則回答「別人看見了嗎、還新鮮嗎」。</p><p>所以在碰任何工具之前，先想好你要分享給誰、對方拿到後會做什麼。這聽起來很像老生常談，但只要這一步想清楚了，之後在 MISP 裡遇到的每一個欄位，你都會知道該怎麼填，而不是憑感覺打勾。</p></section>
     <section class="article-section" id="misp"><div class="section-kicker">工具的位置</div><h2>MISP 是什麼？</h2><p>MISP（Malware Information Sharing Platform）是一套開源的威脅情資分享平台，由盧森堡的 CIRCL 主導維護。全球許多 CSIRT、ISAC 與企業資安團隊，每天都用它交換指標與事件脈絡。<a class="source-link" href="https://www.misp-project.org/features/">參考官方功能說明</a></p><p>你可以把它想成一個「有規矩的共享資料夾」。它會把你觀察到的技術線索整理成結構化的事件，自動找出不同事件之間重複出現的值，並依照你設定的範圍，把資料同步給其他組織，甚至其他的 MISP 伺服器。差別在於，這個資料夾裡的每一筆資料，都清楚標明了能給誰看、能不能拿去偵測、從哪裡來。</p><p>不過，工具終究是工具。阿凱第一次跟小安介紹 MISP 時，特別在白板上畫了兩欄，提醒哪些事可以放心交給平台，哪些判斷永遠要留在人的手上。</p><div class="compare"><div><h3>適合交給它的工作</h3><ul><li>把分散的指標整理成可交換、可匯出的事件。</li><li>自動關聯不同事件中出現的相同值。</li><li>依組織、社群與信任圈控制誰能看到什麼。</li><li>以 API 與多種格式提供給偵測系統使用。</li></ul></div><div><h3>仍需要你做的判斷</h3><ul><li>評估來源可信度，決定哪些值適合偵測。</li><li>判斷資料可以分享的對象與 TLP。</li><li>處理誤報、過期資料與夥伴的回饋。</li></ul></div></div><p>如果你讀過我們的 <a href="https://octi-zh.sectools.tw/">OpenCTI 繁體中文實戰手冊</a>，可以這樣理解兩者的差異：OpenCTI 擅長把知識組織成圖譜，支援長期、深入的分析；MISP 則擅長以事件為單位，快速而可控地交換指標。兩者常被一起使用，各自解決不同的問題，也不需要只選一個。</p></section>
     <section class="article-section" id="graph"><div class="section-kicker">讓事件變得具體</div><h2>一個 MISP 事件，裡面裝了什麼？</h2><p>抽象的名詞講再多，都不如親眼看看一個事件長什麼樣子。下面就是小安那封釣魚信整理之後的樣貌：一個 Event 收錄了釣魚落地頁的網域、一組把網域與 IP 綁在一起的 domain-ip Object，並對應到 ATT&amp;CK 的釣魚手法。</p><p>這是完全虛構的教學情境，所有值都使用保留給文件範例的位址。試著點選圖中的不同元素，每一個都附上一句分享前應該多問自己的話。</p><div class="graph-demo"><div class="graph-toolbar"><span>教學情境 · 非真實威脅資料</span><span>可互動</span></div><div class="graph-canvas"><svg viewBox="0 0 650 230" preserveAspectRatio="none" aria-hidden="true"><path d="M325 49L105 172M325 49L325 172M325 49L545 172"/></svg><span class="edge-label edge-a">標記</span><span class="edge-label edge-b">包含</span><span class="edge-label edge-c">包含</span><button class="graph-node report selected" data-node="report" aria-pressed="true">▤ <span>釣魚事件建模練習<small>Event · 事件</small></span></button><button class="graph-node actor" data-node="actor" aria-pressed="false">◇ <span>Phishing - T1566<small>Galaxy · ATT&amp;CK</small></span></button><button class="graph-node malware" data-node="malware" aria-pressed="false">⌘ <span>domain-ip<small>Object · 物件</small></span></button><button class="graph-node domain" data-node="domain" aria-pressed="false">◎ <span>login.example<small>Attribute · 屬性</small></span></button></div><div class="graph-detail" aria-live="polite"><strong id="node-title">Event：先說清楚這份情資的來龍去脈。</strong><p id="node-description">Event 是 MISP 的分享單位，記錄資訊標題、日期、威脅等級、分析狀態與分發範圍。把線索放進同一個 Event，表示它們來自同一次觀察或報告，不代表彼此之間都已證實有關。</p></div></div><p class="caption">圖中的「包含」表示 Event 收錄這些資料；「標記」表示掛上的分類脈絡。畫面是教學示意，並非 MISP 操作介面的截圖。</p><p>注意到了嗎？同一個事件裡，每個元素回答的問題都不一樣。Event 負責交代「這是什麼事」，Attribute 負責「具體是哪個值」，Object 把相關的值綁在一起，Galaxy 則告訴讀者「這屬於哪一類手法」。之後的章節，我們會一層一層把它們親手建出來。</p></section>
     <aside class="inline-promo"><span class="promo-icon" aria-hidden="true">✳</span><div><span class="section-kicker">把好奇心，留給下一個問題</span><h3>想把資安讀得更有感？</h3><p>到 SecTools.tw，繼續探索資安文章、事件觀點與實用工具。</p><a data-cta="article" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=article">前往 SecTools.tw 探索</a></div></aside>
     <section class="article-section" id="concepts"><div class="section-kicker">建立共同語言</div><h2>先認識名詞，不用急著背定義。</h2><p>MISP 的介面與官方文件以英文為主，所以本手冊會保留原文名稱，方便你對照畫面。小安剛開始時也被這些名詞弄得頭昏，後來才發現，與其背下每個欄位的定義，不如先弄懂它在分享流程裡扮演什麼角色。下面這幾個詞，會在接下來每一章反覆出現。</p><dl class="glossary"><div><dt>Event <span>事件</span></dt><dd>分享的基本單位，像是一份有標題、日期與分發範圍的情資包。一次釣魚攻擊、一份報告或一批相關指標，通常各自成為一個 Event。</dd></div><div><dt>Attribute <span>屬性</span></dt><dd>Event 裡的單一資料，例如網域、IP、雜湊或 Email。每個 Attribute 有 category、type 與 value，並可決定是否用於偵測。</dd></div><div><dt>to_ids <span>偵測旗標</span></dt><dd>勾選後，這筆 Attribute 會被匯出給 IDS、SIEM 或防火牆使用。它是 MISP 最需要謹慎的開關之一，誤勾可能讓夥伴擋掉正常服務。</dd></div><div><dt>Distribution <span>分發範圍</span></dt><dd>決定資料能被誰看見、能同步到多遠。從「只有自己組織」到「所有社群」，還能指定特定的 Sharing Group。</dd></div><div><dt>Taxonomy &amp; Galaxy <span>分類法與知識庫</span></dt><dd>Taxonomy 是機器可讀的標籤，例如 TLP；Galaxy 是較豐富的知識庫，例如 ATT&amp;CK 手法或惡意程式家族，用來補上脈絡。</dd></div><div><dt>Correlation <span>關聯</span></dt><dd>MISP 自動找出不同 Event 中相同的值。關聯提示「這裡可能有關」，仍需要分析師判斷是同一波攻擊，還是巧合。</dd></div></dl><p>如果現在還記不住也沒關係。等你在第五章親手建立第一個事件時，這些名詞會一個一個變成畫面上的按鈕與欄位，到時候自然就熟了。</p><p class="caption">延伸查閱：<a href="https://www.misp-project.org/datamodels/">MISP 資料模型</a>、<a href="https://www.misp-project.org/taxonomies.html">MISP Taxonomies</a>、<a href="https://www.first.org/tlp/">FIRST TLP 2.0</a>。</p></section>
     <section class="article-section" id="workflow"><div class="section-kicker">現在就能做的練習</div><h2>先完成一次分享前檢查，<br>不用急著裝任何東西。</h2><p>在小安準備動手架 MISP 之前，阿凱先遞來一張白紙：「先別開電腦。把你要分享的東西，用四個欄位寫下來。」小安一開始覺得這有點多此一舉，寫到第二欄卻卡住了，因為那筆網域到底確認了沒有，小安自己也說不太準。</p><p>這個練習很樸素，卻會決定你分享出去的資料，是真的幫上忙，還是替別人製造麻煩。拿出一張紙或一份空白筆記，以小安的釣魚案例為例，跟著寫寫看。</p><ol class="steps"><li><h3>寫下接收者與用途</h3><p>例如：「給同業 ISAC 成員，讓他們查詢過去 30 天的郵件閘道紀錄。」對象與用途清楚了，才能判斷要分享哪些欄位。</p></li><li><h3>把每個值分成偵測與脈絡</h3><p>回連 IP 若已確認惡意，可以考慮用於偵測；落地頁網域若還在查證，先當成脈絡。寫下理由，而不只是打勾。</p></li><li><h3>選擇範圍與 TLP</h3><p>報告來源允許公開嗎？還是只能在信任圈內流通？範圍要以來源的限制為上限，不要因為「大家都在問」就放寬。</p></li><li><h3>留下可以回饋的方式</h3><p>告訴接收者：看到了就回報 Sighting，覺得是誤報也請說。分享不是一次性的傳送，而是一段持續校正的對話。</p></li></ol><p>寫完之後，小安把那張紙拍下來存進筆記。後來每次在 MISP 裡建事件，小安都會先翻出這張照片看一眼。工具會變、介面會改版，但這四個問題，幾乎每一次都用得上。</p><div class="note"><strong>練習完成的標準</strong><p>你能說明每個值為什麼要或不要偵測、這份資料可以給誰、多久後要重新檢視。先做到這件事，再把它搬進 MISP，會踏實得多。下一章，我們就來看看這個平台由哪些零件組成。</p></div></section>
-<nav class="chapter-pagination" aria-label="章節翻頁"><a href="../index.html"><small>返回</small><strong>手冊首頁</strong></a><a href="01-architecture.html"><small>下一章</small><strong>平台架構與環境準備</strong></a></nav></article><aside class="on-this-page chapter-toc" aria-label="本章目錄"><span class="nav-label">本章閱讀路線</span><a href="#intro">你查到的線索， 也許正是別人明天需要的答案。</a><a href="#why">情資分享，究竟難在哪裡？</a><a href="#misp">MISP 是什麼？</a><a href="#graph">一個 MISP 事件，裡面裝了什麼？</a><a href="#concepts">先認識名詞，不用急著背定義。</a><a href="#workflow">先完成一次分享前檢查， 不用急著裝任何東西。</a><div class="reading-progress"><span>本章閱讀進度</span><strong id="progress-text">0%</strong><div><span id="progress-bar"></span></div></div></aside></div><section class="closing"><div><div class="eyebrow">Keep Your Curiosity Alive</div><h2>學會分享情資之後，<br>繼續探索真實世界的資安問題。</h2><p>在 SecTools.tw，從事件、觀點與工具，找到下一個值得追問的問題。</p></div><a class="button primary" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=footer">探索 SecTools.tw</a></section><footer class="site-footer"><div class="maintenance"><strong>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護</strong><p>持續整理與更新繁體中文教學，讓資安知識更容易理解、查證與實踐。</p><p>獨立教學資源，非 MISP Project 或 CIRCL 官方網站。相關名稱與商標屬其各自權利人。</p><span class="version-badge">手冊 v1.0.0</span> <span>MISP 2.5.53 · 更新 2026-11-27</span></div><nav class="footer-links" aria-label="維護與官方資源"><a href="https://www.misp-project.org/">MISP 官方網站</a><a href="https://www.misp-project.org/documentation/">MISP 官方文件</a><a href="https://github.com/MISP/MISP">MISP 官方 GitHub</a><a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a><a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a><a href="../chapters/13-verification.html#release-history">版本更新紀錄</a></nav></footer></main></div><dialog id="search-dialog" aria-labelledby="search-title"><div class="search-heading"><h2 id="search-title">搜尋整份手冊</h2><button type="button" id="close-search" aria-label="關閉搜尋">✕</button></div><label for="search-input">輸入主題、指令或錯誤訊息</label><input id="search-input" type="search" placeholder="例如 Docker、TLP、Auth key、備份" autocomplete="off"><p id="search-status" role="status"></p><ul id="search-results"></ul></dialog><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 入門：從單打獨鬥到情資分享", "item": "https://misp-zh.sectools.tw/chapters/00-introduction.html"}]}</script></body></html>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>章節完成</strong><p>學習紀錄儲存在目前瀏覽器。</p></div>
+        <button class="button secondary" type="button" data-mark-read="00-introduction" aria-pressed="false">標記已讀</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="章節翻頁">
+  <a href="../index.html"><small>返回</small><strong>手冊首頁</strong></a>
+  <a href="01-architecture.html"><small>下一章</small><strong>平台架構與環境準備</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#intro">你查到的線索， 也許正是別人明天需要的答案。</a><a href="#why">情資分享，究竟難在哪裡？</a><a href="#misp">MISP 是什麼？</a><a href="#graph">一個 MISP 事件，裡面裝了什麼？</a><a href="#concepts">先認識名詞，不用急著背定義。</a><a href="#workflow">先完成一次分享前檢查， 不用急著裝任何東西。</a></nav>
+    <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
+      <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
+      <p><span class="footer-version">手冊 v1.1.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="維護與官方資源">
+      <a href="https://www.misp-project.org/">MISP 官方網站</a>
+      <a href="../chapters/14-official-reference.html">官方文件索引</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a>
+      <a href="../chapters/13-verification.html#release-history">更新紀錄</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI 姊妹手冊</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">搜尋手冊</h2><button class="button secondary" type="button" id="close-search" aria-label="關閉搜尋">✕</button></div>
+  <label for="search-input">輸入關鍵字、指令或錯誤訊息</label>
+  <input id="search-input" type="search" placeholder="例如 to_ids、Docker、備份" autocomplete="off">
+  <div class="search-suggestions" aria-label="常用搜尋">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 入門：從單打獨鬥到情資分享", "item": "https://misp-zh.sectools.tw/chapters/00-introduction.html"}]}</script>
+</body>
+</html>

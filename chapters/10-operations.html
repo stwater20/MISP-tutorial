@@ -1,10 +1,173 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MISP 維運：備份、還原、升級與監控｜SecTools.tw</title><meta name="description" content="建立 MariaDB 與檔案的一致備份流程、規劃版本升級退出條件，從 Workers、佇列、儲存與資料時效觀察平台健康。"><meta name="theme-color" content="#f7fafb"><meta name="color-scheme" content="light"><link rel="canonical" href="https://misp-zh.sectools.tw/chapters/10-operations.html"><meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="MISP 繁體中文實戰手冊"><meta property="og:title" content="MISP 維運：備份、還原、升級與監控"><meta property="og:description" content="建立 MariaDB 與檔案的一致備份流程、規劃版本升級退出條件，從 Workers、佇列、儲存與資料時效觀察平台健康。"><meta property="og:url" content="https://misp-zh.sectools.tw/chapters/10-operations.html"><meta name="twitter:card" content="summary"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css?v=8f5b78fb87"><link rel="stylesheet" href="../assets/glass.css?v=ac52ef5fa2"><script src="../assets/app.js?v=a2414bb13f" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 維運：備份、還原、升級與監控", "headline": "MISP 維運：備份、還原、升級與監控", "description": "建立 MariaDB 與檔案的一致備份流程、規劃版本升級退出條件，從 Workers、佇列、儲存與資料時效觀察平台健康。", "url": "https://misp-zh.sectools.tw/chapters/10-operations.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-11-27", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.0.0"}</script></head><body data-prefix="../" data-page="10-operations"><a class="skip-link" href="#main">跳至主要內容</a><header class="header"><a class="brand" href="../index.html" aria-label="MISP 繁體中文實戰手冊首頁"><span class="brand-icon" aria-hidden="true">S</span><span>MISP <span class="brand-sub">繁體中文實戰手冊</span></span></a><nav class="header-nav" aria-label="主要導覽"><a href="../index.html#roadmap">完整目錄</a><button class="search-trigger" type="button" aria-label="搜尋全部章節"><span aria-hidden="true">⌕</span> 搜尋手冊 <kbd>/</kbd></button><a class="sectools-link" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=header">探索 SecTools.tw</a></nav><button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目錄</button></header><div class="layout"><aside class="sidebar" id="sidebar"><div class="sidebar-top"><span class="overline">The MISP Handbook</span><p>把情資分享出去，<br>讓防禦不再孤單。</p></div><nav aria-label="全手冊章節"><p class="nav-label">循序學習，隨時查閱</p><a href="../chapters/00-introduction.html">從這裡開始</a><a href="../chapters/01-architecture.html">平台架構與環境準備</a><a href="../chapters/02-docker.html">Docker 安裝與啟動</a><a href="../chapters/03-first-login.html">第一次登入與驗收</a><a href="../chapters/04-data-model.html">資料模型與 to_ids</a><a href="../chapters/05-first-event.html">第一個事件與關聯</a><a href="../chapters/06-feeds-modules.html">Feed、Modules 與匯入</a><a href="../chapters/07-analysis-workflow.html">分析、Sighting 與交付</a><a href="../chapters/08-api-automation.html">API 與 Python 自動化</a><a href="../chapters/09-sharing-security.html">分享、權限與安全</a><a href="../chapters/10-operations.html" class="active" aria-current="page">備份、升級與監控</a><a href="../chapters/11-troubleshooting.html">疑難排解與查錯清單</a><a href="../chapters/12-capstone.html">端到端案例與驗收</a><a href="../chapters/13-verification.html">實測紀錄與版本</a></nav><div class="sidebar-note"><span class="version-badge">手冊 v1.0.0</span><p>MISP 2.5.53<br><a href="../chapters/13-verification.html#release-history">版本與實測紀錄</a></p></div><a class="sidebar-promo" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar"><span>繼續你的資安探索</span><strong>SecTools.tw</strong><small>資安文章、觀點與實用工具</small></a></aside><main id="main"><div class="chapter-hero"><nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span>／</span><span>維運</span></nav><h1>MISP 維運：備份、還原、升級與監控</h1><p>建立 MariaDB 與檔案的一致備份流程、規劃版本升級退出條件，從 Workers、佇列、儲存與資料時效觀察平台健康。</p><div class="chapter-meta"><span class="version-badge">手冊 v1.0.0</span><span>MISP 2.5.53</span><span>約 6 分鐘</span><time datetime="2026-11-27">2026-11-27</time></div></div><div class="reading-layout"><article><section class="article-section" id="ops-why"><h2>平台跑起來之後，<br>真正的工作才開始。</h2><p>MISP 上線三個月後，某個星期一早上，隔壁團隊的一台伺服器硬碟壞了。他們花了整整兩天才把服務救回來，而且有一部分資料，就這樣永遠找不回來了。那天中午吃飯時，阿凱問了小安一個問題：「如果壞的是我們的 MISP，你知道要怎麼救嗎？」</p><p>小安想了想，老實地搖頭。</p><p>一台 MISP 的價值，來自它日積月累的事件、關聯與夥伴關係。一旦資料庫損壞、或者升級失敗卻沒有退路，失去的不只是資料，還有夥伴對你的信任。這一章，我們要把「平台能跑」往前推進到「平台能長久地跑」：整理備份、還原、升級與監控的做法，並清楚標示哪些是本次實測過的，哪些是需要你在自己的環境裡親自演練的指引。</p></section>
-<section class="article-section" id="what-to-backup"><h2>備份什麼？不只是資料庫。</h2><p>聽到「備份 MISP」，很多人第一個反應是「備份資料庫就好了吧」。資料庫確實最重要，但如果只備份它，還原時你會發現少了很多東西。下表列出完整備份應該包含的內容，以及少了它會發生什麼事：</p><div class="table-wrap"><table><thead><tr><th>內容</th><th>本實驗位置</th><th>沒有它會怎樣</th></tr></thead><tbody><tr><td>MariaDB 資料庫</td><td><code>mysql_data</code> Volume</td><td>事件、使用者、設定、關聯全部消失。</td></tr><tr><td>設定檔</td><td><code>misp_config</code> Volume</td><td><code>config.php</code>、資料庫連線與安全設定需重新建立。</td></tr><tr><td>附件與檔案</td><td><code>misp_files</code> Volume</td><td>上傳的樣本與附件遺失；資料庫裡只剩參照。</td></tr><tr><td>GPG 金鑰</td><td><code>misp_gnupg</code> Volume</td><td>簽章與加密通知無法延續。</td></tr><tr><td>密鑰與環境變數</td><td><code>lab/.env</code></td><td>還原後的資料可能無法以原本的加密金鑰讀取。</td></tr></tbody></table></div><p>最後一列特別容易被遺忘。還記得第二章那個 <code>ENCRYPTION_KEY</code> 嗎？如果資料庫備份好好的，加密金鑰卻遺失了，你可能會還原出一份讀不出部分設定的資料庫。這就像把保險箱完好地搬回來了，鑰匙卻丟了。</p><p>至於 Valkey，它主要存放快取、Session 與佇列，通常可以重新建立；不過如果當下還有尚未處理完的背景工作，重建後它們就會消失。正式環境請把上表的所有內容都納入同一個備份週期，並把 <code>.env</code> 這類密鑰另外加密保存。</p></section>
-<section class="article-section" id="backup-proof"><h2>實際演練：傾印資料庫，還原到新的資料庫。</h2><p>阿凱常說：「沒有還原過的備份，只能叫做希望。」很多團隊每天都在備份，卻直到真正需要時，才發現備份檔是壞的、不完整的，或者根本不知道該怎麼還原。所以這一節，我們不只備份，還要實際還原一次。</p><p>我們準備的 <a href="../lab/backup-drill.py">backup-drill.py</a> 會在 db 容器內，用 <code>mariadb-dump --single-transaction</code> 傾印 <code>misp</code> 資料庫，壓縮後存到 <code>backups</code> Volume；接著把它還原到一個全新的 <code>misp_restore_drill</code> 資料庫，比對六張主要資料表的筆數，並用 UUID 找回小安的案例。整個過程中，它完全不碰正在使用的 <code>misp</code> 資料庫，密碼也一直留在容器的環境變數裡，不會出現在指令或輸出中：</p><div class="terminal"><div class="terminal-title">主機終端機 · lab 目錄</div><pre><code>python3 backup-drill.py</code></pre></div><div class="terminal" data-output data-kind="verified"><div class="terminal-title">實際輸出 · MariaDB 傾印與還原</div><pre><code>PASS dump: /backups/misp-20261127T105834Z.sql.gz (119322944 bytes, --single-transaction)
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP 維運：備份、還原、升級與監控｜SecTools.tw</title>
+  <meta name="description" content="建立 MariaDB 與檔案的一致備份流程、規劃版本升級退出條件，從 Workers、佇列、儲存與資料時效觀察平台健康。">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/chapters/10-operations.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="MISP 繁體中文實戰手冊">
+  <meta property="og:title" content="MISP 維運：備份、還原、升級與監控">
+  <meta property="og:description" content="建立 MariaDB 與檔案的一致備份流程、規劃版本升級退出條件，從 Workers、佇列、儲存與資料時效觀察平台健康。">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/chapters/10-operations.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=cd08925a54">
+  <script src="../assets/app.js?v=134d46fcea" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 維運：備份、還原、升級與監控", "headline": "MISP 維運：備份、還原、升級與監控", "description": "建立 MariaDB 與檔案的一致備份流程、規劃版本升級退出條件，從 Workers、佇列、儲存與資料時效觀察平台健康。", "url": "https://misp-zh.sectools.tw/chapters/10-operations.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.1.0"}</script>
+</head>
+<body data-prefix="../" data-page="10-operations">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>實戰手冊</span></span>
+    </a>
+    <nav class="header-nav" aria-label="主要導覽">
+      <a href="../index.html#roadmap">學習路線</a>
+      <a href="../chapters/13-verification.html">實測紀錄</a>
+      <a href="../chapters/14-official-reference.html">官方索引</a>
+      <a href="../index.html#about-sectools">關於 SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>搜尋</span><kbd>/</kbd></button>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>章節</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html" aria-current="page">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html" aria-current="page">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>維運</span></nav>
+      <h1>MISP 維運：備份、還原、升級與監控</h1>
+      <p class="chapter-description">建立 MariaDB 與檔案的一致備份流程、規劃版本升級退出條件，從 Workers、佇列、儲存與資料時效觀察平台健康。</p>
+      <div class="chapter-meta"><span>約 6 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="10-operations" hidden>✓ 已讀</span></div>
+    </div>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#ops-why">平台跑起來之後， 真正的工作才開始。</a><a href="#what-to-backup">備份什麼？不只是資料庫。</a><a href="#backup-proof">實際演練：傾印資料庫，還原到新的資料庫。</a><a href="#upgrade">升級：先有退路，再往前走。</a><a href="#monitoring">監控：從四個問題看平台健康。</a></nav></details>
+    <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>列出備份範圍，安排有退出條件的升級與還原演練。</p></div>
+    <article>
+      <section id="ops-why"><h2>平台跑起來之後，<br>真正的工作才開始。</h2><p>MISP 上線三個月後，某個星期一早上，隔壁團隊的一台伺服器硬碟壞了。他們花了整整兩天才把服務救回來，而且有一部分資料，就這樣永遠找不回來了。那天中午吃飯時，阿凱問了小安一個問題：「如果壞的是我們的 MISP，你知道要怎麼救嗎？」</p><p>小安想了想，老實地搖頭。</p><p>一台 MISP 的價值，來自它日積月累的事件、關聯與夥伴關係。一旦資料庫損壞、或者升級失敗卻沒有退路，失去的不只是資料，還有夥伴對你的信任。這一章，我們要把「平台能跑」往前推進到「平台能長久地跑」：整理備份、還原、升級與監控的做法，並清楚標示哪些是本次實測過的，哪些是需要你在自己的環境裡親自演練的指引。</p></section>
+<section id="what-to-backup"><h2>備份什麼？不只是資料庫。</h2><p>聽到「備份 MISP」，很多人第一個反應是「備份資料庫就好了吧」。資料庫確實最重要，但如果只備份它，還原時你會發現少了很多東西。下表列出完整備份應該包含的內容，以及少了它會發生什麼事：</p><div class="table-wrap"><table><thead><tr><th>內容</th><th>本實驗位置</th><th>沒有它會怎樣</th></tr></thead><tbody><tr><td>MariaDB 資料庫</td><td><code>mysql_data</code> Volume</td><td>事件、使用者、設定、關聯全部消失。</td></tr><tr><td>設定檔</td><td><code>misp_config</code> Volume</td><td><code>config.php</code>、資料庫連線與安全設定需重新建立。</td></tr><tr><td>附件與檔案</td><td><code>misp_files</code> Volume</td><td>上傳的樣本與附件遺失；資料庫裡只剩參照。</td></tr><tr><td>GPG 金鑰</td><td><code>misp_gnupg</code> Volume</td><td>簽章與加密通知無法延續。</td></tr><tr><td>密鑰與環境變數</td><td><code>lab/.env</code></td><td>還原後的資料可能無法以原本的加密金鑰讀取。</td></tr></tbody></table></div><p>最後一列特別容易被遺忘。還記得第二章那個 <code>ENCRYPTION_KEY</code> 嗎？如果資料庫備份好好的，加密金鑰卻遺失了，你可能會還原出一份讀不出部分設定的資料庫。這就像把保險箱完好地搬回來了，鑰匙卻丟了。</p><p>至於 Valkey，它主要存放快取、Session 與佇列，通常可以重新建立；不過如果當下還有尚未處理完的背景工作，重建後它們就會消失。正式環境請把上表的所有內容都納入同一個備份週期，並把 <code>.env</code> 這類密鑰另外加密保存。</p></section>
+<section id="backup-proof"><h2>實際演練：傾印資料庫，還原到新的資料庫。</h2><p>阿凱常說：「沒有還原過的備份，只能叫做希望。」很多團隊每天都在備份，卻直到真正需要時，才發現備份檔是壞的、不完整的，或者根本不知道該怎麼還原。所以這一節，我們不只備份，還要實際還原一次。</p><p>我們準備的 <a href="../lab/backup-drill.py">backup-drill.py</a> 會在 db 容器內，用 <code>mariadb-dump --single-transaction</code> 傾印 <code>misp</code> 資料庫，壓縮後存到 <code>backups</code> Volume；接著把它還原到一個全新的 <code>misp_restore_drill</code> 資料庫，比對六張主要資料表的筆數，並用 UUID 找回小安的案例。整個過程中，它完全不碰正在使用的 <code>misp</code> 資料庫，密碼也一直留在容器的環境變數裡，不會出現在指令或輸出中：</p><div class="terminal"><div class="terminal-title">主機終端機 · lab 目錄</div><pre><code>python3 backup-drill.py</code></pre></div><div class="terminal" data-output data-kind="verified"><div class="terminal-title">實際輸出 · MariaDB 傾印與還原</div><pre><code>PASS dump: /backups/misp-20261127T105834Z.sql.gz (119322944 bytes, --single-transaction)
 PASS restore: dump loaded into new database misp_restore_drill
 PASS row counts match: events=6, attributes=14, objects=2, tags=84, organisations=2, correlation_values=1
 PASS restored training event found by UUID: 99f6f54e…
 </code></pre></div><p>看到傾印檔的大小，小安有點意外：大約 119 MB，可是事件明明只有六個。原因在於，MISP 把 Galaxy、Taxonomy、Warninglist 與 Object Template 等知識庫，也都存放在資料庫裡。所以估算備份空間時，千萬不要只用事件數量去推算。</p><div class="note"><strong>這次演練證明什麼？</strong><p>它證明資料庫可以被一致地傾印與載入，資料表筆數相符、關鍵事件可找回。它沒有還原設定、附件與 GPG 金鑰，也沒有在另一台主機上把整套 MISP 重新啟動。完整的災難復原演練，應在隔離環境用備份重建整個服務，並登入確認事件、使用者與同步設定都正常。</p></div></section>
-<section class="article-section" id="upgrade"><h2>升級：先有退路，再往前走。</h2><p>每隔一段時間，MISP 就會發布新版本，修正錯誤、補上安全漏洞、加入新功能。升級是必要的，但也是最容易出事的時刻之一。</p><p>在 Docker 部署中，升級的本質其實很簡單：把映像的標籤換成新版本。但有一個細節必須特別注意：核心在啟動時，會自動套用資料庫遷移。這代表一旦遷移完成，資料庫的結構就已經改變了，你不能單純把映像換回舊版本就當作沒事。換句話說，升級是一條單行道，出發之前就要確定自己有退路。</p><p>建議的升級流程是這樣的：</p><ol class="steps"><li><h3>閱讀版本說明</h3><p>到 <a href="https://github.com/MISP/MISP/releases">MISP Releases</a> 與 <a href="https://github.com/MISP/misp-docker">misp-docker</a> 確認變更、已知問題，以及是否有破壞性改動。</p></li><li><h3>完整備份並記錄現況</h3><p>依上一節備份，並記下目前的映像 digest、事件數量與 Diagnostics 狀態，作為升級後的比對基準。</p></li><li><h3>在測試環境先演練</h3><p>用備份還原一套測試環境，換上新標籤，執行本手冊的驗證腳本。全部通過，再排程正式升級。</p></li><li><h3>正式升級並驗收</h3><p>修改 Compose 中 misp-core 與 misp-nginx 的標籤（兩者應一致），執行 <code>docker compose pull</code> 與 <code>up -d --wait</code>，再跑驗證腳本與 Diagnostics。</p></li><li><h3>定義退出條件</h3><p>事先決定：遇到什麼狀況就放棄升級、以備份還原舊版本。例如登入失敗、Workers 無法啟動或資料筆數不符。</p></li></ol><p>最後一步最常被省略，卻最能讓人在壓力下保持冷靜。升級到一半出狀況時，人很容易陷入「再試一下就好」的循環。事先寫好退出條件，就是替那時候慌張的自己，先做好決定。</p><p>要說明的是，本手冊沒有實測跨版本升級；上面的流程是依官方文件整理的指引。</p></section>
-<section class="article-section" id="monitoring"><h2>監控：從四個問題看平台健康。</h2><p>備份和升級，都是在處理「出事的時候」。監控則是希望在出事之前，就先察覺到不對勁。小安把監控整理成四個問題，每天早上花兩分鐘看一遍：</p><div class="question-list"><div><span>服務</span><p>五個容器都 healthy 嗎？<code>docker compose ps</code> 與容器重啟次數是第一層訊號。</p></div><div><span>工作</span><p>Workers 都存活嗎？Jobs 頁面有沒有長時間 queued 或 failed 的工作？</p></div><div><span>儲存</span><p>資料庫與 Volume 的磁碟使用量趨勢如何？Feed 匯入會讓它快速成長。</p></div><div><span>時效</span><p>Feed 最後一次成功更新是何時？最近 30 天有多少事件被發布？資料停滯也是一種故障。</p></div></div><p>第四個問題最常被忽略。服務都綠燈、Workers 都在跑，看起來一切正常，但如果 Feed 已經三週沒有更新，這台 MISP 其實早就「安靜地壞了」。</p><p>MISP 也提供 ZeroMQ 與 Kafka 的事件流發布功能，可以接到外部監控或 SIEM，觀察資料進出的節奏。不論用什麼工具，都請先定義什麼叫做「異常」，例如 Workers 數量歸零，或 Feed 超過兩天沒有更新，再根據這些定義設定告警。</p><p>那天吃完飯，小安回到座位，第一次親手跑完了備份與還原演練。下一次阿凱再問同樣的問題時，小安就能點頭了。下一章，我們整理一份疑難排解清單，讓你遇到問題時，有個可以依循的起點。</p><p>延伸來源：<a href="https://mariadb.com/kb/en/mariadb-dump/">mariadb-dump 文件</a>、<a href="https://www.circl.lu/doc/misp/administration/">MISP 管理手冊</a>。想了解更多維運實務，請到 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=operations">SecTools.tw</a>。</p></section>
-<nav class="chapter-pagination" aria-label="章節翻頁"><a href="09-sharing-security.html"><small>上一章</small><strong>分享、權限與安全</strong></a><a href="11-troubleshooting.html"><small>下一章</small><strong>疑難排解與查錯清單</strong></a></nav></article><aside class="on-this-page chapter-toc" aria-label="本章目錄"><span class="nav-label">本章閱讀路線</span><a href="#ops-why">平台跑起來之後， 真正的工作才開始。</a><a href="#what-to-backup">備份什麼？不只是資料庫。</a><a href="#backup-proof">實際演練：傾印資料庫，還原到新的資料庫。</a><a href="#upgrade">升級：先有退路，再往前走。</a><a href="#monitoring">監控：從四個問題看平台健康。</a><div class="reading-progress"><span>本章閱讀進度</span><strong id="progress-text">0%</strong><div><span id="progress-bar"></span></div></div></aside></div><section class="closing"><div><div class="eyebrow">Keep Your Curiosity Alive</div><h2>學會分享情資之後，<br>繼續探索真實世界的資安問題。</h2><p>在 SecTools.tw，從事件、觀點與工具，找到下一個值得追問的問題。</p></div><a class="button primary" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=footer">探索 SecTools.tw</a></section><footer class="site-footer"><div class="maintenance"><strong>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護</strong><p>持續整理與更新繁體中文教學，讓資安知識更容易理解、查證與實踐。</p><p>獨立教學資源，非 MISP Project 或 CIRCL 官方網站。相關名稱與商標屬其各自權利人。</p><span class="version-badge">手冊 v1.0.0</span> <span>MISP 2.5.53 · 更新 2026-11-27</span></div><nav class="footer-links" aria-label="維護與官方資源"><a href="https://www.misp-project.org/">MISP 官方網站</a><a href="https://www.misp-project.org/documentation/">MISP 官方文件</a><a href="https://github.com/MISP/MISP">MISP 官方 GitHub</a><a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a><a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a><a href="../chapters/13-verification.html#release-history">版本更新紀錄</a></nav></footer></main></div><dialog id="search-dialog" aria-labelledby="search-title"><div class="search-heading"><h2 id="search-title">搜尋整份手冊</h2><button type="button" id="close-search" aria-label="關閉搜尋">✕</button></div><label for="search-input">輸入主題、指令或錯誤訊息</label><input id="search-input" type="search" placeholder="例如 Docker、TLP、Auth key、備份" autocomplete="off"><p id="search-status" role="status"></p><ul id="search-results"></ul></dialog><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 維運：備份、還原、升級與監控", "item": "https://misp-zh.sectools.tw/chapters/10-operations.html"}]}</script></body></html>
+<section id="upgrade"><h2>升級：先有退路，再往前走。</h2><p>每隔一段時間，MISP 就會發布新版本，修正錯誤、補上安全漏洞、加入新功能。升級是必要的，但也是最容易出事的時刻之一。</p><p>在 Docker 部署中，升級的本質其實很簡單：把映像的標籤換成新版本。但有一個細節必須特別注意：核心在啟動時，會自動套用資料庫遷移。這代表一旦遷移完成，資料庫的結構就已經改變了，你不能單純把映像換回舊版本就當作沒事。換句話說，升級是一條單行道，出發之前就要確定自己有退路。</p><p>建議的升級流程是這樣的：</p><ol class="steps"><li><h3>閱讀版本說明</h3><p>到 <a href="https://github.com/MISP/MISP/releases">MISP Releases</a> 與 <a href="https://github.com/MISP/misp-docker">misp-docker</a> 確認變更、已知問題，以及是否有破壞性改動。</p></li><li><h3>完整備份並記錄現況</h3><p>依上一節備份，並記下目前的映像 digest、事件數量與 Diagnostics 狀態，作為升級後的比對基準。</p></li><li><h3>在測試環境先演練</h3><p>用備份還原一套測試環境，換上新標籤，執行本手冊的驗證腳本。全部通過，再排程正式升級。</p></li><li><h3>正式升級並驗收</h3><p>修改 Compose 中 misp-core 與 misp-nginx 的標籤（兩者應一致），執行 <code>docker compose pull</code> 與 <code>up -d --wait</code>，再跑驗證腳本與 Diagnostics。</p></li><li><h3>定義退出條件</h3><p>事先決定：遇到什麼狀況就放棄升級、以備份還原舊版本。例如登入失敗、Workers 無法啟動或資料筆數不符。</p></li></ol><p>最後一步最常被省略，卻最能讓人在壓力下保持冷靜。升級到一半出狀況時，人很容易陷入「再試一下就好」的循環。事先寫好退出條件，就是替那時候慌張的自己，先做好決定。</p><p>要說明的是，本手冊沒有實測跨版本升級；上面的流程是依官方文件整理的指引。</p></section>
+<section id="monitoring"><h2>監控：從四個問題看平台健康。</h2><p>備份和升級，都是在處理「出事的時候」。監控則是希望在出事之前，就先察覺到不對勁。小安把監控整理成四個問題，每天早上花兩分鐘看一遍：</p><div class="question-list"><div><span>服務</span><p>五個容器都 healthy 嗎？<code>docker compose ps</code> 與容器重啟次數是第一層訊號。</p></div><div><span>工作</span><p>Workers 都存活嗎？Jobs 頁面有沒有長時間 queued 或 failed 的工作？</p></div><div><span>儲存</span><p>資料庫與 Volume 的磁碟使用量趨勢如何？Feed 匯入會讓它快速成長。</p></div><div><span>時效</span><p>Feed 最後一次成功更新是何時？最近 30 天有多少事件被發布？資料停滯也是一種故障。</p></div></div><p>第四個問題最常被忽略。服務都綠燈、Workers 都在跑，看起來一切正常，但如果 Feed 已經三週沒有更新，這台 MISP 其實早就「安靜地壞了」。</p><p>MISP 也提供 ZeroMQ 與 Kafka 的事件流發布功能，可以接到外部監控或 SIEM，觀察資料進出的節奏。不論用什麼工具，都請先定義什麼叫做「異常」，例如 Workers 數量歸零，或 Feed 超過兩天沒有更新，再根據這些定義設定告警。</p><p>那天吃完飯，小安回到座位，第一次親手跑完了備份與還原演練。下一次阿凱再問同樣的問題時，小安就能點頭了。下一章，我們整理一份疑難排解清單，讓你遇到問題時，有個可以依循的起點。</p><p>延伸來源：<a href="https://mariadb.com/kb/en/mariadb-dump/">mariadb-dump 文件</a>、<a href="https://www.circl.lu/doc/misp/administration/">MISP 管理手冊</a>。想了解更多維運實務，請到 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=operations">SecTools.tw</a>。</p></section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>章節完成</strong><p>學習紀錄儲存在目前瀏覽器。</p></div>
+        <button class="button secondary" type="button" data-mark-read="10-operations" aria-pressed="false">標記已讀</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="章節翻頁">
+  <a href="09-sharing-security.html"><small>上一章</small><strong>分享、權限與安全</strong></a>
+  <a href="11-troubleshooting.html"><small>下一章</small><strong>疑難排解與查錯清單</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#ops-why">平台跑起來之後， 真正的工作才開始。</a><a href="#what-to-backup">備份什麼？不只是資料庫。</a><a href="#backup-proof">實際演練：傾印資料庫，還原到新的資料庫。</a><a href="#upgrade">升級：先有退路，再往前走。</a><a href="#monitoring">監控：從四個問題看平台健康。</a></nav>
+    <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
+      <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
+      <p><span class="footer-version">手冊 v1.1.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="維護與官方資源">
+      <a href="https://www.misp-project.org/">MISP 官方網站</a>
+      <a href="../chapters/14-official-reference.html">官方文件索引</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a>
+      <a href="../chapters/13-verification.html#release-history">更新紀錄</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI 姊妹手冊</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">搜尋手冊</h2><button class="button secondary" type="button" id="close-search" aria-label="關閉搜尋">✕</button></div>
+  <label for="search-input">輸入關鍵字、指令或錯誤訊息</label>
+  <input id="search-input" type="search" placeholder="例如 to_ids、Docker、備份" autocomplete="off">
+  <div class="search-suggestions" aria-label="常用搜尋">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 維運：備份、還原、升級與監控", "item": "https://misp-zh.sectools.tw/chapters/10-operations.html"}]}</script>
+</body>
+</html>

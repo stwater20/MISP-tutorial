@@ -2,6 +2,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
+import hashlib
 import json
 ROOT=Path(__file__).resolve().parents[1]
 class Page(HTMLParser):
@@ -33,7 +34,23 @@ for p,x in parsed.items():
         if dest.is_dir():dest=dest/'index.html'
         assert dest.exists(),(p,link,'missing file')
         if u.fragment and dest in parsed:assert unquote(u.fragment) in parsed[dest].ids,(p,link,'missing anchor')
-index=json.loads((ROOT/'assets/search-index.json').read_text());assert len(index)==14
+chapters = json.loads((ROOT/'content/chapters.json').read_text())
+index = json.loads((ROOT/'assets/search-index.json').read_text())
+expected = [f'chapters/{chapter["slug"]}.html' for chapter in chapters]
+assert [chapter['url'] for chapter in index] == expected, 'Search chapters out of order or incomplete'
+assert {p.relative_to(ROOT).as_posix() for p in files} == {'index.html', *expected}, 'Generated pages differ from chapter catalogue'
+for chapter in index:
+    page = parsed[(ROOT/chapter['url']).resolve()]
+    anchors = [section['id'] for section in chapter['sections']]
+    assert anchors and len(anchors) == len(set(anchors)), (chapter['url'], 'search anchors')
+    assert set(anchors).issubset(page.ids), (chapter['url'], 'missing search anchor')
+    assert all(section['title'] and section['text'] for section in chapter['sections']), (chapter['url'], 'empty search section')
+# A published capture and its provenance should refer to the same bytes.
+capture_dir = ROOT/'assets/screenshots'
+manifest = json.loads((capture_dir/'manifest.json').read_text())
+for screenshot in manifest['screenshots']:
+    capture = capture_dir/screenshot['file']
+    assert hashlib.sha256(capture.read_bytes()).hexdigest() == screenshot['sha256'], (capture, 'screenshot checksum')
 # Secret values must never appear in published sources or content.
 env=ROOT/'lab/.env'
 if env.exists():

@@ -1,12 +1,175 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MISP 疑難排解：從容器到資料品質逐層查錯｜SecTools.tw</title><meta name="description" content="釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。"><meta name="theme-color" content="#f7fafb"><meta name="color-scheme" content="light"><link rel="canonical" href="https://misp-zh.sectools.tw/chapters/11-troubleshooting.html"><meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="MISP 繁體中文實戰手冊"><meta property="og:title" content="MISP 疑難排解：從容器到資料品質逐層查錯"><meta property="og:description" content="釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。"><meta property="og:url" content="https://misp-zh.sectools.tw/chapters/11-troubleshooting.html"><meta name="twitter:card" content="summary"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css?v=8f5b78fb87"><link rel="stylesheet" href="../assets/glass.css?v=ac52ef5fa2"><script src="../assets/app.js?v=a2414bb13f" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 疑難排解：從容器到資料品質逐層查錯", "headline": "MISP 疑難排解：從容器到資料品質逐層查錯", "description": "釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。", "url": "https://misp-zh.sectools.tw/chapters/11-troubleshooting.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-11-27", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.0.0"}</script></head><body data-prefix="../" data-page="11-troubleshooting"><a class="skip-link" href="#main">跳至主要內容</a><header class="header"><a class="brand" href="../index.html" aria-label="MISP 繁體中文實戰手冊首頁"><span class="brand-icon" aria-hidden="true">S</span><span>MISP <span class="brand-sub">繁體中文實戰手冊</span></span></a><nav class="header-nav" aria-label="主要導覽"><a href="../index.html#roadmap">完整目錄</a><button class="search-trigger" type="button" aria-label="搜尋全部章節"><span aria-hidden="true">⌕</span> 搜尋手冊 <kbd>/</kbd></button><a class="sectools-link" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=header">探索 SecTools.tw</a></nav><button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目錄</button></header><div class="layout"><aside class="sidebar" id="sidebar"><div class="sidebar-top"><span class="overline">The MISP Handbook</span><p>把情資分享出去，<br>讓防禦不再孤單。</p></div><nav aria-label="全手冊章節"><p class="nav-label">循序學習，隨時查閱</p><a href="../chapters/00-introduction.html">從這裡開始</a><a href="../chapters/01-architecture.html">平台架構與環境準備</a><a href="../chapters/02-docker.html">Docker 安裝與啟動</a><a href="../chapters/03-first-login.html">第一次登入與驗收</a><a href="../chapters/04-data-model.html">資料模型與 to_ids</a><a href="../chapters/05-first-event.html">第一個事件與關聯</a><a href="../chapters/06-feeds-modules.html">Feed、Modules 與匯入</a><a href="../chapters/07-analysis-workflow.html">分析、Sighting 與交付</a><a href="../chapters/08-api-automation.html">API 與 Python 自動化</a><a href="../chapters/09-sharing-security.html">分享、權限與安全</a><a href="../chapters/10-operations.html">備份、升級與監控</a><a href="../chapters/11-troubleshooting.html" class="active" aria-current="page">疑難排解與查錯清單</a><a href="../chapters/12-capstone.html">端到端案例與驗收</a><a href="../chapters/13-verification.html">實測紀錄與版本</a></nav><div class="sidebar-note"><span class="version-badge">手冊 v1.0.0</span><p>MISP 2.5.53<br><a href="../chapters/13-verification.html#release-history">版本與實測紀錄</a></p></div><a class="sidebar-promo" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar"><span>繼續你的資安探索</span><strong>SecTools.tw</strong><small>資安文章、觀點與實用工具</small></a></aside><main id="main"><div class="chapter-hero"><nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span>／</span><span>維運</span></nav><h1>MISP 疑難排解：從容器到資料品質逐層查錯</h1><p>釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。</p><div class="chapter-meta"><span class="version-badge">手冊 v1.0.0</span><span>MISP 2.5.53</span><span>約 7 分鐘</span><time datetime="2026-11-27">2026-11-27</time></div></div><div class="reading-layout"><article><section class="article-section" id="debug-mindset"><h2>先確定壞在哪一層，<br>再決定要動哪裡。</h2><p>小安第一次獨自面對 MISP 故障，是在一個星期五傍晚。網頁打不開，群組裡已經有三個人在問。小安的第一個念頭是：重開吧。重開沒用，那就刪掉重裝。手指已經停在鍵盤上，準備打下 <code>docker compose down -v</code>，阿凱的訊息剛好跳出來：「等一下，先別動。你知道壞在哪嗎？」</p><p>這可能是整本手冊裡最重要的一句話。遇到問題時，最常見的反應是重新啟動、刪除 Volume、重新安裝。這些動作有時確實會讓症狀消失，卻也一併抹掉了原因，甚至抹掉了你原本需要救回來的資料。症狀消失，不等於問題解決；下一次它再出現時，你依然不知道為什麼。</p><p>這一章，我們依照第一章那張架構地圖，從外到內逐層檢查。每一步都先用只讀的指令收集證據，確定壞在哪一層，再決定要動哪裡。在進入各層之前，先建立四個排錯的基本習慣：</p><ol class="steps"><li><h3>描述症狀</h3><p>寫下你做了什麼、預期什麼、實際看到什麼，以及第一次發生的時間。</p></li><li><h3>確認範圍</h3><p>所有人都這樣，還是只有某個帳號？所有事件，還是特定格式的匯入？</p></li><li><h3>由外而內檢查</h3><p>容器 → nginx → 核心與資料庫 → Workers → 模組 → 資料本身。</p></li><li><h3>一次只改一件事</h3><p>改完立刻驗證，並記錄。同時改三件事，就不知道哪一件有效。</p></li></ol><p>那天傍晚，小安照著這四步走，十分鐘後發現：原來是主機重開機後，Colima 虛擬機沒有自動啟動。一行指令就解決了，資料一筆都沒少。</p></section>
-<section class="article-section" id="containers"><h2>第一層：容器沒有起來或不健康。</h2><p>最外面的一層，也是最常出問題的一層：容器本身。先用下面幾個只讀指令，看看每個服務的狀態、最近的日誌與資源使用量：</p><div class="terminal"><div class="terminal-title">lab 目錄 · 只讀檢查</div><pre><code>docker compose ps
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP 疑難排解：從容器到資料品質逐層查錯｜SecTools.tw</title>
+  <meta name="description" content="釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/chapters/11-troubleshooting.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="MISP 繁體中文實戰手冊">
+  <meta property="og:title" content="MISP 疑難排解：從容器到資料品質逐層查錯">
+  <meta property="og:description" content="釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/chapters/11-troubleshooting.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=cd08925a54">
+  <script src="../assets/app.js?v=134d46fcea" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 疑難排解：從容器到資料品質逐層查錯", "headline": "MISP 疑難排解：從容器到資料品質逐層查錯", "description": "釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。", "url": "https://misp-zh.sectools.tw/chapters/11-troubleshooting.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.1.0"}</script>
+</head>
+<body data-prefix="../" data-page="11-troubleshooting">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>實戰手冊</span></span>
+    </a>
+    <nav class="header-nav" aria-label="主要導覽">
+      <a href="../index.html#roadmap">學習路線</a>
+      <a href="../chapters/13-verification.html">實測紀錄</a>
+      <a href="../chapters/14-official-reference.html">官方索引</a>
+      <a href="../index.html#about-sectools">關於 SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>搜尋</span><kbd>/</kbd></button>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>章節</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html" aria-current="page">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html" aria-current="page">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>維運</span></nav>
+      <h1>MISP 疑難排解：從容器到資料品質逐層查錯</h1>
+      <p class="chapter-description">釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。</p>
+      <div class="chapter-meta"><span>約 7 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="11-troubleshooting" hidden>✓ 已讀</span></div>
+    </div>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#debug-mindset">先確定壞在哪一層， 再決定要動哪裡。</a><a href="#containers">第一層：容器沒有起來或不健康。</a><a href="#web">第二層：網頁打不開、登入失敗。</a><a href="#api-issues">第三層：API 回傳錯誤或結果不對。</a><a href="#background">第四層：背景工作卡住。</a><a href="#data-quality">第五層：系統沒壞，是資料有問題。</a><a href="#dont-do">最後，幾件不要做的事。</a></nav></details>
+    <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>依容器、服務、權限和資料四層縮小問題範圍。</p></div>
+    <article>
+      <section id="debug-mindset"><h2>先確定壞在哪一層，<br>再決定要動哪裡。</h2><p>小安第一次獨自面對 MISP 故障，是在一個星期五傍晚。網頁打不開，群組裡已經有三個人在問。小安的第一個念頭是：重開吧。重開沒用，那就刪掉重裝。手指已經停在鍵盤上，準備打下 <code>docker compose down -v</code>，阿凱的訊息剛好跳出來：「等一下，先別動。你知道壞在哪嗎？」</p><p>這可能是整本手冊裡最重要的一句話。遇到問題時，最常見的反應是重新啟動、刪除 Volume、重新安裝。這些動作有時確實會讓症狀消失，卻也一併抹掉了原因，甚至抹掉了你原本需要救回來的資料。症狀消失，不等於問題解決；下一次它再出現時，你依然不知道為什麼。</p><p>這一章，我們依照第一章那張架構地圖，從外到內逐層檢查。每一步都先用只讀的指令收集證據，確定壞在哪一層，再決定要動哪裡。在進入各層之前，先建立四個排錯的基本習慣：</p><ol class="steps"><li><h3>描述症狀</h3><p>寫下你做了什麼、預期什麼、實際看到什麼，以及第一次發生的時間。</p></li><li><h3>確認範圍</h3><p>所有人都這樣，還是只有某個帳號？所有事件，還是特定格式的匯入？</p></li><li><h3>由外而內檢查</h3><p>容器 → nginx → 核心與資料庫 → Workers → 模組 → 資料本身。</p></li><li><h3>一次只改一件事</h3><p>改完立刻驗證，並記錄。同時改三件事，就不知道哪一件有效。</p></li></ol><p>那天傍晚，小安照著這四步走，十分鐘後發現：原來是主機重開機後，Colima 虛擬機沒有自動啟動。一行指令就解決了，資料一筆都沒少。</p></section>
+<section id="containers"><h2>第一層：容器沒有起來或不健康。</h2><p>最外面的一層，也是最常出問題的一層：容器本身。先用下面幾個只讀指令，看看每個服務的狀態、最近的日誌與資源使用量：</p><div class="terminal"><div class="terminal-title">lab 目錄 · 只讀檢查</div><pre><code>docker compose ps
 docker compose logs --tail 80 misp-core
 docker compose logs --tail 40 db
 docker stats --no-stream</code></pre></div><p>根據看到的訊息，對照下面幾種常見情況：</p><div class="question-list"><div><span>run init-env.py first</span><p><code>.env</code> 不存在，或不在 <code>lab</code> 目錄執行。先 <code>ls -l .env</code> 確認。</p></div><div><span>db unhealthy</span><p>常見原因是記憶體不足，或 Volume 內是不同密碼初始化的舊資料。不要直接刪除 Volume，先看 db 日誌中的錯誤。</p></div><div><span>core 一直 starting</span><p>首次啟動要建立結構與更新 Warninglist，需要一點時間。若超過十分鐘，看核心日誌最後停在哪一步。</p></div><div><span>port is already allocated</span><p>主機上已有程式使用 18081。在 <code>.env</code> 修改 <code>MISP_HTTP_PORT</code>，BASE_URL 會一起改變。</p></div></div><p>這裡分享一個我們在實測中親身踩到的坑。官方的 nginx 映像裡沒有 <code>wget</code>，而我們最初寫的健康檢查剛好用了它，結果容器明明可以正常服務，狀態卻一直顯示 unhealthy。改用映像內本來就有的 <code>curl</code> 之後，一切恢復正常。這個經驗提醒我們：看到 unhealthy，除了懷疑服務，也要懷疑健康檢查本身。</p></section>
-<section class="article-section" id="web"><h2>第二層：網頁打不開、登入失敗。</h2><p>容器都健康，網頁卻打不開或登不進去？那就往內走一層，看看 nginx 與登入流程。先用一行不需要登入的指令，確認登入頁回應了什麼：</p><div class="terminal"><div class="terminal-title">主機終端機 · 不需要登入</div><pre><code>curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://localhost:18081/users/login</code></pre></div><p>根據結果，通常可以歸類到下面幾種情況：</p><ul><li><strong>連線被拒：</strong>nginx 沒有發布埠，或 Colima／Docker 沒有啟動。</li><li><strong>502 Bad Gateway：</strong>nginx 正常，但連不到 <code>misp-core:9002</code>。看核心是否 healthy。</li><li><strong>登入後被導到奇怪的網址：</strong><code>BASE_URL</code> 與實際開啟的網址不一致。</li><li><strong>密碼正確卻登入失敗：</strong>帳號可能因多次失敗被暫時鎖定，或 Session 無法寫入 Valkey。以 <code>http-check.py</code> 重現，確認不是瀏覽器快取或密碼管理器填錯欄位。</li></ul><p>最後一種情況特別常見，也特別容易讓人懷疑自己。用程式重現一次，是排除「人為因素」最快的方法：程式成功、瀏覽器失敗，問題多半就在瀏覽器那一側。</p></section>
-<section class="article-section" id="api-issues"><h2>第三層：API 回傳錯誤或結果不對。</h2><p>網頁正常，但你的自動化程式出了問題？先回到最基本的地方，確認 Auth key 有效、版本正確：</p><div class="terminal"><div class="terminal-title">先確認 Auth key 與版本</div><pre><code>curl -s -H "Authorization: $MISP_KEY" -H "Accept: application/json" \
+<section id="web"><h2>第二層：網頁打不開、登入失敗。</h2><p>容器都健康，網頁卻打不開或登不進去？那就往內走一層，看看 nginx 與登入流程。先用一行不需要登入的指令，確認登入頁回應了什麼：</p><div class="terminal"><div class="terminal-title">主機終端機 · 不需要登入</div><pre><code>curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://localhost:18081/users/login</code></pre></div><p>根據結果，通常可以歸類到下面幾種情況：</p><ul><li><strong>連線被拒：</strong>nginx 沒有發布埠，或 Colima／Docker 沒有啟動。</li><li><strong>502 Bad Gateway：</strong>nginx 正常，但連不到 <code>misp-core:9002</code>。看核心是否 healthy。</li><li><strong>登入後被導到奇怪的網址：</strong><code>BASE_URL</code> 與實際開啟的網址不一致。</li><li><strong>密碼正確卻登入失敗：</strong>帳號可能因多次失敗被暫時鎖定，或 Session 無法寫入 Valkey。以 <code>http-check.py</code> 重現，確認不是瀏覽器快取或密碼管理器填錯欄位。</li></ul><p>最後一種情況特別常見，也特別容易讓人懷疑自己。用程式重現一次，是排除「人為因素」最快的方法：程式成功、瀏覽器失敗，問題多半就在瀏覽器那一側。</p></section>
+<section id="api-issues"><h2>第三層：API 回傳錯誤或結果不對。</h2><p>網頁正常，但你的自動化程式出了問題？先回到最基本的地方，確認 Auth key 有效、版本正確：</p><div class="terminal"><div class="terminal-title">先確認 Auth key 與版本</div><pre><code>curl -s -H "Authorization: $MISP_KEY" -H "Accept: application/json" \
   http://localhost:18081/servers/getVersion</code></pre></div><p>如果這一步通過，問題就出在具體的請求上。下面整理了我們在實測中實際遇過的幾種情況：</p><div class="question-list"><div><span>403 Authentication failed</span><p>Auth key 錯誤、已刪除、過期，或來源 IP 不在允許清單。到 My Profile → Auth keys 檢查。</p></div><div><span>saved: false</span><p>讀 <code>errors</code> 欄位。「Invalid Tag」代表標籤尚未建立；「No valid template found」代表 Object Template 尚未載入，先執行更新。</p></div><div><span>HTTP 500</span><p>到 <code>misp_logs</code> Volume 的 <code>error.log</code> 找堆疊。這次實測呼叫 Warninglist 啟用端點時，用 JSON body 傳 id 會得到 500；改成路徑參數 <code>/warninglists/enableWarninglist/{id}/1</code> 才正確。</p></div><div><span>搜尋結果是空的</span><p>依序放寬條件：拿掉 enforceWarninglist、published、to_ids、時間範圍，找出是哪一個條件排除了資料。</p></div></div><p>遇到 HTTP 500 時，錯誤訊息通常不會直接出現在 API 回應裡，而是寫在伺服器的應用日誌中。用下面這行指令，可以直接讀取最近的錯誤紀錄：</p><div class="terminal"><div class="terminal-title">lab 目錄 · 讀取最近的應用錯誤</div><pre><code>docker compose exec -T misp-core tail -n 40 /var/www/MISP/app/tmp/logs/error.log</code></pre></div></section>
-<section class="article-section" id="background"><h2>第四層：背景工作卡住。</h2><p>還記得第一章那段往事嗎？發布後夥伴沒收到通知、Feed 一直沒有新資料、匯出永遠顯示「處理中」，這些症狀幾乎都指向同一個地方：背景 Workers。它們安靜地在後台工作，停擺時也同樣安靜。檢查的順序是這樣的：</p><ol class="steps"><li><h3>看 Workers 是否存活</h3><p>執行 <code>python3 modules-check.py</code>，或到 Server Settings → Workers。任何佇列為 0，先處理它。</p></li><li><h3>看 Jobs 的狀態與訊息</h3><p>Administration → Jobs 會列出每個工作的進度與錯誤訊息。failed 的工作通常會說明原因。</p></li><li><h3>確認 Valkey 可連線</h3><p>佇列存在 Valkey 裡。<code>docker compose ps redis</code> 若不健康，Workers 也拿不到工作。</p></li></ol><p>第三步常被忽略。Workers 自己活得好好的，卻因為存放佇列的 Valkey 出了問題，一直拿不到工作，看起來就像在「發呆」。</p></section>
-<section class="article-section" id="data-quality"><h2>第五層：系統沒壞，是資料有問題。</h2><p>走到最裡面這一層，你會發現一件有趣的事：很多被回報為「故障」的狀況，系統其實一點問題都沒有，真正出問題的是資料本身。夥伴反映誤報太多、關聯多到沒有意義、匯出的清單擋到了正常服務，這些都屬於資料品質的問題：</p><ul><li><strong>誤報多：</strong>檢查是否啟用了合適的 Warninglist，以及 to_ids 是否被過度勾選。</li><li><strong>關聯過多：</strong>常見的值（公用 DNS、CDN）應加入 Correlation Exclusions。</li><li><strong>舊指標仍在偵測：</strong>考慮 Decaying Model，或在匯出時加上時間範圍。</li><li><strong>匯入後欄位怪怪的：</strong>不同工具產生的 STIX 細節不同，打開事件逐一確認 type 與 to_ids。</li></ul><p>這一層沒有任何指令可以一鍵解決，靠的是第四章與第七章那些判斷：每一個 to_ids 背後的理由、每一份 Warninglist 的用途、每一筆指標的時效。平台只能幫你提醒，最後的判斷仍然要靠人。</p></section>
-<section class="article-section" id="dont-do"><h2>最後，幾件不要做的事。</h2><p>排錯時，知道「不要做什麼」有時比知道「要做什麼」更重要。下面這幾件事，都是我們親眼看過有人做了之後後悔的：</p><ul><li>不要在還沒確認原因前執行 <code>docker compose down -v</code>，它會刪除所有資料。</li><li>不要為了讓 API 通過，就把所有整合改用管理員 Auth key。</li><li>不要把未遮蔽的日誌、<code>.env</code> 或 Diagnostics 截圖貼到公開 issue。</li><li>不要重新產生 <code>.env</code> 來「重置」環境，加密金鑰改變可能讓既有設定讀不回來。</li></ul><p>那個星期五傍晚之後，小安把這份清單貼在螢幕邊框上，就在第一章那張架構表旁邊。從此每次遇到問題，小安都先深呼吸，再從最外面那一層開始看。下一章，我們要把整本手冊學到的東西串起來，從頭到尾完整走一次。</p><p>延伸來源：<a href="https://github.com/MISP/misp-docker/issues">misp-docker Issues</a>、<a href="https://github.com/MISP/MISP/issues">MISP Issues</a>、<a href="https://www.circl.lu/doc/misp/">MISP 使用手冊</a>。卡住時，也歡迎到 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=troubleshooting">SecTools.tw</a>找找其他實作經驗。</p></section>
-<nav class="chapter-pagination" aria-label="章節翻頁"><a href="10-operations.html"><small>上一章</small><strong>備份、升級與監控</strong></a><a href="12-capstone.html"><small>下一章</small><strong>端到端案例與驗收</strong></a></nav></article><aside class="on-this-page chapter-toc" aria-label="本章目錄"><span class="nav-label">本章閱讀路線</span><a href="#debug-mindset">先確定壞在哪一層， 再決定要動哪裡。</a><a href="#containers">第一層：容器沒有起來或不健康。</a><a href="#web">第二層：網頁打不開、登入失敗。</a><a href="#api-issues">第三層：API 回傳錯誤或結果不對。</a><a href="#background">第四層：背景工作卡住。</a><a href="#data-quality">第五層：系統沒壞，是資料有問題。</a><a href="#dont-do">最後，幾件不要做的事。</a><div class="reading-progress"><span>本章閱讀進度</span><strong id="progress-text">0%</strong><div><span id="progress-bar"></span></div></div></aside></div><section class="closing"><div><div class="eyebrow">Keep Your Curiosity Alive</div><h2>學會分享情資之後，<br>繼續探索真實世界的資安問題。</h2><p>在 SecTools.tw，從事件、觀點與工具，找到下一個值得追問的問題。</p></div><a class="button primary" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=footer">探索 SecTools.tw</a></section><footer class="site-footer"><div class="maintenance"><strong>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護</strong><p>持續整理與更新繁體中文教學，讓資安知識更容易理解、查證與實踐。</p><p>獨立教學資源，非 MISP Project 或 CIRCL 官方網站。相關名稱與商標屬其各自權利人。</p><span class="version-badge">手冊 v1.0.0</span> <span>MISP 2.5.53 · 更新 2026-11-27</span></div><nav class="footer-links" aria-label="維護與官方資源"><a href="https://www.misp-project.org/">MISP 官方網站</a><a href="https://www.misp-project.org/documentation/">MISP 官方文件</a><a href="https://github.com/MISP/MISP">MISP 官方 GitHub</a><a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a><a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a><a href="../chapters/13-verification.html#release-history">版本更新紀錄</a></nav></footer></main></div><dialog id="search-dialog" aria-labelledby="search-title"><div class="search-heading"><h2 id="search-title">搜尋整份手冊</h2><button type="button" id="close-search" aria-label="關閉搜尋">✕</button></div><label for="search-input">輸入主題、指令或錯誤訊息</label><input id="search-input" type="search" placeholder="例如 Docker、TLP、Auth key、備份" autocomplete="off"><p id="search-status" role="status"></p><ul id="search-results"></ul></dialog><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 疑難排解：從容器到資料品質逐層查錯", "item": "https://misp-zh.sectools.tw/chapters/11-troubleshooting.html"}]}</script></body></html>
+<section id="background"><h2>第四層：背景工作卡住。</h2><p>還記得第一章那段往事嗎？發布後夥伴沒收到通知、Feed 一直沒有新資料、匯出永遠顯示「處理中」，這些症狀幾乎都指向同一個地方：背景 Workers。它們安靜地在後台工作，停擺時也同樣安靜。檢查的順序是這樣的：</p><ol class="steps"><li><h3>看 Workers 是否存活</h3><p>執行 <code>python3 modules-check.py</code>，或到 Server Settings → Workers。任何佇列為 0，先處理它。</p></li><li><h3>看 Jobs 的狀態與訊息</h3><p>Administration → Jobs 會列出每個工作的進度與錯誤訊息。failed 的工作通常會說明原因。</p></li><li><h3>確認 Valkey 可連線</h3><p>佇列存在 Valkey 裡。<code>docker compose ps redis</code> 若不健康，Workers 也拿不到工作。</p></li></ol><p>第三步常被忽略。Workers 自己活得好好的，卻因為存放佇列的 Valkey 出了問題，一直拿不到工作，看起來就像在「發呆」。</p></section>
+<section id="data-quality"><h2>第五層：系統沒壞，是資料有問題。</h2><p>走到最裡面這一層，你會發現一件有趣的事：很多被回報為「故障」的狀況，系統其實一點問題都沒有，真正出問題的是資料本身。夥伴反映誤報太多、關聯多到沒有意義、匯出的清單擋到了正常服務，這些都屬於資料品質的問題：</p><ul><li><strong>誤報多：</strong>檢查是否啟用了合適的 Warninglist，以及 to_ids 是否被過度勾選。</li><li><strong>關聯過多：</strong>常見的值（公用 DNS、CDN）應加入 Correlation Exclusions。</li><li><strong>舊指標仍在偵測：</strong>考慮 Decaying Model，或在匯出時加上時間範圍。</li><li><strong>匯入後欄位怪怪的：</strong>不同工具產生的 STIX 細節不同，打開事件逐一確認 type 與 to_ids。</li></ul><p>這一層沒有任何指令可以一鍵解決，靠的是第四章與第七章那些判斷：每一個 to_ids 背後的理由、每一份 Warninglist 的用途、每一筆指標的時效。平台只能幫你提醒，最後的判斷仍然要靠人。</p></section>
+<section id="dont-do"><h2>最後，幾件不要做的事。</h2><p>排錯時，知道「不要做什麼」有時比知道「要做什麼」更重要。下面這幾件事，都是我們親眼看過有人做了之後後悔的：</p><ul><li>不要在還沒確認原因前執行 <code>docker compose down -v</code>，它會刪除所有資料。</li><li>不要為了讓 API 通過，就把所有整合改用管理員 Auth key。</li><li>不要把未遮蔽的日誌、<code>.env</code> 或 Diagnostics 截圖貼到公開 issue。</li><li>不要重新產生 <code>.env</code> 來「重置」環境，加密金鑰改變可能讓既有設定讀不回來。</li></ul><p>那個星期五傍晚之後，小安把這份清單貼在螢幕邊框上，就在第一章那張架構表旁邊。從此每次遇到問題，小安都先深呼吸，再從最外面那一層開始看。下一章，我們要把整本手冊學到的東西串起來，從頭到尾完整走一次。</p><p>延伸來源：<a href="https://github.com/MISP/misp-docker/issues">misp-docker Issues</a>、<a href="https://github.com/MISP/MISP/issues">MISP Issues</a>、<a href="https://www.circl.lu/doc/misp/">MISP 使用手冊</a>。卡住時，也歡迎到 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=troubleshooting">SecTools.tw</a>找找其他實作經驗。</p></section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>章節完成</strong><p>學習紀錄儲存在目前瀏覽器。</p></div>
+        <button class="button secondary" type="button" data-mark-read="11-troubleshooting" aria-pressed="false">標記已讀</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="章節翻頁">
+  <a href="10-operations.html"><small>上一章</small><strong>備份、升級與監控</strong></a>
+  <a href="12-capstone.html"><small>下一章</small><strong>端到端案例與驗收</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#debug-mindset">先確定壞在哪一層， 再決定要動哪裡。</a><a href="#containers">第一層：容器沒有起來或不健康。</a><a href="#web">第二層：網頁打不開、登入失敗。</a><a href="#api-issues">第三層：API 回傳錯誤或結果不對。</a><a href="#background">第四層：背景工作卡住。</a><a href="#data-quality">第五層：系統沒壞，是資料有問題。</a><a href="#dont-do">最後，幾件不要做的事。</a></nav>
+    <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
+      <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
+      <p><span class="footer-version">手冊 v1.1.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="維護與官方資源">
+      <a href="https://www.misp-project.org/">MISP 官方網站</a>
+      <a href="../chapters/14-official-reference.html">官方文件索引</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a>
+      <a href="../chapters/13-verification.html#release-history">更新紀錄</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI 姊妹手冊</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">搜尋手冊</h2><button class="button secondary" type="button" id="close-search" aria-label="關閉搜尋">✕</button></div>
+  <label for="search-input">輸入關鍵字、指令或錯誤訊息</label>
+  <input id="search-input" type="search" placeholder="例如 to_ids、Docker、備份" autocomplete="off">
+  <div class="search-suggestions" aria-label="常用搜尋">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 疑難排解：從容器到資料品質逐層查錯", "item": "https://misp-zh.sectools.tw/chapters/11-troubleshooting.html"}]}</script>
+</body>
+</html>

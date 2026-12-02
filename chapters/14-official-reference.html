@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP 官方文件索引：版本、功能與繁中教學對照｜SecTools.tw</title>
+  <meta name="description" content="依部署、事件建模、分析、分享、API 和維運查找官方文件，對照本站繁中教學與實驗版本。">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/chapters/14-official-reference.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="MISP 繁體中文實戰手冊">
+  <meta property="og:title" content="MISP 官方文件索引：版本、功能與繁中教學對照">
+  <meta property="og:description" content="依部署、事件建模、分析、分享、API 和維運查找官方文件，對照本站繁中教學與實驗版本。">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/chapters/14-official-reference.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=cd08925a54">
+  <script src="../assets/app.js?v=134d46fcea" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 官方文件索引：版本、功能與繁中教學對照", "headline": "MISP 官方文件索引：版本、功能與繁中教學對照", "description": "依部署、事件建模、分析、分享、API 和維運查找官方文件，對照本站繁中教學與實驗版本。", "url": "https://misp-zh.sectools.tw/chapters/14-official-reference.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.1.0"}</script>
+</head>
+<body data-prefix="../" data-page="14-official-reference">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>實戰手冊</span></span>
+    </a>
+    <nav class="header-nav" aria-label="主要導覽">
+      <a href="../index.html#roadmap">學習路線</a>
+      <a href="../chapters/13-verification.html">實測紀錄</a>
+      <a href="../chapters/14-official-reference.html">官方索引</a>
+      <a href="../index.html#about-sectools">關於 SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>搜尋</span><kbd>/</kbd></button>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>章節</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html" aria-current="page">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html" aria-current="page">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>查閱</span></nav>
+      <h1>MISP 官方文件索引：版本、功能與繁中教學對照</h1>
+      <p class="chapter-description">依部署、事件建模、分析、分享、API 和維運查找官方文件，對照本站繁中教學與實驗版本。</p>
+      <div class="chapter-meta"><span>約 3 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="14-official-reference" hidden>✓ 已讀</span></div>
+    </div>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#versions">先確認你看的文件版本</a><a href="#getting-started">部署與第一次使用</a><a href="#model-and-analysis">事件建模與分析</a><a href="#sharing-and-integration">分享、匯入與 API</a><a href="#maintenance">維運、排錯與求助</a></nav></details>
+    <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>依任務找到繁中操作與官方文件，辨識 MISP 2.5 和 3.0 各自的適用版本。</p></div>
+    <article>
+      <section id="versions">
+  <h2>先確認你看的文件版本</h2>
+  <p>本手冊的 Docker 實驗固定在 <strong>MISP 2.5.53</strong>。CIRCL 目前的 <a href="https://www.circl.lu/doc/misp/">MISP User Guide</a> 以 3.0 為主。查概念可以從官方手冊開始，照著操作前請核對你的 MISP 版本、介面與 API 規格。官方升級指南可用來規劃升級，本手冊的實測範圍請見<a href="13-verification.html#verification-status">驗證說明</a>。</p>
+</section>
+<section id="getting-started">
+  <h2>部署與第一次使用</h2>
+  <ul class="reference-list">
+    <li><strong>用 Compose 把環境跑起來</strong><p>先核對本機綁定、映像與健康狀態，再登入管理介面。</p><a href="02-docker.html">Docker 安裝教學</a> · <a href="https://github.com/MISP/misp-docker">官方 Docker 專案</a></li>
+    <li><strong>從 2.5 規劃升級至 3.0</strong><p>先盤點備份、相容性與回退路徑，再跟對應版本的指南。</p><a href="10-operations.html#upgrade">升級前檢查</a> · <a href="https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html">官方升級指南</a></li>
+  </ul>
+</section>
+<section id="model-and-analysis">
+  <h2>事件建模與分析</h2>
+  <ul class="reference-list">
+    <li><strong>Event、Attribute、Object</strong><p>選好事件範圍，再決定哪些欄位要組成物件、哪些值適合用於偵測。</p><a href="04-data-model.html#event">資料模型教學</a> · <a href="https://www.circl.lu/doc/misp/data-model/index.html">官方資料模型</a></li>
+    <li><strong>Correlation 與 Warninglist</strong><p>從共用值追查關聯，並檢查它是否容易造成誤報。</p><a href="05-first-event.html#correlation">觀察關聯</a> · <a href="https://www.circl.lu/doc/misp/correlation/index.html">官方關聯說明</a> · <a href="https://www.circl.lu/doc/misp/warninglists/index.html">官方 Warning Lists</a></li>
+    <li><strong>Sighting 與 Decaying</strong><p>記錄觀察回饋，再把時效納入指標的檢視流程。</p><a href="07-analysis-workflow.html#sightings">Sighting 教學</a> · <a href="https://www.circl.lu/doc/misp/sightings/index.html">官方 Sightings</a> · <a href="https://www.circl.lu/doc/misp/decaying-models/index.html">官方 Decaying Models</a></li>
+    <li><strong>Event Report 與交付</strong><p>把分析結論、來源與未解問題放回事件，讓接手的人能追查依據。</p><a href="12-capstone.html#stage-context">綜合案例</a> · <a href="https://www.circl.lu/doc/misp/event-reports/index.html">官方 Event Reports</a></li>
+  </ul>
+</section>
+<section id="sharing-and-integration">
+  <h2>分享、匯入與 API</h2>
+  <ul class="reference-list">
+    <li><strong>Distribution、Sharing Group 與 TLP</strong><p>同時確認平台的可見範圍，以及接收者應遵守的分享限制。</p><a href="09-sharing-security.html#sharing-lab">本站分發練習</a> · <a href="https://www.circl.lu/doc/misp/sharing/index.html">官方分享與同步</a> · <a href="https://www.first.org/tlp/">FIRST TLP 2.0</a></li>
+    <li><strong>Feed 與 Modules</strong><p>Feed 提供情資來源，Modules 擴充匯入、匯出與資料補充功能。</p><a href="06-feeds-modules.html">Feed 與 Modules 教學</a> · <a href="https://www.circl.lu/doc/misp/managing-feeds/index.html">官方 Feed 說明</a> · <a href="https://www.circl.lu/doc/misp/modules/index.html">官方 Modules 說明</a></li>
+    <li><strong>REST API 與 PyMISP</strong><p>要確認端點、參數或回傳欄位，先核對 OpenAPI，再選擇直接呼叫或使用 Python 用戶端。</p><a href="08-api-automation.html#restsearch">REST API 教學</a> · <a href="https://www.misp-project.org/openapi/">MISP OpenAPI</a> · <a href="https://github.com/MISP/PyMISP">PyMISP 官方專案</a></li>
+  </ul>
+</section>
+<section id="maintenance">
+  <h2>維運、排錯與求助</h2>
+  <ul class="reference-list">
+    <li><strong>確認服務健康與備份範圍</strong><p>用 Workers、儲存與資料庫等訊號定位問題，演練時也要記錄實際還原了哪些資料。</p><a href="11-troubleshooting.html">本站查錯清單</a> · <a href="https://www.circl.lu/doc/misp/administration/index.html">官方管理指南</a></li>
+    <li><strong>查官方文件或回報問題</strong><p>附上版本、發生問題的最小步驟，以及去識別化的錯誤訊息。</p><a href="https://www.misp-project.org/documentation/">MISP 官方文件與支援</a> · <a href="https://github.com/stwater20/MISP-tutorial/issues">回報本手冊的問題</a></li>
+  </ul>
+</section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>章節完成</strong><p>學習紀錄儲存在目前瀏覽器。</p></div>
+        <button class="button secondary" type="button" data-mark-read="14-official-reference" aria-pressed="false">標記已讀</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="章節翻頁">
+  <a href="13-verification.html"><small>上一章</small><strong>實測紀錄與版本</strong></a>
+  <a href="../index.html#roadmap"><small>返回</small><strong>完整章節目錄</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#versions">先確認你看的文件版本</a><a href="#getting-started">部署與第一次使用</a><a href="#model-and-analysis">事件建模與分析</a><a href="#sharing-and-integration">分享、匯入與 API</a><a href="#maintenance">維運、排錯與求助</a></nav>
+    <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
+      <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
+      <p><span class="footer-version">手冊 v1.1.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="維護與官方資源">
+      <a href="https://www.misp-project.org/">MISP 官方網站</a>
+      <a href="../chapters/14-official-reference.html">官方文件索引</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a>
+      <a href="../chapters/13-verification.html#release-history">更新紀錄</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI 姊妹手冊</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">搜尋手冊</h2><button class="button secondary" type="button" id="close-search" aria-label="關閉搜尋">✕</button></div>
+  <label for="search-input">輸入關鍵字、指令或錯誤訊息</label>
+  <input id="search-input" type="search" placeholder="例如 to_ids、Docker、備份" autocomplete="off">
+  <div class="search-suggestions" aria-label="常用搜尋">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 官方文件索引：版本、功能與繁中教學對照", "item": "https://misp-zh.sectools.tw/chapters/14-official-reference.html"}]}</script>
+</body>
+</html>

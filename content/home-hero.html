@@ -1,4 +1,44 @@
-<section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy"><div class="eyebrow"><span></span> 讓威脅情資，在信任的夥伴之間流動</div><h1 id="hero-title">從一筆指標，<br>到一起<span>守住防線。</span></h1><p>一份為繁體中文讀者寫的 MISP 實戰手冊。<br class="desktop-break">不急著記住每個欄位，我們先把「能不能分享、分享給誰」說清楚，<br class="desktop-break">再一起走過建置、建模、分析與交換的每一步。</p><div class="hero-actions"><a class="button primary" href="#intro">開始閱讀導讀</a><a class="button secondary" href="#roadmap">查看學習路線</a></div><div class="hero-meta"><span>繁體中文原創編寫</span><span>以官方文件為依據</span><span>附實測紀錄</span></div></div>
-    <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><svg class="hero-lines" viewBox="0 0 430 360"><path d="M210 180L85 65M210 180L345 70M210 180L365 245M210 180L90 295M210 180L40 170M85 65L345 70M345 70L365 245M365 245L90 295M90 295L40 170"/></svg><span class="art-node node-report"><i>▤</i> 情資事件</span><span class="art-node node-threat"><i>◇</i> 信任圈</span><span class="art-node node-technique"><i>⌘</i> 分類標籤</span><span class="art-node node-observable"><i>◎</i> 屬性指標</span><span class="art-dot"></span><div class="art-center"><span class="center-symbol">✳</span><strong>MISP</strong><small>分享線索・建立信任</small></div><div class="art-caption">Sharing Turns Indicators into Defence</div></div>
-  </section>
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>威脅情資分享平台</p>
+    <h1><span class="hero-name">MISP<span aria-hidden="true">.</span></span><span class="hero-title">繁體中文實戰手冊</span></h1>
+    <p class="hero-description">從 Docker 部署到發出第一份情資。跟著一個完整案例練習事件建模、API 查詢與分發權限，每個關鍵步驟都有結果可以核對。</p>
+    <div class="hero-actions">
+      <a class="button primary" href="chapters/00-introduction.html">開始學習</a>
+      <a class="button secondary" href="#roadmap">瀏覽章節</a>
+    </div>
+    <div class="hero-meta">
+      <a class="hero-proof" href="chapters/13-verification.html"><span aria-hidden="true">✓</span> 本機實測 MISP 2.5.53</a>
+      <a href="#about-sectools">由 SecTools.tw 維護</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="case-explorer" data-case-explorer>
+      <div class="case-header">
+        <span class="case-emblem" aria-hidden="true">✳</span>
+        <div><strong>拆解一筆 MISP 事件</strong><span>SecTools Lab · 釣魚案例</span></div>
+        <span class="case-label">教學示意</span>
+      </div>
+      <div class="case-body" aria-label="案例資料結構">
+        <div class="case-event"><span class="case-node-symbol" aria-hidden="true">▤</span><div><span>EVENT</span><strong>釣魚郵件事件</strong></div><code>tlp:clear</code></div>
+        <div class="case-nodes">
+          <div><small>ATTRIBUTE</small><code>login.example</code></div>
+          <div><small>OBJECT</small><code>domain-ip</code></div>
+          <div><small>GALAXY</small><code>ATT&amp;CK T1566</code></div>
+        </div>
+      </div>
+      <div class="case-controls" aria-label="選擇要了解的事件欄位" hidden>
+        <button type="button" data-case-tab="event" aria-pressed="true">Event</button>
+        <button type="button" data-case-tab="attribute" aria-pressed="false">Attribute</button>
+        <button type="button" data-case-tab="object" aria-pressed="false">Object</button>
+        <button type="button" data-case-tab="sharing" aria-pressed="false">分享</button>
+      </div>
+      <div class="case-details" aria-live="polite">
+        <p data-case-detail="event"><strong>先交代發生了什麼。</strong> Event 用一份可分享的紀錄，集中保存這次觀察、證據與分發設定。</p>
+        <p data-case-detail="attribute" hidden><strong>再記下具體值。</strong> <code>login.example</code> 是一筆網域屬性。是否納入偵測候選，要另外判斷 <code>to_ids</code>。</p>
+        <p data-case-detail="object" hidden><strong>保留欄位間的關係。</strong> <code>domain-ip</code> 把網域和它解析到的 IP 整理成同一個物件。</p>
+        <p data-case-detail="sharing" hidden><strong>最後決定誰能收到。</strong> Distribution 控制平台可見範圍，TLP 標籤傳達人員應遵守的分享限制。</p>
+      </div>
+    </div>
+  </div>
+</section>

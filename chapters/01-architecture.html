@@ -1,7 +1,170 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MISP 架構：Core、Modules、資料庫與背景工作｜SecTools.tw</title><meta name="description" content="看懂 misp-core、nginx、misp-modules、MariaDB、Valkey 與 Supervisor Workers 各自負責的工作，規劃可重現的實驗環境。"><meta name="theme-color" content="#f7fafb"><meta name="color-scheme" content="light"><link rel="canonical" href="https://misp-zh.sectools.tw/chapters/01-architecture.html"><meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="MISP 繁體中文實戰手冊"><meta property="og:title" content="MISP 架構：Core、Modules、資料庫與背景工作"><meta property="og:description" content="看懂 misp-core、nginx、misp-modules、MariaDB、Valkey 與 Supervisor Workers 各自負責的工作，規劃可重現的實驗環境。"><meta property="og:url" content="https://misp-zh.sectools.tw/chapters/01-architecture.html"><meta name="twitter:card" content="summary"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css?v=8f5b78fb87"><link rel="stylesheet" href="../assets/glass.css?v=ac52ef5fa2"><script src="../assets/app.js?v=a2414bb13f" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 架構：Core、Modules、資料庫與背景工作", "headline": "MISP 架構：Core、Modules、資料庫與背景工作", "description": "看懂 misp-core、nginx、misp-modules、MariaDB、Valkey 與 Supervisor Workers 各自負責的工作，規劃可重現的實驗環境。", "url": "https://misp-zh.sectools.tw/chapters/01-architecture.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-11-27", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.0.0"}</script></head><body data-prefix="../" data-page="01-architecture"><a class="skip-link" href="#main">跳至主要內容</a><header class="header"><a class="brand" href="../index.html" aria-label="MISP 繁體中文實戰手冊首頁"><span class="brand-icon" aria-hidden="true">S</span><span>MISP <span class="brand-sub">繁體中文實戰手冊</span></span></a><nav class="header-nav" aria-label="主要導覽"><a href="../index.html#roadmap">完整目錄</a><button class="search-trigger" type="button" aria-label="搜尋全部章節"><span aria-hidden="true">⌕</span> 搜尋手冊 <kbd>/</kbd></button><a class="sectools-link" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=header">探索 SecTools.tw</a></nav><button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目錄</button></header><div class="layout"><aside class="sidebar" id="sidebar"><div class="sidebar-top"><span class="overline">The MISP Handbook</span><p>把情資分享出去，<br>讓防禦不再孤單。</p></div><nav aria-label="全手冊章節"><p class="nav-label">循序學習，隨時查閱</p><a href="../chapters/00-introduction.html">從這裡開始</a><a href="../chapters/01-architecture.html" class="active" aria-current="page">平台架構與環境準備</a><a href="../chapters/02-docker.html">Docker 安裝與啟動</a><a href="../chapters/03-first-login.html">第一次登入與驗收</a><a href="../chapters/04-data-model.html">資料模型與 to_ids</a><a href="../chapters/05-first-event.html">第一個事件與關聯</a><a href="../chapters/06-feeds-modules.html">Feed、Modules 與匯入</a><a href="../chapters/07-analysis-workflow.html">分析、Sighting 與交付</a><a href="../chapters/08-api-automation.html">API 與 Python 自動化</a><a href="../chapters/09-sharing-security.html">分享、權限與安全</a><a href="../chapters/10-operations.html">備份、升級與監控</a><a href="../chapters/11-troubleshooting.html">疑難排解與查錯清單</a><a href="../chapters/12-capstone.html">端到端案例與驗收</a><a href="../chapters/13-verification.html">實測紀錄與版本</a></nav><div class="sidebar-note"><span class="version-badge">手冊 v1.0.0</span><p>MISP 2.5.53<br><a href="../chapters/13-verification.html#release-history">版本與實測紀錄</a></p></div><a class="sidebar-promo" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar"><span>繼續你的資安探索</span><strong>SecTools.tw</strong><small>資安文章、觀點與實用工具</small></a></aside><main id="main"><div class="chapter-hero"><nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span>／</span><span>建置</span></nav><h1>MISP 架構：Core、Modules、資料庫與背景工作</h1><p>看懂 misp-core、nginx、misp-modules、MariaDB、Valkey 與 Supervisor Workers 各自負責的工作，規劃可重現的實驗環境。</p><div class="chapter-meta"><span class="version-badge">手冊 v1.0.0</span><span>MISP 2.5.53</span><span>約 7 分鐘</span><time datetime="2026-11-27">2026-11-27</time></div></div><div class="reading-layout"><article><section class="article-section" id="arch-why"><h2>先看懂每個元件在做什麼，<br>出問題時才知道從哪裡查。</h2><p>小安第一次聽阿凱說「我們來架一台 MISP」時，腦中浮現的畫面是：下載、安裝、打開網頁，結束。畢竟它看起來就是一個網站，有登入頁、有選單、有表格，跟公司內部其他系統沒什麼兩樣。</p><p>阿凱笑了笑，講了一段團隊以前的往事。幾年前，前一任同事也是這麼想的。登入頁順利出現，大家鬆了一口氣，平台就這樣上線了。結果過了一週，有人發現夥伴的 Feed 從來沒更新過；又過了幾天，發布出去的事件，夥伴那邊一直收不到；有人按下擴充按鈕，畫面轉了幾圈，什麼也沒發生。查了很久才知道，問題從來不在網頁本身，而在背後幾個沒人注意、也沒人知道存在的服務。</p><p>MISP 看起來是一個網站，實際上卻是一組彼此依賴的服務：有人負責接待訪客，有人負責思考與決策，有人在後台默默處理排隊的工作，還有人專門保管所有資料。只要其中一個沒上班，前台可能依然笑臉迎人，但許多事情就是不會完成。</p><p>所以這章不急著下指令。我們先把 MISP 拆開來，看清楚哪個元件負責網頁與 API、哪個負責背景工作、資料存在哪裡，以及它們彼此怎麼依賴。這張地圖現在看起來有點抽象，但等你哪天遇到「按了沒反應」的狀況時，它會幫你省下好幾個小時。</p></section>
-<section class="article-section" id="components"><h2>五個服務，各自扛起一段工作。</h2><p>本手冊依照官方 <a href="https://github.com/MISP/misp-docker">misp-docker</a> 專案，整理出一份精簡的實驗配置。新版官方映像把網頁伺服器從核心拆了出來，所以一套可以正常運作的 MISP，至少會有下面這五個服務。</p><p>小安後來把這張表印出來貼在螢幕旁邊。最有用的其實是最右邊那一欄：當畫面出現某種症狀時，可以回頭對照，猜猜看是哪一個服務在鬧脾氣。</p><div class="table-wrap"><table><thead><tr><th>服務</th><th>負責的工作</th><th>壞掉時常見的症狀</th></tr></thead><tbody><tr><td><code>misp-nginx</code></td><td>接收瀏覽器與 API 請求，轉交給 PHP-FPM；負責 TLS 與安全標頭。</td><td>連不上網頁、502 Bad Gateway。</td></tr><tr><td><code>misp-core</code></td><td>MISP 本體（CakePHP + PHP-FPM），處理所有業務邏輯，並以 Supervisor 管理背景 Workers 與排程。</td><td>登入後畫面錯誤、API 500、背景工作停滯。</td></tr><tr><td><code>misp-modules</code></td><td>獨立的 Python 服務，提供擴充（Enrichment）、匯入與匯出模組。</td><td>擴充按鈕沒有反應、模組清單是空的。</td></tr><tr><td><code>db</code>（MariaDB）</td><td>存放事件、屬性、使用者、設定與關聯等幾乎所有資料。</td><td>核心無法啟動、資料遺失風險最高。</td></tr><tr><td><code>redis</code>（Valkey）</td><td>快取、Session、背景工作佇列與部分統計。</td><td>登入狀態不穩、背景工作不執行。</td></tr></tbody></table></div><p>如果用一間小餐廳來比喻：nginx 是門口的接待，負責招呼客人、把點單送進廚房；misp-core 是主廚，所有菜怎麼做都由它決定；misp-modules 是隔壁的專業供應商，需要特殊食材時才會被叫來；MariaDB 是冷藏庫，存著所有食材與帳本；Valkey 則是貼在出餐口的點單夾，記錄著誰在排隊、哪張單還沒做完。</p><p>官方範例另外還有寄信用的 <code>mail</code> 中繼服務，以及選用的 <code>misp-guard</code> 同步過濾代理。我們的實驗不寄信、也不和外部同步，所以先省略它們；若你的正式環境需要通知信或跨組織同步，請記得回到官方配置把它們補上。</p></section>
-<section class="article-section" id="request-flow"><h2>一次 API 請求，會經過哪些地方？</h2><p>知道有哪些服務之後，下一個問題是：它們怎麼合作？我們跟著一個請求走一趟。假設小安寫了一支小程式，要在 MISP 裡新增一筆可疑網域。從按下 Enter 到資料真正存好，中間會經過這幾站。</p><ol class="steps"><li><h3>nginx 接到請求</h3><p>瀏覽器或腳本連到 <code>http://localhost:18081</code>，nginx 依路徑把請求轉給 <code>misp-core:9002</code> 的 PHP-FPM。</p></li><li><h3>核心驗證身分與權限</h3><p>以 Session Cookie 或 <code>Authorization</code> 標頭中的 Auth key 確認是誰，再依角色與組織判斷能看到哪些事件。</p></li><li><h3>讀寫資料庫並更新關聯</h3><p>新增 Attribute 時，核心寫入 MariaDB，同時比對既有值並建立關聯紀錄。</p></li><li><h3>耗時工作交給背景 Workers</h3><p>發布事件、抓取 Feed、快取、寄信與大量匯出，會放進 Redis 佇列，由 Supervisor 管理的 Workers 慢慢處理。</p></li><li><h3>需要擴充時呼叫 misp-modules</h3><p>使用者按下擴充或選擇特定匯入格式時，核心以 HTTP 呼叫 <code>misp-modules:6666</code>，再把結果帶回畫面。</p></li></ol><p>前三站幾乎是一瞬間就完成的，你按下按鈕、畫面馬上回應。但第四站不一樣：它像是把點單夾到出餐口，然後就先回頭招呼下一位客人。單子什麼時候做完，取決於後台的 Worker 有沒有在上班、手上又排了多少工作。</p><div class="note"><strong>為什麼要分清楚「同步」與「背景」？</strong><p>網頁回應成功，只代表請求被接受了。像發布、Feed 抓取這類工作，要等 Worker 處理完才算真正完成。排錯時，先問自己「這件事是誰負責執行的」，會比反覆重新整理頁面有效得多。</p></div></section>
-<section class="article-section" id="workers"><h2>背景 Workers：最容易被忽略的一層。</h2><p>還記得阿凱那段往事嗎？Feed 不更新、發布收不到，背後的原因其實都指向同一個地方：背景 Workers。它們不在畫面上露臉，平常也不會主動抱怨，所以停擺的時候，往往要過好幾天才被發現。</p><p>MISP 2.5 使用名為 SimpleBackgroundJobs 的機制，以 Supervisor 管理數個佇列，每個佇列都有自己的 Workers。你可以把它們想成餐廳後台的幾條產線，各自負責不同類型的工作：</p><dl class="glossary"><div><dt>default <span>一般工作</span></dt><dd>多數背景任務，例如部分匯入與資料處理。</dd></div><div><dt>prio <span>優先工作</span></dt><dd>需要較快處理的工作，例如發布事件後的後續處理。</dd></div><div><dt>email <span>通知信</span></dt><dd>發布通知、帳號邀請等郵件。沒有設定郵件中繼時，信件不會真正寄出。</dd></div><div><dt>cache <span>快取與 Feed</span></dt><dd>Feed 抓取與快取、匯出快取等較耗時的工作。</dd></div><div><dt>update <span>更新</span></dt><dd>資料庫結構升級與資料遷移。</dd></div><div><dt>scheduler <span>排程</span></dt><dd>依設定定期觸發的工作。</dd></div></dl><p>想知道它們有沒有在上班，可以到管理介面的 <strong>Administration → Jobs</strong> 與 <strong>Server Settings &amp; Maintenance → Workers</strong> 查看狀態；寫程式的話，也可以用 API 呼叫 <code>/servers/getWorkers</code>。小安後來養成一個習慣：每次覺得「怎麼好像沒動靜」，第一個打開的就是 Workers 頁面。本手冊的驗證章也會實際檢查，確認每個佇列至少有一個存活的 Worker。</p></section>
-<section class="article-section" id="sizing"><h2>規劃一台夠用、又不浪費的實驗機。</h2><p>地圖看清楚了，接下來要準備一塊空地來蓋房子。小安原本想直接用自己的筆電跑，阿凱建議另外切一台專用的虛擬機：「實驗環境最怕跟其他東西攪在一起，到時候分不清是誰的問題。」</p><p>本手冊的實測，就是在 Apple Silicon 主機上用一台專用的 Colima 虛擬機完成的，規格是 4 CPU、8 GiB 記憶體、40 GiB 磁碟。這樣的配置足以完成單人教學與少量資料的驗證；但如果你打算啟用多個大型 Feed，資料庫與磁碟的需求會明顯增加，請預留更多空間。</p><p>同樣重要的是，分清楚實驗環境與正式環境的差別。實驗時可以為了方便而簡化的地方，到了正式環境都必須補回來：</p><div class="compare"><div><h3>實驗環境可以這樣做</h3><ul><li>單機 Docker Compose，所有服務在同一台主機。</li><li>只綁定 <code>127.0.0.1</code>，使用 HTTP。</li><li>MariaDB buffer pool 設為 1 GiB。</li><li>只放虛構資料，不接真實 Feed 與同步。</li></ul></div><div><h3>正式環境需要另外規劃</h3><ul><li>HTTPS、受信任憑證與反向代理。</li><li>依資料量調整 MariaDB 與磁碟 I/O。</li><li>郵件中繼、SSO 或 MFA、稽核紀錄。</li><li>完整備份、升級演練與監控告警。</li></ul></div></div><p>官方映像同時提供 amd64 與 arm64 兩種架構，本實驗在 arm64 上原生執行，不需要 Rosetta 轉譯。如果你的主機是 Intel 或 AMD，同一份 Compose 一樣可以使用，但效能與啟動時間請以自己的實測結果為準。</p></section>
-<section class="article-section" id="arch-next"><h2>帶著這張地圖，進入部署。</h2><p>現在你知道，MISP 不是一個網站，而是一組分工明確、彼此依賴的服務：前台接待、主廚、供應商、冷藏庫，還有那幾條默默工作的後台產線。之後不管遇到什麼狀況，你都能先問一句「這是誰負責的」，再決定往哪裡查。</p><p>下一章，小安會用一份版本固定的 Compose，把這五個服務真正跑起來。我們會在每一步告訴你應該看見什麼，讓你不必在一大串輸出裡猜測到底成功了沒有。</p><p>延伸來源：<a href="https://github.com/MISP/misp-docker">MISP 官方 Docker 專案</a>、<a href="https://www.misp-project.org/documentation/">MISP 官方文件</a>、<a href="https://github.com/MISP/misp-modules">misp-modules 專案</a>。更多資安工具實作，請到 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=architecture">SecTools.tw</a>繼續探索。</p></section>
-<nav class="chapter-pagination" aria-label="章節翻頁"><a href="00-introduction.html"><small>上一章</small><strong>從這裡開始</strong></a><a href="02-docker.html"><small>下一章</small><strong>Docker 安裝與啟動</strong></a></nav></article><aside class="on-this-page chapter-toc" aria-label="本章目錄"><span class="nav-label">本章閱讀路線</span><a href="#arch-why">先看懂每個元件在做什麼， 出問題時才知道從哪裡查。</a><a href="#components">五個服務，各自扛起一段工作。</a><a href="#request-flow">一次 API 請求，會經過哪些地方？</a><a href="#workers">背景 Workers：最容易被忽略的一層。</a><a href="#sizing">規劃一台夠用、又不浪費的實驗機。</a><a href="#arch-next">帶著這張地圖，進入部署。</a><div class="reading-progress"><span>本章閱讀進度</span><strong id="progress-text">0%</strong><div><span id="progress-bar"></span></div></div></aside></div><section class="closing"><div><div class="eyebrow">Keep Your Curiosity Alive</div><h2>學會分享情資之後，<br>繼續探索真實世界的資安問題。</h2><p>在 SecTools.tw，從事件、觀點與工具，找到下一個值得追問的問題。</p></div><a class="button primary" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=footer">探索 SecTools.tw</a></section><footer class="site-footer"><div class="maintenance"><strong>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護</strong><p>持續整理與更新繁體中文教學，讓資安知識更容易理解、查證與實踐。</p><p>獨立教學資源，非 MISP Project 或 CIRCL 官方網站。相關名稱與商標屬其各自權利人。</p><span class="version-badge">手冊 v1.0.0</span> <span>MISP 2.5.53 · 更新 2026-11-27</span></div><nav class="footer-links" aria-label="維護與官方資源"><a href="https://www.misp-project.org/">MISP 官方網站</a><a href="https://www.misp-project.org/documentation/">MISP 官方文件</a><a href="https://github.com/MISP/MISP">MISP 官方 GitHub</a><a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a><a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a><a href="../chapters/13-verification.html#release-history">版本更新紀錄</a></nav></footer></main></div><dialog id="search-dialog" aria-labelledby="search-title"><div class="search-heading"><h2 id="search-title">搜尋整份手冊</h2><button type="button" id="close-search" aria-label="關閉搜尋">✕</button></div><label for="search-input">輸入主題、指令或錯誤訊息</label><input id="search-input" type="search" placeholder="例如 Docker、TLP、Auth key、備份" autocomplete="off"><p id="search-status" role="status"></p><ul id="search-results"></ul></dialog><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 架構：Core、Modules、資料庫與背景工作", "item": "https://misp-zh.sectools.tw/chapters/01-architecture.html"}]}</script></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP 架構：Core、Modules、資料庫與背景工作｜SecTools.tw</title>
+  <meta name="description" content="看懂 misp-core、nginx、misp-modules、MariaDB、Valkey 與 Supervisor Workers 各自負責的工作，規劃可重現的實驗環境。">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/chapters/01-architecture.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="MISP 繁體中文實戰手冊">
+  <meta property="og:title" content="MISP 架構：Core、Modules、資料庫與背景工作">
+  <meta property="og:description" content="看懂 misp-core、nginx、misp-modules、MariaDB、Valkey 與 Supervisor Workers 各自負責的工作，規劃可重現的實驗環境。">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/chapters/01-architecture.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=cd08925a54">
+  <script src="../assets/app.js?v=134d46fcea" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 架構：Core、Modules、資料庫與背景工作", "headline": "MISP 架構：Core、Modules、資料庫與背景工作", "description": "看懂 misp-core、nginx、misp-modules、MariaDB、Valkey 與 Supervisor Workers 各自負責的工作，規劃可重現的實驗環境。", "url": "https://misp-zh.sectools.tw/chapters/01-architecture.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.1.0"}</script>
+</head>
+<body data-prefix="../" data-page="01-architecture">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>實戰手冊</span></span>
+    </a>
+    <nav class="header-nav" aria-label="主要導覽">
+      <a href="../index.html#roadmap">學習路線</a>
+      <a href="../chapters/13-verification.html">實測紀錄</a>
+      <a href="../chapters/14-official-reference.html">官方索引</a>
+      <a href="../index.html#about-sectools">關於 SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>搜尋</span><kbd>/</kbd></button>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>章節</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html" aria-current="page">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html" aria-current="page">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>建置</span></nav>
+      <h1>MISP 架構：Core、Modules、資料庫與背景工作</h1>
+      <p class="chapter-description">看懂 misp-core、nginx、misp-modules、MariaDB、Valkey 與 Supervisor Workers 各自負責的工作，規劃可重現的實驗環境。</p>
+      <div class="chapter-meta"><span>約 7 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="01-architecture" hidden>✓ 已讀</span></div>
+    </div>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#arch-why">先看懂每個元件在做什麼， 出問題時才知道從哪裡查。</a><a href="#components">五個服務，各自扛起一段工作。</a><a href="#request-flow">一次 API 請求，會經過哪些地方？</a><a href="#workers">背景 Workers：最容易被忽略的一層。</a><a href="#sizing">規劃一台夠用、又不浪費的實驗機。</a><a href="#arch-next">帶著這張地圖，進入部署。</a></nav></details>
+    <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>從請求路徑看懂五個服務與 Workers，並確認實驗資源需求。</p></div>
+    <article>
+      <section id="arch-why"><h2>先看懂每個元件在做什麼，<br>出問題時才知道從哪裡查。</h2><p>小安第一次聽阿凱說「我們來架一台 MISP」時，腦中浮現的畫面是：下載、安裝、打開網頁，結束。畢竟它看起來就是一個網站，有登入頁、有選單、有表格，跟公司內部其他系統沒什麼兩樣。</p><p>阿凱笑了笑，講了一段團隊以前的往事。幾年前，前一任同事也是這麼想的。登入頁順利出現，大家鬆了一口氣，平台就這樣上線了。結果過了一週，有人發現夥伴的 Feed 從來沒更新過；又過了幾天，發布出去的事件，夥伴那邊一直收不到；有人按下擴充按鈕，畫面轉了幾圈，什麼也沒發生。查了很久才知道，問題從來不在網頁本身，而在背後幾個沒人注意、也沒人知道存在的服務。</p><p>MISP 看起來是一個網站，實際上卻是一組彼此依賴的服務：有人負責接待訪客，有人負責思考與決策，有人在後台默默處理排隊的工作，還有人專門保管所有資料。只要其中一個沒上班，前台可能依然笑臉迎人，但許多事情就是不會完成。</p><p>所以這章不急著下指令。我們先把 MISP 拆開來，看清楚哪個元件負責網頁與 API、哪個負責背景工作、資料存在哪裡，以及它們彼此怎麼依賴。這張地圖現在看起來有點抽象，但等你哪天遇到「按了沒反應」的狀況時，它會幫你省下好幾個小時。</p></section>
+<section id="components"><h2>五個服務，各自扛起一段工作。</h2><p>本手冊依照官方 <a href="https://github.com/MISP/misp-docker">misp-docker</a> 專案，整理出一份精簡的實驗配置。新版官方映像把網頁伺服器從核心拆了出來，所以一套可以正常運作的 MISP，至少會有下面這五個服務。</p><p>小安後來把這張表印出來貼在螢幕旁邊。最有用的其實是最右邊那一欄：當畫面出現某種症狀時，可以回頭對照，猜猜看是哪一個服務在鬧脾氣。</p><div class="table-wrap"><table><thead><tr><th>服務</th><th>負責的工作</th><th>壞掉時常見的症狀</th></tr></thead><tbody><tr><td><code>misp-nginx</code></td><td>接收瀏覽器與 API 請求，轉交給 PHP-FPM；負責 TLS 與安全標頭。</td><td>連不上網頁、502 Bad Gateway。</td></tr><tr><td><code>misp-core</code></td><td>MISP 本體（CakePHP + PHP-FPM），處理所有業務邏輯，並以 Supervisor 管理背景 Workers 與排程。</td><td>登入後畫面錯誤、API 500、背景工作停滯。</td></tr><tr><td><code>misp-modules</code></td><td>獨立的 Python 服務，提供擴充（Enrichment）、匯入與匯出模組。</td><td>擴充按鈕沒有反應、模組清單是空的。</td></tr><tr><td><code>db</code>（MariaDB）</td><td>存放事件、屬性、使用者、設定與關聯等幾乎所有資料。</td><td>核心無法啟動、資料遺失風險最高。</td></tr><tr><td><code>redis</code>（Valkey）</td><td>快取、Session、背景工作佇列與部分統計。</td><td>登入狀態不穩、背景工作不執行。</td></tr></tbody></table></div><p>如果用一間小餐廳來比喻：nginx 是門口的接待，負責招呼客人、把點單送進廚房；misp-core 是主廚，所有菜怎麼做都由它決定；misp-modules 是隔壁的專業供應商，需要特殊食材時才會被叫來；MariaDB 是冷藏庫，存著所有食材與帳本；Valkey 則是貼在出餐口的點單夾，記錄著誰在排隊、哪張單還沒做完。</p><p>官方範例另外還有寄信用的 <code>mail</code> 中繼服務，以及選用的 <code>misp-guard</code> 同步過濾代理。我們的實驗不寄信、也不和外部同步，所以先省略它們；若你的正式環境需要通知信或跨組織同步，請記得回到官方配置把它們補上。</p></section>
+<section id="request-flow"><h2>一次 API 請求，會經過哪些地方？</h2><p>知道有哪些服務之後，下一個問題是：它們怎麼合作？我們跟著一個請求走一趟。假設小安寫了一支小程式，要在 MISP 裡新增一筆可疑網域。從按下 Enter 到資料真正存好，中間會經過這幾站。</p><ol class="steps"><li><h3>nginx 接到請求</h3><p>瀏覽器或腳本連到 <code>http://localhost:18081</code>，nginx 依路徑把請求轉給 <code>misp-core:9002</code> 的 PHP-FPM。</p></li><li><h3>核心驗證身分與權限</h3><p>以 Session Cookie 或 <code>Authorization</code> 標頭中的 Auth key 確認是誰，再依角色與組織判斷能看到哪些事件。</p></li><li><h3>讀寫資料庫並更新關聯</h3><p>新增 Attribute 時，核心寫入 MariaDB，同時比對既有值並建立關聯紀錄。</p></li><li><h3>耗時工作交給背景 Workers</h3><p>發布事件、抓取 Feed、快取、寄信與大量匯出，會放進 Redis 佇列，由 Supervisor 管理的 Workers 慢慢處理。</p></li><li><h3>需要擴充時呼叫 misp-modules</h3><p>使用者按下擴充或選擇特定匯入格式時，核心以 HTTP 呼叫 <code>misp-modules:6666</code>，再把結果帶回畫面。</p></li></ol><p>前三站幾乎是一瞬間就完成的，你按下按鈕、畫面馬上回應。但第四站不一樣：它像是把點單夾到出餐口，然後就先回頭招呼下一位客人。單子什麼時候做完，取決於後台的 Worker 有沒有在上班、手上又排了多少工作。</p><div class="note"><strong>為什麼要分清楚「同步」與「背景」？</strong><p>網頁回應成功，只代表請求被接受了。像發布、Feed 抓取這類工作，要等 Worker 處理完才算真正完成。排錯時，先問自己「這件事是誰負責執行的」，會比反覆重新整理頁面有效得多。</p></div></section>
+<section id="workers"><h2>背景 Workers：最容易被忽略的一層。</h2><p>還記得阿凱那段往事嗎？Feed 不更新、發布收不到，背後的原因其實都指向同一個地方：背景 Workers。它們不在畫面上露臉，平常也不會主動抱怨，所以停擺的時候，往往要過好幾天才被發現。</p><p>MISP 2.5 使用名為 SimpleBackgroundJobs 的機制，以 Supervisor 管理數個佇列，每個佇列都有自己的 Workers。你可以把它們想成餐廳後台的幾條產線，各自負責不同類型的工作：</p><dl class="glossary"><div><dt>default <span>一般工作</span></dt><dd>多數背景任務，例如部分匯入與資料處理。</dd></div><div><dt>prio <span>優先工作</span></dt><dd>需要較快處理的工作，例如發布事件後的後續處理。</dd></div><div><dt>email <span>通知信</span></dt><dd>發布通知、帳號邀請等郵件。沒有設定郵件中繼時，信件不會真正寄出。</dd></div><div><dt>cache <span>快取與 Feed</span></dt><dd>Feed 抓取與快取、匯出快取等較耗時的工作。</dd></div><div><dt>update <span>更新</span></dt><dd>資料庫結構升級與資料遷移。</dd></div><div><dt>scheduler <span>排程</span></dt><dd>依設定定期觸發的工作。</dd></div></dl><p>想知道它們有沒有在上班，可以到管理介面的 <strong>Administration → Jobs</strong> 與 <strong>Server Settings &amp; Maintenance → Workers</strong> 查看狀態；寫程式的話，也可以用 API 呼叫 <code>/servers/getWorkers</code>。小安後來養成一個習慣：每次覺得「怎麼好像沒動靜」，第一個打開的就是 Workers 頁面。本手冊的驗證章也會實際檢查，確認每個佇列至少有一個存活的 Worker。</p></section>
+<section id="sizing"><h2>規劃一台夠用、又不浪費的實驗機。</h2><p>地圖看清楚了，接下來要準備一塊空地來蓋房子。小安原本想直接用自己的筆電跑，阿凱建議另外切一台專用的虛擬機：「實驗環境最怕跟其他東西攪在一起，到時候分不清是誰的問題。」</p><p>本手冊的實測，就是在 Apple Silicon 主機上用一台專用的 Colima 虛擬機完成的，規格是 4 CPU、8 GiB 記憶體、40 GiB 磁碟。這樣的配置足以完成單人教學與少量資料的驗證；但如果你打算啟用多個大型 Feed，資料庫與磁碟的需求會明顯增加，請預留更多空間。</p><p>同樣重要的是，分清楚實驗環境與正式環境的差別。實驗時可以為了方便而簡化的地方，到了正式環境都必須補回來：</p><div class="compare"><div><h3>實驗環境可以這樣做</h3><ul><li>單機 Docker Compose，所有服務在同一台主機。</li><li>只綁定 <code>127.0.0.1</code>，使用 HTTP。</li><li>MariaDB buffer pool 設為 1 GiB。</li><li>只放虛構資料，不接真實 Feed 與同步。</li></ul></div><div><h3>正式環境需要另外規劃</h3><ul><li>HTTPS、受信任憑證與反向代理。</li><li>依資料量調整 MariaDB 與磁碟 I/O。</li><li>郵件中繼、SSO 或 MFA、稽核紀錄。</li><li>完整備份、升級演練與監控告警。</li></ul></div></div><p>官方映像同時提供 amd64 與 arm64 兩種架構，本實驗在 arm64 上原生執行，不需要 Rosetta 轉譯。如果你的主機是 Intel 或 AMD，同一份 Compose 一樣可以使用，但效能與啟動時間請以自己的實測結果為準。</p></section>
+<section id="arch-next"><h2>帶著這張地圖，進入部署。</h2><p>現在你知道，MISP 不是一個網站，而是一組分工明確、彼此依賴的服務：前台接待、主廚、供應商、冷藏庫，還有那幾條默默工作的後台產線。之後不管遇到什麼狀況，你都能先問一句「這是誰負責的」，再決定往哪裡查。</p><p>下一章，小安會用一份版本固定的 Compose，把這五個服務真正跑起來。我們會在每一步告訴你應該看見什麼，讓你不必在一大串輸出裡猜測到底成功了沒有。</p><p>延伸來源：<a href="https://github.com/MISP/misp-docker">MISP 官方 Docker 專案</a>、<a href="https://www.misp-project.org/documentation/">MISP 官方文件</a>、<a href="https://github.com/MISP/misp-modules">misp-modules 專案</a>。更多資安工具實作，請到 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=architecture">SecTools.tw</a>繼續探索。</p></section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>章節完成</strong><p>學習紀錄儲存在目前瀏覽器。</p></div>
+        <button class="button secondary" type="button" data-mark-read="01-architecture" aria-pressed="false">標記已讀</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="章節翻頁">
+  <a href="00-introduction.html"><small>上一章</small><strong>從這裡開始</strong></a>
+  <a href="02-docker.html"><small>下一章</small><strong>Docker 安裝與啟動</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#arch-why">先看懂每個元件在做什麼， 出問題時才知道從哪裡查。</a><a href="#components">五個服務，各自扛起一段工作。</a><a href="#request-flow">一次 API 請求，會經過哪些地方？</a><a href="#workers">背景 Workers：最容易被忽略的一層。</a><a href="#sizing">規劃一台夠用、又不浪費的實驗機。</a><a href="#arch-next">帶著這張地圖，進入部署。</a></nav>
+    <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
+      <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
+      <p><span class="footer-version">手冊 v1.1.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="維護與官方資源">
+      <a href="https://www.misp-project.org/">MISP 官方網站</a>
+      <a href="../chapters/14-official-reference.html">官方文件索引</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a>
+      <a href="../chapters/13-verification.html#release-history">更新紀錄</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI 姊妹手冊</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">搜尋手冊</h2><button class="button secondary" type="button" id="close-search" aria-label="關閉搜尋">✕</button></div>
+  <label for="search-input">輸入關鍵字、指令或錯誤訊息</label>
+  <input id="search-input" type="search" placeholder="例如 to_ids、Docker、備份" autocomplete="off">
+  <div class="search-suggestions" aria-label="常用搜尋">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 架構：Core、Modules、資料庫與背景工作", "item": "https://misp-zh.sectools.tw/chapters/01-architecture.html"}]}</script>
+</body>
+</html>

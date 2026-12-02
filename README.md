@@ -4,13 +4,13 @@
 
 **正式網站：[misp-zh.sectools.tw](https://misp-zh.sectools.tw/)**
 
-以完整可閱讀的章節，串起情資分享觀念、Docker 部署、資料模型、事件建模、Feed 與 Modules、分析、REST API／PyMISP、分享權限、維運及驗證。各章以虛構分析師小安的故事串起，讀起來像一段完整的學習旅程。網站採冰川青玻璃視覺（參考 Apple Liquid Glass 原則，淺色版面，支援增強對比與減少透明度），閱讀區使用較厚的霧面玻璃以保持清楚對比，實驗紀錄使用可搜尋的 terminal 文字。
+以完整可閱讀的章節，串起情資分享觀念、Docker 部署、資料模型、事件建模、Feed 與 Modules、分析、REST API／PyMISP、分享權限、維運及驗證。各章以虛構分析師小安的故事串起，讀起來像一段完整的學習旅程。首頁按任務提供入口，章節使用高對比閱讀版面與章內目錄。全站搜尋可直接開啟段落，實測終端輸出保留為可搜尋文字。
 
 ## 內容與版本
 
-目前 14 篇教學與實測紀錄，包含可下載的 Compose、MISP JSON／STIX 2.1 範例與 Python 驗證程式。手冊版本以根目錄 `VERSION` 為準；每頁顯示手冊版本、MISP 版本及日期，更新紀錄位於[版本與實測頁](https://misp-zh.sectools.tw/chapters/13-verification.html#release-history)。
+目前 15 篇教學、官方文件導讀與實測紀錄，包含可下載的 Compose、MISP JSON／STIX 2.1 範例與 Python 驗證程式。手冊版本以根目錄 `VERSION` 為準；每頁顯示手冊版本、MISP 版本及日期，更新紀錄位於[版本與實測頁](https://misp-zh.sectools.tw/chapters/13-verification.html#release-history)。
 
-本機實測 MISP：`2.5.53`（misp-modules `3.1.6`、PyMISP `3.0.0`）。已驗證：
+2026-11-27 本機實測 MISP：`2.5.53`（misp-modules `3.1.6`、PyMISP `3.0.0`）。已驗證：
 
 - 五個 Docker 服務啟動與健康狀態。
 - 登入頁、帶 CSRF Token 的管理員密碼登入、Cookie session 與 Auth key。
@@ -22,7 +22,13 @@
 - 移除重建容器後，以只讀方式確認資料持久化。
 - MariaDB 傾印、還原到新資料庫並比對筆數。
 
-原始紀錄在 `verification/`，執行方式見 [lab/README.md](lab/README.md)。本實驗採 `localhost:18081`；不要把它和教學網站網址混淆。跨伺服器同步、外部 Feed 抓取、HTTPS／SSO、跨版本升級與整套災難復原並未宣稱實測。
+登入與事件詳細頁的實際截圖存於 `assets/screenshots/`，附版本、日期、去識別說明與 SHA-256。原始紀錄在 `verification/`，執行方式見 [lab/README.md](lab/README.md)。本實驗採 `localhost:18081`；不要把它和教學網站網址混淆。跨伺服器同步、外部 Feed 抓取、HTTPS／SSO、跨版本升級與整套災難復原並未宣稱實測。
+
+## 學習進度與操作練習
+
+章末可標記或撤銷已讀。首頁學習路線顯示已讀章數，並提供下一篇尚未標記的章節。紀錄存於目前瀏覽器的 `localStorage`，使用 `sectools.misp.read.v1.` 開頭的鍵值，各章獨立儲存。無須帳號，清除網站資料會移除紀錄。
+
+首頁的事件範例與分享章的 Distribution 練習使用虛構案例。Distribution 練習對照本機 2.5.53 的單機權限輸出。官方索引另標示 3.0 文件與 2.5.53 實驗的版本差異。
 
 ## 編輯與建置
 
@@ -31,6 +37,7 @@
 ```sh
 python3 scripts/build.py
 python3 scripts/check.py
+node --check assets/app.js
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
@@ -38,8 +45,8 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 - `content/chapters.json`：章節順序、標題、SEO 說明。
 - `content/*.html`：文章來源，`{{evidence:xxx.txt}}` 會在建置時嵌入 `verification/` 的實測輸出。不要直接改 `chapters/` 的生成頁。
-- `assets/glass.css`：冰川青玻璃主題（淺色＋增強對比），疊加於基礎樣式；資產網址由 build.py 自動加上內容雜湊，避免快取舊樣式。
-- `assets/app.js`：全站搜尋、手機目錄、進度、互動示意圖與複製。
+- `assets/style.css`：首頁、章節、互動示意與響應式樣式。資產網址由 build.py 自動加上內容雜湊。
+- `assets/app.js`：段落搜尋、手機目錄、已讀進度、互動示意與程式碼複製。
 - `scripts/build.py`：產生首頁、章節、搜尋索引、canonical、JSON-LD、sitemap 與 robots。
 - `scripts/check.py`：檢查連結、錨點、ID、metadata、版本、頁尾與機密值外洩。
 - `verification/`：公開的去識別化測試紀錄，不能放憑證。
@@ -48,7 +55,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 ## 導流與 SEO
 
-頂部導覽、側欄、文章延伸閱讀、結尾主按鈕與維護宣言均導向 SecTools.tw，各入口以 `utm_content` 區分。共用參數為：
+首頁介紹 SecTools.tw，提供資安文章、資安工具箱和 OpenCTI 姊妹手冊入口。SecTools.tw 的導流入口以 `utm_content` 區分。共用參數為：
 
 ```text
 utm_source=misp-tutorial

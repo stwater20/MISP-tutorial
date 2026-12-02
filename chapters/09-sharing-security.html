@@ -1,13 +1,194 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MISP 分享與權限：組織、Distribution 與 Sharing Group｜SecTools.tw</title><meta name="description" content="整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。"><meta name="theme-color" content="#f7fafb"><meta name="color-scheme" content="light"><link rel="canonical" href="https://misp-zh.sectools.tw/chapters/09-sharing-security.html"><meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="MISP 繁體中文實戰手冊"><meta property="og:title" content="MISP 分享與權限：組織、Distribution 與 Sharing Group"><meta property="og:description" content="整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。"><meta property="og:url" content="https://misp-zh.sectools.tw/chapters/09-sharing-security.html"><meta name="twitter:card" content="summary"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css?v=8f5b78fb87"><link rel="stylesheet" href="../assets/glass.css?v=ac52ef5fa2"><script src="../assets/app.js?v=a2414bb13f" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 分享與權限：組織、Distribution 與 Sharing Group", "headline": "MISP 分享與權限：組織、Distribution 與 Sharing Group", "description": "整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。", "url": "https://misp-zh.sectools.tw/chapters/09-sharing-security.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-11-27", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.0.0"}</script></head><body data-prefix="../" data-page="09-sharing-security"><a class="skip-link" href="#main">跳至主要內容</a><header class="header"><a class="brand" href="../index.html" aria-label="MISP 繁體中文實戰手冊首頁"><span class="brand-icon" aria-hidden="true">S</span><span>MISP <span class="brand-sub">繁體中文實戰手冊</span></span></a><nav class="header-nav" aria-label="主要導覽"><a href="../index.html#roadmap">完整目錄</a><button class="search-trigger" type="button" aria-label="搜尋全部章節"><span aria-hidden="true">⌕</span> 搜尋手冊 <kbd>/</kbd></button><a class="sectools-link" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=header">探索 SecTools.tw</a></nav><button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目錄</button></header><div class="layout"><aside class="sidebar" id="sidebar"><div class="sidebar-top"><span class="overline">The MISP Handbook</span><p>把情資分享出去，<br>讓防禦不再孤單。</p></div><nav aria-label="全手冊章節"><p class="nav-label">循序學習，隨時查閱</p><a href="../chapters/00-introduction.html">從這裡開始</a><a href="../chapters/01-architecture.html">平台架構與環境準備</a><a href="../chapters/02-docker.html">Docker 安裝與啟動</a><a href="../chapters/03-first-login.html">第一次登入與驗收</a><a href="../chapters/04-data-model.html">資料模型與 to_ids</a><a href="../chapters/05-first-event.html">第一個事件與關聯</a><a href="../chapters/06-feeds-modules.html">Feed、Modules 與匯入</a><a href="../chapters/07-analysis-workflow.html">分析、Sighting 與交付</a><a href="../chapters/08-api-automation.html">API 與 Python 自動化</a><a href="../chapters/09-sharing-security.html" class="active" aria-current="page">分享、權限與安全</a><a href="../chapters/10-operations.html">備份、升級與監控</a><a href="../chapters/11-troubleshooting.html">疑難排解與查錯清單</a><a href="../chapters/12-capstone.html">端到端案例與驗收</a><a href="../chapters/13-verification.html">實測紀錄與版本</a></nav><div class="sidebar-note"><span class="version-badge">手冊 v1.0.0</span><p>MISP 2.5.53<br><a href="../chapters/13-verification.html#release-history">版本與實測紀錄</a></p></div><a class="sidebar-promo" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar"><span>繼續你的資安探索</span><strong>SecTools.tw</strong><small>資安文章、觀點與實用工具</small></a></aside><main id="main"><div class="chapter-hero"><nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span>／</span><span>維運</span></nav><h1>MISP 分享與權限：組織、Distribution 與 Sharing Group</h1><p>整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。</p><div class="chapter-meta"><span class="version-badge">手冊 v1.0.0</span><span>MISP 2.5.53</span><span>約 6 分鐘</span><time datetime="2026-11-27">2026-11-27</time></div></div><div class="reading-layout"><article><section class="article-section" id="trust-why"><h2>分享的前提是信任，<br>信任的前提是邊界清楚。</h2><p>合作的 ISAC 終於點頭了：SecTools Lab 可以邀請他們的分析師，直接在我們的 MISP 上交換資料。小安很興奮，阿凱卻一邊看著設定畫面，一邊說出了一句讓小安很難忘的話：「分享最怕的不是對方不願意收，而是我們送錯了人。」</p><p>MISP 讓分享變得很容易，也正因為容易，「分享錯對象」同樣變得很容易。一份只該給三個夥伴看的事件，如果 Distribution 選錯，可能就透過同步，一路傳到你從來沒聽過的組織手上。而一旦送出去，就再也收不回來了。</p><p>所以在真正開放夥伴進來之前，這一章要做兩件事：先整理 MISP 的身分與權限模型，弄清楚「誰是誰、誰能做什麼」；再建立第二個虛構組織，實際驗證每個分發層級到底誰看得到、誰又改不了。不是相信文件，而是親眼確認。</p></section>
-<section class="article-section" id="orgs-roles"><h2>Organisation 與 Role：先決定「你是誰」。</h2><p>在 MISP 裡，每位使用者都屬於某一個 Organisation，而資料的擁有權與可見範圍，都是以組織為單位計算的。這和很多系統以「個人」為單位不太一樣：你建立的事件，屬於你的組織，而不是你個人。</p><p>Organisation 分成兩種：Local 是在這台 MISP 上有使用者帳號的組織；External 則是只透過同步出現、在這台伺服器上沒有帳號的組織。</p><p>決定了「你屬於誰」之後，接著是「你能做什麼」，這由角色（Role）決定。MISP 預設提供了下面幾種角色：</p><div class="table-wrap"><table><thead><tr><th>角色</th><th>主要權限</th><th>適合誰</th></tr></thead><tbody><tr><td>admin</td><td>整台伺服器的完整管理權限。</td><td>極少數平台管理者。</td></tr><tr><td>Org Admin</td><td>管理自己組織的使用者與資料。</td><td>各組織的負責人。</td></tr><tr><td>User</td><td>建立與編輯自己組織的事件，但不能發布。</td><td>一般分析師。</td></tr><tr><td>Publisher</td><td>User 的權限，再加上發布事件。</td><td>負責最終審核的分析師。</td></tr><tr><td>Sync user</td><td>供另一台 MISP 同步使用的帳號。</td><td>伺服器之間的連線，不給人用。</td></tr><tr><td>Read Only</td><td>只能閱讀。</td><td>儀表板、SIEM 匯出整合。</td></tr></tbody></table></div><p>阿凱特別喜歡 User 和 Publisher 的分工。把「建立」和「發布」交給不同的角色，就是一種簡單卻有效的雙人審核：分析師可以盡情地整理、修改、補充，而由 Publisher 最後確認 to_ids、TLP 與 Distribution 都沒問題，才正式對外發布。在 SecTools Lab，小安目前是 User，每次發布前都要請阿凱看過一遍。一開始覺得有點麻煩，後來卻慶幸好幾次因此攔下了手滑的錯誤。</p></section>
-<section class="article-section" id="sharing-proof"><h2>實際驗證：夥伴組織能看到什麼？</h2><p>理論都清楚了，接下來是最關鍵的一步：親眼驗證。我們準備的 <a href="../lab/sharing-check.py">sharing-check.py</a> 會模擬夥伴加入的完整情境。</p><p>首先，它在本機建立一個虛構組織「SecTools Partner Lab」，以及一位 User 角色的使用者；接著建立一個 Sharing Group「SecTools Lab Trust Circle」，成員是我方與夥伴。然後準備三個分發層級不同的事件：第五章小安的案例（distribution 0，只限我方）、一則社群公告（distribution 1）、以及一則信任圈備註（distribution 4）。最後，替夥伴發一把臨時的 Auth key，以夥伴的身分實際查詢，並在結束後刪除這把鑰匙。</p><div class="terminal"><div class="terminal-title">主機終端機 · lab 目錄 · 先執行過 verify.py</div><pre><code>python3 sharing-check.py</code></pre></div><div class="terminal" data-output data-kind="verified"><div class="terminal-title">實際輸出 · 三個分發層級與修改權限</div><pre><code>PASS partner org + User-role account ready: SecTools Partner Lab (local), role_id=3
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP 分享與權限：組織、Distribution 與 Sharing Group｜SecTools.tw</title>
+  <meta name="description" content="整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/chapters/09-sharing-security.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="MISP 繁體中文實戰手冊">
+  <meta property="og:title" content="MISP 分享與權限：組織、Distribution 與 Sharing Group">
+  <meta property="og:description" content="整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/chapters/09-sharing-security.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=cd08925a54">
+  <script src="../assets/app.js?v=134d46fcea" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 分享與權限：組織、Distribution 與 Sharing Group", "headline": "MISP 分享與權限：組織、Distribution 與 Sharing Group", "description": "整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。", "url": "https://misp-zh.sectools.tw/chapters/09-sharing-security.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-11-27", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.1.0"}</script>
+</head>
+<body data-prefix="../" data-page="09-sharing-security">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>實戰手冊</span></span>
+    </a>
+    <nav class="header-nav" aria-label="主要導覽">
+      <a href="../index.html#roadmap">學習路線</a>
+      <a href="../chapters/13-verification.html">實測紀錄</a>
+      <a href="../chapters/14-official-reference.html">官方索引</a>
+      <a href="../index.html#about-sectools">關於 SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>搜尋</span><kbd>/</kbd></button>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>章節</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html" aria-current="page">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="../chapters/00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="../chapters/04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="../chapters/06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="../chapters/09-sharing-security.html" aria-current="page">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="../chapters/12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="../chapters/14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>維運</span></nav>
+      <h1>MISP 分享與權限：組織、Distribution 與 Sharing Group</h1>
+      <p class="chapter-description">整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。</p>
+      <div class="chapter-meta"><span>約 7 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="09-sharing-security" hidden>✓ 已讀</span></div>
+    </div>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#trust-why">分享的前提是信任， 信任的前提是邊界清楚。</a><a href="#orgs-roles">Organisation 與 Role：先決定「你是誰」。</a><a href="#sharing-lab">動手試：同一台 MISP 上，夥伴看得到嗎？</a><a href="#sharing-proof">實際驗證：夥伴組織能看到什麼？</a><a href="#sharing-groups">Sharing Group：為特定夥伴量身訂做的範圍。</a><a href="#sync">跨伺服器同步：push、pull 與防護。</a><a href="#hardening">正式環境的安全清單。</a></nav></details>
+    <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>在發布前核對誰能讀、誰能改，以及資料可以分享給誰。</p></div>
+    <article>
+      <section id="trust-why"><h2>分享的前提是信任，<br>信任的前提是邊界清楚。</h2><p>合作的 ISAC 終於點頭了：SecTools Lab 可以邀請他們的分析師，直接在我們的 MISP 上交換資料。小安很興奮，阿凱卻一邊看著設定畫面，一邊說出了一句讓小安很難忘的話：「分享最怕的不是對方不願意收，而是我們送錯了人。」</p><p>MISP 讓分享變得很容易，也正因為容易，「分享錯對象」同樣變得很容易。一份只該給三個夥伴看的事件，如果 Distribution 選錯，可能就透過同步，一路傳到你從來沒聽過的組織手上。而一旦送出去，就再也收不回來了。</p><p>所以在真正開放夥伴進來之前，這一章要做兩件事：先整理 MISP 的身分與權限模型，弄清楚「誰是誰、誰能做什麼」；再建立第二個虛構組織，實際驗證每個分發層級到底誰看得到、誰又改不了。不是相信文件，而是親眼確認。</p></section>
+<section id="orgs-roles"><h2>Organisation 與 Role：先決定「你是誰」。</h2><p>在 MISP 裡，每位使用者都屬於某一個 Organisation，而資料的擁有權與可見範圍，都是以組織為單位計算的。這和很多系統以「個人」為單位不太一樣：你建立的事件，屬於你的組織，而不是你個人。</p><p>Organisation 分成兩種：Local 是在這台 MISP 上有使用者帳號的組織；External 則是只透過同步出現、在這台伺服器上沒有帳號的組織。</p><p>決定了「你屬於誰」之後，接著是「你能做什麼」，這由角色（Role）決定。MISP 預設提供了下面幾種角色：</p><div class="table-wrap"><table><thead><tr><th>角色</th><th>主要權限</th><th>適合誰</th></tr></thead><tbody><tr><td>admin</td><td>整台伺服器的完整管理權限。</td><td>極少數平台管理者。</td></tr><tr><td>Org Admin</td><td>管理自己組織的使用者與資料。</td><td>各組織的負責人。</td></tr><tr><td>User</td><td>建立與編輯自己組織的事件，但不能發布。</td><td>一般分析師。</td></tr><tr><td>Publisher</td><td>User 的權限，再加上發布事件。</td><td>負責最終審核的分析師。</td></tr><tr><td>Sync user</td><td>供另一台 MISP 同步使用的帳號。</td><td>伺服器之間的連線，不給人用。</td></tr><tr><td>Read Only</td><td>只能閱讀。</td><td>儀表板、SIEM 匯出整合。</td></tr></tbody></table></div><p>阿凱特別喜歡 User 和 Publisher 的分工。把「建立」和「發布」交給不同的角色，就是一種簡單卻有效的雙人審核：分析師可以盡情地整理、修改、補充，而由 Publisher 最後確認 to_ids、TLP 與 Distribution 都沒問題，才正式對外發布。在 SecTools Lab，小安目前是 User，每次發布前都要請阿凱看過一遍。一開始覺得有點麻煩，後來卻慶幸好幾次因此攔下了手滑的錯誤。</p></section>
+<section id="sharing-lab">
+  <h2>動手試：同一台 MISP 上，夥伴看得到嗎？</h2>
+  <p>假設事件已發布。我方和夥伴是同一台 MISP 上的兩個組織，夥伴使用 User 角色，也在案例的 Sharing Group 內。先猜結果，再切換 Distribution 和下方實測輸出比對。</p>
+  <div class="sharing-lab" data-sharing-lab hidden>
+    <label for="sharing-level">事件的 Distribution</label>
+    <select id="sharing-level">
+      <option value="0">0 · 只限我方組織</option>
+      <option value="1">1 · 同一社群</option>
+      <option value="4">4 · 指定 Sharing Group</option>
+    </select>
+    <div class="sharing-result" aria-live="polite">
+      <p data-sharing-result="0"><strong>夥伴看不見。</strong>這個事件只對建立事件的組織開放。</p>
+      <p data-sharing-result="1" hidden><strong>夥伴可以讀取。</strong>兩個組織屬於同一台 MISP 的社群。實驗也確認，夥伴無法修改這筆社群事件。</p>
+      <p data-sharing-result="4" hidden><strong>夥伴可以讀取。</strong>這筆事件指定的 Sharing Group 中包含夥伴組織。</p>
+    </div>
+  </div>
+  <p class="caption">練習對照下方 MISP 2.5.53 單機紀錄。跨站同步、屬性層級的分發設定和其他角色組合，需另外驗證。</p>
+</section>
+<section id="sharing-proof"><h2>實際驗證：夥伴組織能看到什麼？</h2><p>理論都清楚了，接下來是最關鍵的一步：親眼驗證。我們準備的 <a href="../lab/sharing-check.py">sharing-check.py</a> 會模擬夥伴加入的完整情境。</p><p>首先，它在本機建立一個虛構組織「SecTools Partner Lab」，以及一位 User 角色的使用者；接著建立一個 Sharing Group「SecTools Lab Trust Circle」，成員是我方與夥伴。然後準備三個分發層級不同的事件：第五章小安的案例（distribution 0，只限我方）、一則社群公告（distribution 1）、以及一則信任圈備註（distribution 4）。最後，替夥伴發一把臨時的 Auth key，以夥伴的身分實際查詢，並在結束後刪除這把鑰匙。</p><div class="terminal"><div class="terminal-title">主機終端機 · lab 目錄 · 先執行過 verify.py</div><pre><code>python3 sharing-check.py</code></pre></div><div class="terminal" data-output data-kind="verified"><div class="terminal-title">實際輸出 · 三個分發層級與修改權限</div><pre><code>PASS partner org + User-role account ready: SecTools Partner Lab (local), role_id=3
 PASS sharing group ready: SecTools Lab Trust Circle (SecTools Lab + partner)
 PASS partner visibility — your organisation only (0): hidden
 PASS partner visibility — this community only (1): visible
 PASS partner visibility — sharing group (4): visible
 PASS partner can read the community event but cannot edit it; temporary key deleted
 </code></pre></div><p>結果完全符合設計。只限我方組織的案例，對夥伴來說完全不存在，連「有這個事件」都看不到；社群公告與信任圈備註則可以正常讀取。更重要的是，當夥伴嘗試修改社群公告時，請求被拒絕了，事件標題沒有被竄改。</p><p>這個實驗提醒了我們一件事：讀得到，不代表改得了。可見範圍與修改權限是兩件不同的事，兩件都要驗證，才能真正放心。</p><div class="note"><strong>這是單機上的驗證。</strong><p>兩個組織位於同一台 MISP，因此 distribution 1 可見。distribution 2 與 3 牽涉跨伺服器同步，需要第二台 MISP 才能驗證，本次沒有實測；下一節僅提供操作指引。</p></div></section>
-<section class="article-section" id="sharing-groups"><h2>Sharing Group：為特定夥伴量身訂做的範圍。</h2><p>剛才實驗中的信任圈，就是一個 Sharing Group。它讓你精準地指定一組組織，必要時還可以限定這些組織所在的伺服器。它特別適合用在 ISAC 成員、特定專案的合作夥伴，或供應鏈上下游這類「不是所有人，但也不只我們」的分享情境。</p><p>建立 Sharing Group 時，有一個欄位叫 <code>releasability</code>，請認真寫清楚這個群組的用途與分享條件。它就像群組的公約，讓每位成員知道可以怎麼使用其中的資料。</p><p>使用一段時間之後，小安也整理出三個容易疏忽的地方：</p><ul><li><strong>成員要定期檢視。</strong>夥伴關係結束後，記得把組織從群組中移除。</li><li><strong>不要把 Sharing Group 當成 TLP 的替代。</strong>群組限制系統傳遞，TLP 約束人的行為，兩者並用。</li><li><strong>小心「Extend」權限。</strong>允許成員擴充群組，等於允許對方決定還有誰能看見。</li></ul></section>
-<section class="article-section" id="sync"><h2>跨伺服器同步：push、pull 與防護。</h2><p>到目前為止，所有的分享都發生在同一台 MISP 上。但真實世界裡，許多夥伴有自己的 MISP，這時候就需要伺服器之間的同步。</p><p>兩台 MISP 之間的同步，由其中一端在 <strong>Sync Actions → Remote Servers</strong> 新增連線，並使用對方提供的 Sync user Auth key。同步有兩個方向：Push 是把我方已經發布、而且 Distribution 允許的事件推給對方；Pull 則是從對方取回我方有權看見的事件。</p><p>這裡有一個很巧妙的設計：distribution 會隨著跨越的伺服器而層層遞減。設成 Connected communities 的事件，到了對方的伺服器之後，會變成 This community only，不會再繼續往下傳。這讓「傳到多遠」始終在你的掌握之中。</p><p>建立同步連線之前，建議依序做好下面三件事：</p><ol class="steps"><li><h3>先談好協議，再建連線</h3><p>雙方確認可分享的資料類型、TLP 上限與發生錯誤時的聯絡人。</p></li><li><h3>設定 push 與 pull 規則</h3><p>以標籤或組織過濾，例如只推送帶有 <code>tlp:clear</code> 或 <code>tlp:green</code> 的事件，並排除 <code>tlp:red</code>。</p></li><li><h3>考慮使用 misp-guard</h3><p>官方的 misp-guard 是放在同步路徑上的過濾代理，可依規則阻擋不該流出的內容，作為人為疏失的最後防線。</p></li></ol><p>第一步聽起來最不技術，卻最重要。阿凱說，他看過最麻煩的同步問題，從來都不是設定錯誤，而是雙方對「什麼可以分享」的理解根本不一樣。</p></section>
-<section class="article-section" id="hardening"><h2>正式環境的安全清單。</h2><p>最後，我們把實驗環境與正式環境的安全差距攤開來看。實驗環境為了方便學習，做了不少簡化；一旦要讓真實的夥伴連線進來，右邊這一欄就不再是「建議」，而是基本要求：</p><div class="compare"><div><h3>本實驗的做法</h3><ul><li>HTTP，只綁定 127.0.0.1。</li><li>每個服務各自產生隨機密碼。</li><li>日誌不印出管理員憑證。</li><li>臨時 Auth key 用完即刪除。</li></ul></div><div><h3>正式環境還需要</h3><ul><li>HTTPS、受信任憑證、HSTS 與安全標頭。</li><li>SSO（OIDC、LDAP 或 Azure AD）與 MFA。</li><li>Auth key 設定到期日與允許的來源 IP。</li><li>定期檢視使用者、角色、Sharing Group 與同步連線。</li><li>保留稽核紀錄，並納入集中監控。</li></ul></div></div><p>信任建立起來很慢，失去卻只需要一次失誤。把邊界設清楚、把權限驗證過，夥伴才能放心地把他們的情資交給你。下一章，我們要談另一種形式的信任：讓這台 MISP 長期穩定地運作下去。</p><p>延伸來源：<a href="https://www.circl.lu/doc/misp/sharing/">MISP 分享模型</a>、<a href="https://www.misp-project.org/misp-training/">MISP 官方訓練教材</a>、<a href="https://github.com/MISP/misp-guard">misp-guard</a>。想深入了解資安治理，請到 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=security">SecTools.tw</a>。</p></section>
-<nav class="chapter-pagination" aria-label="章節翻頁"><a href="08-api-automation.html"><small>上一章</small><strong>API 與 Python 自動化</strong></a><a href="10-operations.html"><small>下一章</small><strong>備份、升級與監控</strong></a></nav></article><aside class="on-this-page chapter-toc" aria-label="本章目錄"><span class="nav-label">本章閱讀路線</span><a href="#trust-why">分享的前提是信任， 信任的前提是邊界清楚。</a><a href="#orgs-roles">Organisation 與 Role：先決定「你是誰」。</a><a href="#sharing-proof">實際驗證：夥伴組織能看到什麼？</a><a href="#sharing-groups">Sharing Group：為特定夥伴量身訂做的範圍。</a><a href="#sync">跨伺服器同步：push、pull 與防護。</a><a href="#hardening">正式環境的安全清單。</a><div class="reading-progress"><span>本章閱讀進度</span><strong id="progress-text">0%</strong><div><span id="progress-bar"></span></div></div></aside></div><section class="closing"><div><div class="eyebrow">Keep Your Curiosity Alive</div><h2>學會分享情資之後，<br>繼續探索真實世界的資安問題。</h2><p>在 SecTools.tw，從事件、觀點與工具，找到下一個值得追問的問題。</p></div><a class="button primary" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=footer">探索 SecTools.tw</a></section><footer class="site-footer"><div class="maintenance"><strong>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護</strong><p>持續整理與更新繁體中文教學，讓資安知識更容易理解、查證與實踐。</p><p>獨立教學資源，非 MISP Project 或 CIRCL 官方網站。相關名稱與商標屬其各自權利人。</p><span class="version-badge">手冊 v1.0.0</span> <span>MISP 2.5.53 · 更新 2026-11-27</span></div><nav class="footer-links" aria-label="維護與官方資源"><a href="https://www.misp-project.org/">MISP 官方網站</a><a href="https://www.misp-project.org/documentation/">MISP 官方文件</a><a href="https://github.com/MISP/MISP">MISP 官方 GitHub</a><a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a><a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a><a href="../chapters/13-verification.html#release-history">版本更新紀錄</a></nav></footer></main></div><dialog id="search-dialog" aria-labelledby="search-title"><div class="search-heading"><h2 id="search-title">搜尋整份手冊</h2><button type="button" id="close-search" aria-label="關閉搜尋">✕</button></div><label for="search-input">輸入主題、指令或錯誤訊息</label><input id="search-input" type="search" placeholder="例如 Docker、TLP、Auth key、備份" autocomplete="off"><p id="search-status" role="status"></p><ul id="search-results"></ul></dialog><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 分享與權限：組織、Distribution 與 Sharing Group", "item": "https://misp-zh.sectools.tw/chapters/09-sharing-security.html"}]}</script></body></html>
+<section id="sharing-groups"><h2>Sharing Group：為特定夥伴量身訂做的範圍。</h2><p>剛才實驗中的信任圈，就是一個 Sharing Group。它讓你精準地指定一組組織，必要時還可以限定這些組織所在的伺服器。它特別適合用在 ISAC 成員、特定專案的合作夥伴，或供應鏈上下游這類「不是所有人，但也不只我們」的分享情境。</p><p>建立 Sharing Group 時，有一個欄位叫 <code>releasability</code>，請認真寫清楚這個群組的用途與分享條件。它就像群組的公約，讓每位成員知道可以怎麼使用其中的資料。</p><p>使用一段時間之後，小安也整理出三個容易疏忽的地方：</p><ul><li><strong>成員要定期檢視。</strong>夥伴關係結束後，記得把組織從群組中移除。</li><li><strong>不要把 Sharing Group 當成 TLP 的替代。</strong>群組限制系統傳遞，TLP 約束人的行為，兩者並用。</li><li><strong>小心「Extend」權限。</strong>允許成員擴充群組，等於允許對方決定還有誰能看見。</li></ul></section>
+<section id="sync"><h2>跨伺服器同步：push、pull 與防護。</h2><p>到目前為止，所有的分享都發生在同一台 MISP 上。但真實世界裡，許多夥伴有自己的 MISP，這時候就需要伺服器之間的同步。</p><p>兩台 MISP 之間的同步，由其中一端在 <strong>Sync Actions → Remote Servers</strong> 新增連線，並使用對方提供的 Sync user Auth key。同步有兩個方向：Push 是把我方已經發布、而且 Distribution 允許的事件推給對方；Pull 則是從對方取回我方有權看見的事件。</p><p>這裡有一個很巧妙的設計：distribution 會隨著跨越的伺服器而層層遞減。設成 Connected communities 的事件，到了對方的伺服器之後，會變成 This community only，不會再繼續往下傳。這讓「傳到多遠」始終在你的掌握之中。</p><p>建立同步連線之前，建議依序做好下面三件事：</p><ol class="steps"><li><h3>先談好協議，再建連線</h3><p>雙方確認可分享的資料類型、TLP 上限與發生錯誤時的聯絡人。</p></li><li><h3>設定 push 與 pull 規則</h3><p>以標籤或組織過濾，例如只推送帶有 <code>tlp:clear</code> 或 <code>tlp:green</code> 的事件，並排除 <code>tlp:red</code>。</p></li><li><h3>考慮使用 misp-guard</h3><p>官方的 misp-guard 是放在同步路徑上的過濾代理，可依規則阻擋不該流出的內容，作為人為疏失的最後防線。</p></li></ol><p>第一步聽起來最不技術，卻最重要。阿凱說，他看過最麻煩的同步問題，從來都不是設定錯誤，而是雙方對「什麼可以分享」的理解根本不一樣。</p></section>
+<section id="hardening"><h2>正式環境的安全清單。</h2><p>最後，我們把實驗環境與正式環境的安全差距攤開來看。實驗環境為了方便學習，做了不少簡化；一旦要讓真實的夥伴連線進來，右邊這一欄就不再是「建議」，而是基本要求：</p><div class="compare"><div><h3>本實驗的做法</h3><ul><li>HTTP，只綁定 127.0.0.1。</li><li>每個服務各自產生隨機密碼。</li><li>日誌不印出管理員憑證。</li><li>臨時 Auth key 用完即刪除。</li></ul></div><div><h3>正式環境還需要</h3><ul><li>HTTPS、受信任憑證、HSTS 與安全標頭。</li><li>SSO（OIDC、LDAP 或 Azure AD）與 MFA。</li><li>Auth key 設定到期日與允許的來源 IP。</li><li>定期檢視使用者、角色、Sharing Group 與同步連線。</li><li>保留稽核紀錄，並納入集中監控。</li></ul></div></div><p>信任建立起來很慢，失去卻只需要一次失誤。把邊界設清楚、把權限驗證過，夥伴才能放心地把他們的情資交給你。下一章，我們要談另一種形式的信任：讓這台 MISP 長期穩定地運作下去。</p><p>延伸來源：<a href="https://www.circl.lu/doc/misp/sharing/">MISP 分享模型</a>、<a href="https://www.misp-project.org/misp-training/">MISP 官方訓練教材</a>、<a href="https://github.com/MISP/misp-guard">misp-guard</a>。想深入了解資安治理，請到 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=security">SecTools.tw</a>。</p></section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>章節完成</strong><p>學習紀錄儲存在目前瀏覽器。</p></div>
+        <button class="button secondary" type="button" data-mark-read="09-sharing-security" aria-pressed="false">標記已讀</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="章節翻頁">
+  <a href="08-api-automation.html"><small>上一章</small><strong>API 與 Python 自動化</strong></a>
+  <a href="10-operations.html"><small>下一章</small><strong>備份、升級與監控</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#trust-why">分享的前提是信任， 信任的前提是邊界清楚。</a><a href="#orgs-roles">Organisation 與 Role：先決定「你是誰」。</a><a href="#sharing-lab">動手試：同一台 MISP 上，夥伴看得到嗎？</a><a href="#sharing-proof">實際驗證：夥伴組織能看到什麼？</a><a href="#sharing-groups">Sharing Group：為特定夥伴量身訂做的範圍。</a><a href="#sync">跨伺服器同步：push、pull 與防護。</a><a href="#hardening">正式環境的安全清單。</a></nav>
+    <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
+      <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
+      <p><span class="footer-version">手冊 v1.1.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="維護與官方資源">
+      <a href="https://www.misp-project.org/">MISP 官方網站</a>
+      <a href="../chapters/14-official-reference.html">官方文件索引</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a>
+      <a href="../chapters/13-verification.html#release-history">更新紀錄</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI 姊妹手冊</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">搜尋手冊</h2><button class="button secondary" type="button" id="close-search" aria-label="關閉搜尋">✕</button></div>
+  <label for="search-input">輸入關鍵字、指令或錯誤訊息</label>
+  <input id="search-input" type="search" placeholder="例如 to_ids、Docker、備份" autocomplete="off">
+  <div class="search-suggestions" aria-label="常用搜尋">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 分享與權限：組織、Distribution 與 Sharing Group", "item": "https://misp-zh.sectools.tw/chapters/09-sharing-security.html"}]}</script>
+</body>
+</html>

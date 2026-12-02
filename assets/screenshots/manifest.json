@@ -1,0 +1,17 @@
+{
+  "misp_version": "2.5.53",
+  "captured_on": "2026-12-02",
+  "timezone": "Asia/Taipei",
+  "screenshots": [
+    {
+      "file": "misp-login.jpg",
+      "sha256": "61ba912cffc9c6131bda7b54f2bed61007c948e1633e57aafef35087079b9423",
+      "scope": "本機登入表單，裁切至應填欄位，未輸入憑證。"
+    },
+    {
+      "file": "misp-event.jpg",
+      "sha256": "fcd99000e91f9fad8c590986c295e44b0d6d5f7a26c34cddf0943df38ee1dad1",
+      "scope": "本機虛構案例事件詳細頁，管理員識別已遮蔽。"
+    }
+  ]
+}

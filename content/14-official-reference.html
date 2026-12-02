@@ -1,0 +1,35 @@
+<section id="versions">
+  <h2>先確認你看的文件版本</h2>
+  <p>本手冊的 Docker 實驗固定在 <strong>MISP 2.5.53</strong>。CIRCL 目前的 <a href="https://www.circl.lu/doc/misp/">MISP User Guide</a> 以 3.0 為主。查概念可以從官方手冊開始，照著操作前請核對你的 MISP 版本、介面與 API 規格。官方升級指南可用來規劃升級，本手冊的實測範圍請見<a href="13-verification.html#verification-status">驗證說明</a>。</p>
+</section>
+<section id="getting-started">
+  <h2>部署與第一次使用</h2>
+  <ul class="reference-list">
+    <li><strong>用 Compose 把環境跑起來</strong><p>先核對本機綁定、映像與健康狀態，再登入管理介面。</p><a href="02-docker.html">Docker 安裝教學</a> · <a href="https://github.com/MISP/misp-docker">官方 Docker 專案</a></li>
+    <li><strong>從 2.5 規劃升級至 3.0</strong><p>先盤點備份、相容性與回退路徑，再跟對應版本的指南。</p><a href="10-operations.html#upgrade">升級前檢查</a> · <a href="https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html">官方升級指南</a></li>
+  </ul>
+</section>
+<section id="model-and-analysis">
+  <h2>事件建模與分析</h2>
+  <ul class="reference-list">
+    <li><strong>Event、Attribute、Object</strong><p>選好事件範圍，再決定哪些欄位要組成物件、哪些值適合用於偵測。</p><a href="04-data-model.html#event">資料模型教學</a> · <a href="https://www.circl.lu/doc/misp/data-model/index.html">官方資料模型</a></li>
+    <li><strong>Correlation 與 Warninglist</strong><p>從共用值追查關聯，並檢查它是否容易造成誤報。</p><a href="05-first-event.html#correlation">觀察關聯</a> · <a href="https://www.circl.lu/doc/misp/correlation/index.html">官方關聯說明</a> · <a href="https://www.circl.lu/doc/misp/warninglists/index.html">官方 Warning Lists</a></li>
+    <li><strong>Sighting 與 Decaying</strong><p>記錄觀察回饋，再把時效納入指標的檢視流程。</p><a href="07-analysis-workflow.html#sightings">Sighting 教學</a> · <a href="https://www.circl.lu/doc/misp/sightings/index.html">官方 Sightings</a> · <a href="https://www.circl.lu/doc/misp/decaying-models/index.html">官方 Decaying Models</a></li>
+    <li><strong>Event Report 與交付</strong><p>把分析結論、來源與未解問題放回事件，讓接手的人能追查依據。</p><a href="12-capstone.html#stage-context">綜合案例</a> · <a href="https://www.circl.lu/doc/misp/event-reports/index.html">官方 Event Reports</a></li>
+  </ul>
+</section>
+<section id="sharing-and-integration">
+  <h2>分享、匯入與 API</h2>
+  <ul class="reference-list">
+    <li><strong>Distribution、Sharing Group 與 TLP</strong><p>同時確認平台的可見範圍，以及接收者應遵守的分享限制。</p><a href="09-sharing-security.html#sharing-lab">本站分發練習</a> · <a href="https://www.circl.lu/doc/misp/sharing/index.html">官方分享與同步</a> · <a href="https://www.first.org/tlp/">FIRST TLP 2.0</a></li>
+    <li><strong>Feed 與 Modules</strong><p>Feed 提供情資來源，Modules 擴充匯入、匯出與資料補充功能。</p><a href="06-feeds-modules.html">Feed 與 Modules 教學</a> · <a href="https://www.circl.lu/doc/misp/managing-feeds/index.html">官方 Feed 說明</a> · <a href="https://www.circl.lu/doc/misp/modules/index.html">官方 Modules 說明</a></li>
+    <li><strong>REST API 與 PyMISP</strong><p>要確認端點、參數或回傳欄位，先核對 OpenAPI，再選擇直接呼叫或使用 Python 用戶端。</p><a href="08-api-automation.html#restsearch">REST API 教學</a> · <a href="https://www.misp-project.org/openapi/">MISP OpenAPI</a> · <a href="https://github.com/MISP/PyMISP">PyMISP 官方專案</a></li>
+  </ul>
+</section>
+<section id="maintenance">
+  <h2>維運、排錯與求助</h2>
+  <ul class="reference-list">
+    <li><strong>確認服務健康與備份範圍</strong><p>用 Workers、儲存與資料庫等訊號定位問題，演練時也要記錄實際還原了哪些資料。</p><a href="11-troubleshooting.html">本站查錯清單</a> · <a href="https://www.circl.lu/doc/misp/administration/index.html">官方管理指南</a></li>
+    <li><strong>查官方文件或回報問題</strong><p>附上版本、發生問題的最小步驟，以及去識別化的錯誤訊息。</p><a href="https://www.misp-project.org/documentation/">MISP 官方文件與支援</a> · <a href="https://github.com/stwater20/MISP-tutorial/issues">回報本手冊的問題</a></li>
+  </ul>
+</section>
