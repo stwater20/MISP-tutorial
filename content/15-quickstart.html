@@ -1,0 +1,36 @@
+<section id="lab-goal">
+  <h2>從空環境完成一次情資分享</h2>
+  <p>這條路線用同一個虛構釣魚案例串起三個結果：本機 MISP 可以登入、一份 Event 查得回來、夥伴只能看到你打算分享的資料。先準備可用的 Docker Engine、Docker Compose 與 Python 3。</p>
+  <p>此實驗使用 MISP 2.5.53，網頁只綁定本機。第一次下載映像與初始化資料庫需要時間。</p>
+</section>
+<section id="one-click">
+  <h2>一個指令啟動 Docker Lab</h2>
+  <p>下載或 clone <a href="https://github.com/stwater20/MISP-tutorial">手冊儲存庫</a>，在根目錄執行：</p>
+  <div class="terminal"><div class="terminal-title">儲存庫根目錄</div><pre><code>python3 lab/start.py</code></pre></div>
+  <p>腳本確認 Docker 與 Compose 可用，建立或沿用 <code>lab/.env</code>，檢查 Compose 設定，等待五個服務健康，最後從主機讀取登入頁。首次執行會下載缺少的固定版本映像。</p>
+  <div class="note"><strong>驗收</strong><p>看到 <code>Lab ready</code> 之後，開啟它顯示的本機網址（預設 <code>http://127.0.0.1:18081</code>），在本機編輯器查閱 <code>lab/.env</code> 的管理員帳密。腳本重跑會保留既有憑證與具名資料卷。</p></div>
+  <p>Docker 尚未啟動或有服務卡在 unhealthy 時，依<a href="02-docker.html">Docker 部署章</a>與<a href="11-troubleshooting.html#containers">容器檢查</a>排除問題。要手動下載或啟動服務時，也可以使用原本的 Compose 步驟。</p>
+</section>
+<section id="first-event">
+  <h2>建立並查回第一份 Event</h2>
+  <p>先完成<a href="03-first-login.html#first-browser">第一次登入</a>。跟著<a href="05-first-event.html#create-ui">介面操作</a>建立 Event。網域 <code>login.example</code> 暫當分析脈絡，並用 <code>domain-ip</code> Object 保留它與範例 IP 的關係。</p>
+  <p>想用程式重現手冊的完整樣本，請在 <code>lab</code> 目錄跑這兩個檢查。手動案例與固定 UUID 的程式樣本可以並存。</p>
+  <div class="terminal"><div class="terminal-title">lab 目錄</div><pre><code>python3 http-check.py
+python3 verify.py</code></pre></div>
+  <p><strong>驗收：</strong>登入檢查可讀回會話與 API 版本；Event 檢查可寫入並查回 Attribute 與 Object，且同一固定 UUID 重跑仍只有一份程式樣本。</p>
+</section>
+<section id="verify-sharing">
+  <h2>用夥伴的視角驗收</h2>
+  <p>先試玩<a href="09-sharing-security.html#sharing-lab">Distribution 練習</a>，再跑實際權限檢查：</p>
+  <div class="terminal"><div class="terminal-title">lab 目錄 · 先完成 verify.py</div><pre><code>python3 sharing-check.py</code></pre></div>
+  <p><strong>驗收：</strong>另一個本機組織看不到 Distribution 0 的事件，看得見供同一社群（1）及適用 Sharing Group（4）的樣本。也要確認它無法修改本實驗中的社群事件。結果可與<a href="13-verification.html#sharing-proof">原始權限紀錄</a>比對。</p>
+</section>
+<section id="quickstart-evidence">
+  <h2>一鍵部署與權限驗收紀錄</h2>
+  {{evidence:quickstart.txt}}
+</section>
+<section id="pause">
+  <h2>保留練習進度並暫停</h2>
+  <div class="terminal"><div class="terminal-title">lab 目錄</div><pre><code>docker compose stop</code></pre></div>
+  <p>下次從儲存庫根目錄再跑 <code>python3 lab/start.py</code>。若想接著看同一份情資如何換平台，讀<a href="16-opencti-bridge.html">MISP → OpenCTI 實驗</a>。</p>
+</section>

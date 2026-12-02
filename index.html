@@ -52,7 +52,7 @@
     <h1><span class="hero-name">MISP<span aria-hidden="true">.</span></span><span class="hero-title">繁體中文實戰手冊</span></h1>
     <p class="hero-description">從 Docker 部署到發出第一份情資。跟著一個完整案例練習事件建模、API 查詢與分發權限，每個關鍵步驟都有結果可以核對。</p>
     <div class="hero-actions">
-      <a class="button primary" href="chapters/00-introduction.html">開始學習</a>
+      <a class="button primary" href="chapters/15-quickstart.html">第一次上手</a>
       <a class="button secondary" href="#roadmap">瀏覽章節</a>
     </div>
     <div class="hero-meta">
@@ -96,7 +96,7 @@
   <div class="task-grid"><a class="task-card" href="chapters/00-introduction.html">
   <span class="task-icon mint" aria-hidden="true">▤</span>
   <h3>認識 MISP</h3><p>先看情資怎麼從一筆線索變成可以合作的事件。</p><span class="task-link">讀入門導讀</span>
-</a><a class="task-card" href="chapters/02-docker.html">
+</a><a class="task-card" href="chapters/15-quickstart.html#one-click">
   <span class="task-icon blue" aria-hidden="true">›_</span>
   <h3>在本機架設</h3><p>用固定版本的 Docker Compose 啟動並驗收服務。</p><span class="task-link">開始 Docker 部署</span>
 </a><a class="task-card" href="chapters/05-first-event.html">
@@ -123,9 +123,9 @@
   </figure>
 </section>
   <section class="home-section roadmap" id="roadmap" aria-labelledby="roadmap-title">
-  <div class="section-heading"><h2 id="roadmap-title">學習路線</h2><p>共 15 篇。從第一篇循序完成，或當成日常工作手冊查閱。</p></div>
+  <div class="section-heading"><h2 id="roadmap-title">學習路線</h2><p>共 18 篇。從第一篇循序完成，或當成日常工作手冊查閱。</p></div>
   <div class="learning-summary" data-learning-controls hidden>
-    <div><strong>我的進度</strong><span data-learning-count>0 / 15 章已讀</span><progress data-learning-bar value="0" max="15" aria-label="已讀章節進度"></progress></div>
+    <div><strong>我的進度</strong><span data-learning-count>0 / 18 章已讀</span><progress data-learning-bar value="0" max="18" aria-label="已讀章節進度"></progress></div>
     <a class="button secondary" data-continue href="chapters/00-introduction.html">開始第一章</a>
     <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
   </div>
@@ -146,6 +146,10 @@
   <span class="route-marker" aria-hidden="true"></span>
   <div><strong>第一次登入與驗收</strong><p>從容器健康、登入頁、管理員密碼與 Auth key，到 Workers 與診斷頁，確認 MISP 真正能夠運作。</p></div>
   <span class="route-status" data-read-mark="03-first-login" hidden>✓ 已讀</span>
+</a></li><li><a class="route-row" href="chapters/15-quickstart.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>第一次上手與一鍵部署</strong><p>一個指令啟動本機 MISP。跟著虛構案例建立 Event，確認分發權限與下次如何繼續。</p></div>
+  <span class="route-status" data-read-mark="15-quickstart" hidden>✓ 已讀</span>
 </a></li></ul></section><section class="route-group" id="route-analysis"><h3>事件建模與分析</h3><ul><li><a class="route-row" href="chapters/04-data-model.html">
   <span class="route-marker" aria-hidden="true"></span>
   <div><strong>資料模型與 to_ids</strong><p>分清 Event、Attribute、Object、Tag、Taxonomy 與 Galaxy，理解 category、type、to_ids 與 distribution，建立值得信任的情資資料。</p></div>
@@ -166,6 +170,10 @@
   <span class="route-marker" aria-hidden="true"></span>
   <div><strong>API 與 Python 自動化</strong><p>用 Python 呼叫 MISP REST API 與 restSearch，安全保存 Auth key，處理錯誤與分頁，並以固定 UUID 設計可重跑的自動化。</p></div>
   <span class="route-status" data-read-mark="08-api-automation" hidden>✓ 已讀</span>
+</a></li><li><a class="route-row" href="chapters/16-opencti-bridge.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>MISP → OpenCTI 串接實驗</strong><p>用官方 Connector 匯入虛構釣魚事件，對照欄位、TLP、分發過濾與重跑結果。</p></div>
+  <span class="route-status" data-read-mark="16-opencti-bridge" hidden>✓ 已讀</span>
 </a></li></ul></section><section class="route-group" id="route-operations"><h3>分享安全與維運</h3><ul><li><a class="route-row" href="chapters/09-sharing-security.html">
   <span class="route-marker" aria-hidden="true"></span>
   <div><strong>分享、權限與安全</strong><p>整理 Organisation、Role、Distribution 五個層級、Sharing Group、Auth key 與同步伺服器，區分本機實驗與正式社群分享。</p></div>
@@ -178,6 +186,10 @@
   <span class="route-marker" aria-hidden="true"></span>
   <div><strong>疑難排解與查錯清單</strong><p>釐清 Docker 啟動失敗、登入、Auth key、Workers、模組、匯入與搜尋結果問題，用可重現的 terminal 指令縮小範圍。</p></div>
   <span class="route-status" data-read-mark="11-troubleshooting" hidden>✓ 已讀</span>
+</a></li><li><a class="route-row" href="chapters/17-misp-3-migration.html">
+  <span class="route-marker" aria-hidden="true"></span>
+  <div><strong>3.0 遷移與回復演練</strong><p>把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。</p></div>
+  <span class="route-status" data-read-mark="17-misp-3-migration" hidden>✓ 已讀</span>
 </a></li></ul></section><section class="route-group" id="route-practice"><h3>實作、驗證與查閱</h3><ul><li><a class="route-row" href="chapters/12-capstone.html">
   <span class="route-marker" aria-hidden="true"></span>
   <div><strong>端到端案例與驗收</strong><p>沿用同一份 SecTools Lab 案例，完成接收、建模、脈絡、驗證、分享與交接，將前面章節串成一次完整工作流程。</p></div>
@@ -211,7 +223,7 @@
       <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
       <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="index.html#about-sectools">認識我們</a></p>
       <p class="site-credit">網站策劃 <a href="https://stwater20.github.io/"><span lang="zh-Hant">陳勝舢 博士</span> <span lang="en">(Dr. Sheng-Shan Chen)</span></a></p>
-      <p><span class="footer-version">手冊 v1.2.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+      <p><span class="footer-version">手冊 v1.3.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
     </div>
     <nav class="footer-links" aria-label="維護與官方資源">
       <a href="https://www.misp-project.org/">MISP 官方網站</a>

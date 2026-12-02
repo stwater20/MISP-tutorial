@@ -8,7 +8,7 @@
 
 ## 內容與版本
 
-繁中與英文版各有 15 篇教學、官方文件導讀與實測紀錄，包含可下載的 Compose、MISP JSON／STIX 2.1 範例與 Python 驗證程式。手冊版本以根目錄 `VERSION` 為準；每頁顯示手冊版本、MISP 版本及日期，更新紀錄位於[版本與實測頁](https://misp-zh.sectools.tw/chapters/13-verification.html#release-history)。
+繁中與英文版各有 18 篇教學、官方文件導讀與實測紀錄，包含可下載的 Compose、MISP JSON／STIX 2.1 範例與 Python 驗證程式。手冊版本以根目錄 `VERSION` 為準；每頁顯示手冊版本、MISP 版本及日期，更新紀錄位於[版本與實測頁](https://misp-zh.sectools.tw/chapters/13-verification.html#release-history)。
 
 2026-11-27 本機實測 MISP：`2.5.53`（misp-modules `3.1.6`、PyMISP `3.0.0`）。已驗證：
 
@@ -22,7 +22,9 @@
 - 移除重建容器後，以只讀方式確認資料持久化。
 - MariaDB 傾印、還原到新資料庫並比對筆數。
 
-登入與事件詳細頁的實際截圖存於 `assets/screenshots/`，附版本、日期、去識別說明與 SHA-256。原始紀錄在 `verification/`，執行方式見 [lab/README.md](lab/README.md)。本實驗採 `localhost:18081`；不要把它和教學網站網址混淆。跨伺服器同步、外部 Feed 抓取、HTTPS／SSO、跨版本升級與整套災難復原並未宣稱實測。
+MISP 登入、事件詳細頁與 OpenCTI 匯入報告的實際截圖存於 `assets/screenshots/`，附版本、日期、去識別說明與 SHA-256。原始紀錄在 `verification/`，執行方式見 [lab/README.md](lab/README.md)。本實驗採 `localhost:18081`；不要把它和教學網站網址混淆。上述 11 月紀錄的範圍為單機 2.5.53。
+
+2026-12-02 另用隔離環境驗證[一鍵部署](https://misp-zh.sectools.tw/chapters/15-quickstart.html)、[MISP → OpenCTI Connector](https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html)，以及[用備份副本從 2.5.53 演練 3.0 資料庫遷移與還原 2.5](https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html)。3.0 演練涵蓋離線 CLI、資料比對及 2.5 登入與 API 還原。
 
 ## 學習進度與操作練習
 
@@ -75,4 +77,4 @@ UTM 只提供歸因標記；本站沒有新增追蹤程式或 Cookie。SEO 包�
 
 ## 隱私權、網站聲明與授權
 
-手冊頁尾連結到[隱私權政策](https://misp-zh.sectools.tw/privacy.html)與[網站聲明及授權](https://misp-zh.sectools.tw/disclaimer.html)。原創教材採 CC BY-SA 4.0，原創程式及技術範例採 MIT。第三方素材、MISP 介面截圖及品牌標誌不在授權範圍內，詳見 [LICENSE](LICENSE) 與 [MIT 授權全文](LICENSE-MIT)。
+手冊頁尾連結到[隱私權政策](https://misp-zh.sectools.tw/privacy.html)與[網站聲明及授權](https://misp-zh.sectools.tw/disclaimer.html)。原創教材採 CC BY-SA 4.0，原創程式及技術範例採 MIT。第三方素材、MISP 與 OpenCTI 介面截圖及品牌標誌不在授權範圍內，詳見 [LICENSE](LICENSE) 與 [MIT 授權全文](LICENSE-MIT)。

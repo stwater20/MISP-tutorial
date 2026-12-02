@@ -12,6 +12,12 @@
       "file": "misp-event.jpg",
       "sha256": "fcd99000e91f9fad8c590986c295e44b0d6d5f7a26c34cddf0943df38ee1dad1",
       "scope": "本機虛構案例事件詳細頁，管理員識別已遮蔽。"
+    },
+    {
+      "file": "opencti-bridge-report.jpg",
+      "sha256": "eba81cc265b89298f7ac8069f348025b4c794ee05957c895deb52ae8bc41777a",
+      "platform": "OpenCTI 7.261124.0",
+      "scope": "官方 MISP Connector 匯入虛構案例之後，以本機唯讀檢視者觀察 Report、TLP 與標籤。"
     }
   ]
 }

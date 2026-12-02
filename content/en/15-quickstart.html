@@ -1,0 +1,36 @@
+<section id="lab-goal">
+  <h2>Complete one intelligence-sharing exercise</h2>
+  <p>This route uses one fictional phishing case to verify three things. You can sign in to a local MISP lab, read back a saved Event, and confirm what a partner can see. Start with a running Docker Engine, Docker Compose, and Python 3.</p>
+  <p>The lab uses MISP 2.5.53 and binds the web interface to loopback. The first image download and database initialization can take a while.</p>
+</section>
+<section id="one-click">
+  <h2>Start the Docker lab with one command</h2>
+  <p>Download or clone the <a href="https://github.com/stwater20/MISP-tutorial">handbook repository</a> and run this from its root:</p>
+  <div class="terminal"><div class="terminal-title">Repository root</div><pre><code>python3 lab/start.py</code></pre></div>
+  <p>The launcher checks Docker and Compose, creates or reuses <code>lab/.env</code>, validates the Compose configuration, waits for all five services, and checks the login page from the host. Docker downloads missing pinned images when needed.</p>
+  <div class="note"><strong>Acceptance check</strong><p>After <code>Lab ready</code> appears, open the displayed local URL (normally <code>http://127.0.0.1:18081</code>) and read the administrator credentials from <code>lab/.env</code> in a local editor. Running the launcher again keeps existing credentials and named volumes.</p></div>
+  <p>Follow the <a href="02-docker.html">manual Docker chapter</a> or <a href="11-troubleshooting.html#containers">container checklist</a> if the Docker daemon is unavailable or a service does not become healthy.</p>
+</section>
+<section id="first-event">
+  <h2>Create and read back your first Event</h2>
+  <p><a href="03-first-login.html#first-browser">Sign in</a>, then <a href="05-first-event.html#create-ui">build the Event in the interface</a>. Keep the fictional <code>login.example</code> domain as context and link it to the example IP with a <code>domain-ip</code> Object.</p>
+  <p>Run these two checks from <code>lab</code> to reproduce the handbook fixture. A manually created Event and the script’s fixed-UUID fixture can coexist.</p>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 http-check.py
+python3 verify.py</code></pre></div>
+  <p><strong>Acceptance check.</strong> The login script reads back an authenticated session and API version. The Event script can read back its Attributes and Object, and rerunning it leaves one fixture with the same UUID.</p>
+</section>
+<section id="verify-sharing">
+  <h2>Check sharing through the partner account</h2>
+  <p>Try the <a href="09-sharing-security.html#sharing-lab">Distribution exercise</a>, then run the local permission check:</p>
+  <div class="terminal"><div class="terminal-title">From lab after running verify.py</div><pre><code>python3 sharing-check.py</code></pre></div>
+  <p><strong>Acceptance check.</strong> The partner organization cannot see the level 0 Event. It can see the community Event (1) and the Event for its Sharing Group (4), and it cannot edit the community Event used in the lab. Compare the output with the <a href="13-verification.html#sharing-proof">recorded local permission check</a>.</p>
+</section>
+<section id="quickstart-evidence">
+  <h2>Deployment and sharing results</h2>
+  {{evidence:quickstart.txt}}
+</section>
+<section id="pause">
+  <h2>Pause the lab and keep your work</h2>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>docker compose stop</code></pre></div>
+  <p>To resume, run <code>python3 lab/start.py</code> again from the repository root. To see the same intelligence in another platform, continue to the <a href="16-opencti-bridge.html">MISP to OpenCTI exercise</a>.</p>
+</section>

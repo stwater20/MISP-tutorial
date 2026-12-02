@@ -1,0 +1,11 @@
+One-command quickstart verification · 2026-12-02 (Asia/Taipei)
+Source: fresh isolated MISP 2.5.53 Compose project with new volumes
+
+PASS python3 lab/start.py: five services healthy and /users/login returned HTTP 200 on loopback.
+PASS http-check.py: administrator password login, authenticated session and API key.
+PASS verify.py: fictional Event and expected attributes read back through the API.
+PASS sharing-check.py: partner visibility hidden/visible/visible for Distribution 0/1/4.
+PASS sharing-check.py: partner could not edit the community Event; temporary key deleted.
+
+Separate credential-initialization check in a temporary directory
+PASS .env initialization and rerun preserve the private file byte-for-byte.

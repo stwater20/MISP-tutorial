@@ -1,0 +1,60 @@
+{
+  "report_id": "5a1c89ba-4020-4dbd-ac94-d88718d5fa42",
+  "standard_id": "report--44398ccf-fa6e-5f37-b980-78950f11d90b",
+  "object_types": {
+    "AttackPattern": 1,
+    "DomainName": 1,
+    "EmailAddr": 1,
+    "StixFile": 1,
+    "Indicator": 4,
+    "IPv4Addr": 1,
+    "StixCoreRelationship": 6,
+    "Text": 1
+  },
+  "observables": [
+    "0000000000000000000000000000000000000000000000000000000000005ec7",
+    "192.0.2.10",
+    "billing@login.example",
+    "login.example"
+  ],
+  "patterns": [
+    "[domain-name:value = 'login.example']",
+    "[email-addr:value = 'billing@login.example']",
+    "[file:hashes.'SHA-256' = '0000000000000000000000000000000000000000000000000000000000005ec7']",
+    "[ipv4-addr:value = '192.0.2.10']"
+  ],
+  "markings": [
+    "TLP:CLEAR"
+  ],
+  "labels": [
+    "sectools-opencti-lab"
+  ],
+  "attack_patterns": [
+    {
+      "name": "Phishing",
+      "x_mitre_id": null
+    }
+  ],
+  "relationships": {
+    "based-on": 4,
+    "related-to": 2
+  },
+  "object_ids": [
+    "0459f0ac-a346-4eb4-b6ae-9b80846fdeba",
+    "0fee7fcd-96e0-4769-b7a9-51e95f873d61",
+    "111ec765-105d-4192-85fb-8246c5e4c475",
+    "11bc6df7-eff5-4f49-8227-7144e4d87653",
+    "18d2ed34-bf6f-4a79-8e1e-49a50442fa50",
+    "1d6a4930-c29b-4dc0-ae5b-7a6982819c57",
+    "2000afc2-eb4a-4a5f-be61-bbf0780483c2",
+    "2273bd2e-b360-49ff-9a74-aa9d1f759105",
+    "2c9db9eb-16f5-4d3b-a33e-6bbb43a60ef7",
+    "3e0cfa31-c79e-46e3-aef8-d6c8dc9fec5e",
+    "743c9cf4-3a4c-4ed7-bd4f-a6978c4bdea4",
+    "82320841-8867-432d-886a-55af621cd6ba",
+    "9321dbf1-7b51-4079-8955-d1861a786a7b",
+    "942dd2a8-684c-4561-9f48-46329001f36e",
+    "a9907d72-16ab-492b-945c-dc125cf10d02",
+    "db1bb696-c7d4-48f1-85a3-05fa4a397ace"
+  ]
+}

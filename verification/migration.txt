@@ -1,0 +1,37 @@
+MISP database migration rehearsal · 2026-12-02 (Asia/Taipei)
+Source: MISP 2.5.53 | MariaDB 10.11.20
+Target: MISP 3.0_wip @ 76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d | PHP 8.4.28
+Evidence excerpts from isolated database and CLI projects
+
+Before: Console/cake Admin schemaDiagnostics
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 10
+ Failed:  0
+ Deferred: 0
+ Pending: 132
+
+Console/cake Admin runUpgrade
+Upgrade complete.
+
+After: Console/cake Admin schemaDiagnostics
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 142
+ Failed:  0
+ Deferred: 0
+ Pending: 0
+
+Console/cake AttributeValue verify
+attributes: no text columns left to check the ids against.
+shadow_attributes: no text columns left to check the ids against.
+dictionary: 7 rows, 0 not matching their hash, 0.0 s.
+All rows verified.
+
+Independent 2.5 restore and before/after comparison
+PASS 2.5.53 web login, authenticated session and API read after SQL restore.
+PASS 2.5 restore and 3.0 converted copy match for Event metadata, 6 Attribute UUIDs/types/to_ids/values, and 1 Object.

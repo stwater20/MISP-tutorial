@@ -1,0 +1,59 @@
+<section id="goal">
+  <h2>Follow the same case into OpenCTI</h2>
+  <p>The official MISP Connector imports the fictional phishing Event from MISP 2.5.53 into OpenCTI 7.261124.0. Both stacks run in separate local Compose projects using the handbook’s fictional dataset and reserved values.</p>
+  <p>The exercise covers <strong>MISP to OpenCTI</strong>. Decide which source Events may enter, then review how the destination represents those Events and their detection patterns. <a href="https://github.com/OpenCTI-Platform/connectors/tree/master/external-import/misp">Official Connector documentation</a> · <a href="https://octi-zh.sectools.tw/en/chapters/06-connectors.html">OpenCTI Connector handbook</a></p>
+</section>
+<section id="run">
+  <h2>Start two isolated local labs</h2>
+  <p>Use the same local Docker Engine, separate Compose projects, and new volumes for fictional data. See the <a href="15-quickstart.html">MISP quickstart</a> and the <a href="https://octi-zh.sectools.tw/en/chapters/02-docker.html">OpenCTI Docker guide</a>. Choose different loopback ports if another instance already uses the defaults.</p>
+  <p>Set paths from the directory containing both repositories. Use the same Compose project names throughout the exercise.</p>
+  <div class="terminal"><div class="terminal-title">Bash / zsh · start both labs</div><pre><code>MISP_LAB="$PWD/MISP-tutorial/lab"
+OCTI_LAB="$PWD/opencti-tutorial/lab"
+BRIDGE="$MISP_LAB/opencti-bridge"
+
+COMPOSE_PROJECT_NAME=sectools-bridge-misp python3 "$MISP_LAB/start.py"
+python3 "$OCTI_LAB/init-env.py"
+(cd "$OCTI_LAB" &amp;&amp; docker compose -p sectools-bridge-octi up -d --wait opencti worker)
+python3 "$MISP_LAB/verify.py"</code></pre></div>
+  <p>Reuse the OpenCTI <code>.env</code> if you already initialized this isolated project. The MISP fixture uses a fixed UUID. Preparation applies a dedicated filter tag, creates a Distribution 1 control with the same tag, and issues a read-only key that expires after one hour.</p>
+  <div class="terminal"><div class="terminal-title">Private Docker network, temporary key, and one-shot import</div><pre><code>docker network create --internal sectools-misp-opencti
+(cd "$MISP_LAB" &amp;&amp; docker compose -p sectools-bridge-misp \
+  -f compose.yaml -f "$BRIDGE/compose.misp.yaml" up -d --wait misp-nginx)
+python3 "$BRIDGE/fixture.py" prepare
+
+(cd "$OCTI_LAB" &amp;&amp; docker compose -p sectools-bridge-octi \
+  --env-file .env --env-file "$BRIDGE/.env.bridge" \
+  -f compose.yaml -f "$BRIDGE/compose.opencti.yaml" run --rm --no-deps -T connector-misp)</code></pre></div>
+  <p>Reuse the named Docker network if it already belongs to this exercise. Only the Connector and MISP nginx join it. The OpenCTI token belongs to the isolated lab’s administrator. Revoke the short-lived MISP key when the exercise ends.</p>
+</section>
+<section id="field-mapping">
+  <h2>Compare the source and destination fields</h2>
+  <div class="table-wrap"><table><thead><tr><th>MISP input</th><th>Verified OpenCTI result</th></tr></thead><tbody>
+    <tr><td>Published fixed-UUID Event</td><td>One Report with an external reference to the source Event.</td></tr>
+    <tr><td><code>login.example</code> and <code>192.0.2.10</code></td><td>The Report contains Domain Name and IPv4 Observables.</td></tr>
+    <tr><td>The domain’s <code>to_ids=false</code></td><td>This Connector configuration still creates a domain Indicator. Review the destination’s detection eligibility before using an Indicator downstream.</td></tr>
+    <tr><td>Lab tag, TLP, and Galaxy</td><td>The lab tag is a Label, the Report has <code>TLP:CLEAR</code>, and the destination has an Attack Pattern named Phishing. Its <code>x_mitre_id</code> field was null, so the name alone does not establish that the T1566 field survived.</td></tr>
+    <tr><td><code>domain-ip</code> and related Event data</td><td>The Report contains <code>based-on</code> and <code>related-to</code> relationships. Compare individual edges with the source when necessary.</td></tr>
+    <tr><td>Distribution 1 control with the same tag</td><td>The Connector could read it in MISP. The import allowed only Distribution 0, so it created no Report for the control.</td></tr>
+  </tbody></table></div>
+  <div class="note"><strong>Reassess access and detection in the destination.</strong><p>The exercise verifies the Connector’s input filter. OpenCTI uses its own markings, groups, and permissions for destination visibility. A context-only value from MISP can still become an Indicator under the tested settings.</p></div>
+  <figure class="ui-figure"><a href="../assets/screenshots/opencti-bridge-report.jpg" aria-label="Open the full-size OpenCTI Report screenshot"><img src="../assets/screenshots/opencti-bridge-report.jpg" alt="OpenCTI shows the imported fictional phishing Report with TLP:CLEAR and the sectools-opencti-lab label." width="1280" height="720" loading="lazy"></a><figcaption><strong>The actual Report in OpenCTI.</strong> The marking and lab label are on the right, with the Report’s entity types on the left.<span>OpenCTI 7.261124.0 · 2026-12-02</span></figcaption></figure>
+  <p><a href="05-first-event.html#create-ui">Compare the source Event in MISP</a> · <a href="../verification/opencti-bridge.json">Download the read-back JSON</a> · <a href="../lab/verify.py">Download the source fixture generator</a></p>
+</section>
+<section id="verify">
+  <h2>Read back the Report and replay with a new Connector identity</h2>
+  <div class="terminal"><div class="terminal-title">Check and record the first import</div><pre><code>python3 "$BRIDGE/check.py" --opencti-env "$OCTI_LAB/.env" --snapshot bridge-first.json</code></pre></div>
+  <p>If you use a different loopback port for OpenCTI, add <code>--origin</code> with its local HTTP origin. The checker waits for completed Connector work, reads the source reference, objects, relationships, and marking from the Report, and checks that the negative control is absent.</p>
+  <div class="terminal"><div class="terminal-title">Replay the entire fixture</div><pre><code>python3 "$BRIDGE/fixture.py" replay
+(cd "$OCTI_LAB" &amp;&amp; docker compose -p sectools-bridge-octi \
+  --env-file .env --env-file "$BRIDGE/.env.bridge" \
+  -f compose.yaml -f "$BRIDGE/compose.opencti.yaml" run --rm --no-deps -T connector-misp)
+python3 "$BRIDGE/check.py" --opencti-env "$OCTI_LAB/.env" --compare bridge-first.json</code></pre></div>
+  <p>The new Connector identity starts with an empty cursor and processes the same fixture again. Comparing the Report and its objects distinguishes a successful replay from a second run that skipped the source.</p>
+  <div class="terminal" data-output><div class="terminal-title">Recorded initial import and replay</div><pre><code>{{evidence:opencti-bridge.txt}}</code></pre></div>
+</section>
+<section id="cleanup">
+  <h2>Revoke the training key and keep the exercise data</h2>
+  <div class="terminal"><div class="terminal-title">Revoke the temporary read-only key</div><pre><code>python3 "$BRIDGE/fixture.py" revoke</code></pre></div>
+  <p>This removes the exercise’s temporary MISP key and its local Connector settings file. Pause each Compose project with <code>stop</code> when you want to keep the exercise data.</p>
+</section>

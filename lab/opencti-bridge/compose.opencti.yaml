@@ -1,0 +1,39 @@
+services:
+  connector-misp:
+    image: opencti/connector-misp:${OPENCTI_VERSION:?initialize the OpenCTI lab}
+    depends_on:
+      opencti:
+        condition: service_healthy
+    networks:
+      default:
+      misp_bridge:
+    environment:
+      OPENCTI_URL: http://opencti:8080
+      OPENCTI_TLS_REJECT_UNAUTHORIZED: "true"
+      OPENCTI_TOKEN: ${OPENCTI_ADMIN_TOKEN:?initialize the OpenCTI lab}
+      CONNECTOR_ID: ${BRIDGE_CONNECTOR_ID:?run fixture.py prepare}
+      CONNECTOR_NAME: SecTools MISP bridge lab
+      CONNECTOR_SCOPE: misp
+      CONNECTOR_LOG_LEVEL: info
+      CONNECTOR_DURATION_PERIOD: PT5M
+      CONNECTOR_RUN_AND_TERMINATE: "true"
+      MISP_URL: http://misp-bridge:8080
+      MISP_KEY: ${BRIDGE_MISP_KEY:?run fixture.py prepare}
+      MISP_SSL_VERIFY: "true"
+      MISP_REFERENCE_URL: ${BRIDGE_MISP_REFERENCE_URL:?run fixture.py prepare}
+      MISP_IMPORT_FROM_DATE: "2026-11-27"
+      MISP_DATE_FIELD_FILTER: date_from
+      MISP_DATETIME_ATTRIBUTE: date
+      MISP_IMPORT_TAGS: sectools-opencti-lab
+      MISP_IMPORT_DISTRIBUTION_LEVELS: "0"
+      MISP_IMPORT_ONLY_PUBLISHED: "true"
+      MISP_CREATE_REPORTS: "true"
+      MISP_CREATE_INDICATORS: "true"
+      MISP_CREATE_OBSERVABLES: "true"
+      MISP_CREATE_OBJECT_OBSERVABLES: "true"
+      MISP_CREATE_TAGS_AS_LABELS: "true"
+
+networks:
+  misp_bridge:
+    name: sectools-misp-opencti
+    external: true

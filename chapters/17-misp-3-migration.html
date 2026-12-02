@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP 2.5 到 3.0：離線遷移與回復演練 | SecTools.tw</title>
+  <meta name="description" content="把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html">
+  <link rel="alternate" hreflang="zh-Hant" href="https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html">
+  <link rel="alternate" hreflang="en" href="https://misp-zh.sectools.tw/en/chapters/17-misp-3-migration.html">
+  <link rel="alternate" hreflang="x-default" href="https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="MISP 繁體中文實戰手冊">
+  <meta property="og:title" content="MISP 2.5 到 3.0：離線遷移與回復演練">
+  <meta property="og:description" content="把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=f9ec92d6a7">
+  <script src="../assets/app.js?v=af3f4dd4f2" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 2.5 到 3.0：離線遷移與回復演練", "headline": "MISP 2.5 到 3.0：離線遷移與回復演練", "description": "把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。", "url": "https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.0"}</script>
+</head>
+<body data-prefix="../" data-page="17-misp-3-migration" data-search-index="../assets/search-index.json">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>實戰手冊</span></span>
+    </a>
+    <nav class="header-nav" aria-label="主要導覽">
+      <a href="../index.html#roadmap">學習路線</a>
+      <a href="../chapters/13-verification.html">實測紀錄</a>
+      <a href="../chapters/14-official-reference.html">官方索引</a>
+      <a href="../index.html#about-sectools">關於 SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>搜尋</span><kbd>/</kbd></button>
+      <a class="language-switch button secondary" href="../en/chapters/17-misp-3-migration.html" hreflang="en" lang="en" data-language-switch>English</a>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>章節</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a><a href="15-quickstart.html">
+  <span>第一次上手與一鍵部署</span><span class="sidebar-check" data-read-mark="15-quickstart" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a><a href="16-opencti-bridge.html">
+  <span>MISP → OpenCTI 串接實驗</span><span class="sidebar-check" data-read-mark="16-opencti-bridge" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a><a href="17-misp-3-migration.html" aria-current="page">
+  <span>3.0 遷移與回復演練</span><span class="sidebar-check" data-read-mark="17-misp-3-migration" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a><a href="15-quickstart.html">
+  <span>第一次上手與一鍵部署</span><span class="sidebar-check" data-read-mark="15-quickstart" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a><a href="16-opencti-bridge.html">
+  <span>MISP → OpenCTI 串接實驗</span><span class="sidebar-check" data-read-mark="16-opencti-bridge" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a><a href="17-misp-3-migration.html" aria-current="page">
+  <span>3.0 遷移與回復演練</span><span class="sidebar-check" data-read-mark="17-misp-3-migration" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>維運</span></nav>
+      <h1>MISP 2.5 到 3.0：離線遷移與回復演練</h1>
+      <p class="chapter-description">把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。</p>
+      <div class="chapter-meta"><span>約 3 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="17-misp-3-migration" hidden>✓ 已讀</span></div>
+    </div>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav></details>
+    <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>準備隔離副本、辨識遷移完成的訊號並切回經驗證的 2.5 備份。</p></div>
+    <article>
+      <section id="scope">
+  <h2>先在副本走完遷移與回復</h2>
+  <p>這次把 2.5.53 教學 Lab 的 MariaDB 備份還原到全新的 Docker 專案，用 <code>3.0_wip</code> 固定提交 <code>76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d</code> 執行官方遷移 CLI。另以同一份備份啟動一套 2.5.53，驗證回復後仍能登入、呼叫 API 和讀回樣本。</p>
+  <p>使用 Apple Silicon arm64、MariaDB 10.11.20 與 PHP CLI 8.4.28。3.0 僅驗證離線資料庫遷移與資料讀回；正式 Web 服務、Worker、附件、GPG 與整套環境的切換需各自驗收。</p>
+  <p><a href="../lab/migration-rehearsal.md">下載此 Docker 演練的完整指令</a> · <a href="https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html">MISP 官方 Ubuntu 遷移指南</a></p>
+</section>
+<section id="backup">
+  <h2>先建立回復點和查核基準</h2>
+  <ol class="steps">
+    <li><h3>停止對演練資料寫入</h3><p>先跑完 <code>verify.py</code>。在開始讀取備份前，結束會新增樣本的腳本與匯入工作。</p></li>
+    <li><h3>保護來源資料庫與設定</h3><p>用 <code>mariadb-dump --single-transaction</code> 產生獨立備份，保留相同版本的 Compose、<code>.env</code> 與設定檔。這些檔案可能含金鑰，留在受保護的本機目錄。正式實例還要涵蓋附件、簽章與加密金鑰。</p></li>
+    <li><h3>記錄會比對的欄位</h3><p>使用手冊的固定 Event UUID，記錄公開狀態、Distribution、六筆 Attribute（含 Object 內欄位）的型別、值、<code>to_ids</code>，以及 Object UUID。</p></li>
+  </ol>
+</section>
+<section id="upgrade">
+  <h2>在隔離副本執行 3.0 遷移</h2>
+  <p>把 2.5 備份匯入新的 MariaDB，固定目標 Git 提交及 CakePHP 子模組，安裝該提交的 Composer 相依套件。以目標版本的 <code>bootstrap.default.php</code> 和 <code>core.default.php</code> 建立 CLI 設定，再接到副本的 DB 和 Redis。演練停用目標的背景工作，只讓 3.0 CLI 連上資料庫。</p>
+  <div class="terminal"><div class="terminal-title">3.0 CLI 容器內 · MISP app 目錄</div><pre><code>Console/cake Admin schemaDiagnostics
+Console/cake Admin runUpgrade
+Console/cake Admin schemaDiagnostics
+Console/cake AttributeValue verify</code></pre></div>
+  <p>實測一開始有 132 筆待處理遷移。執行後看到 <code>Upgrade complete.</code>，診斷為 <code>Pending: 0</code> 和 <code>Failed: 0</code>。獨立驗證檢查值字典的七筆值及其雜湊。</p>
+</section>
+<section id="readback">
+  <h2>比較升級前後的資料</h2>
+  <p>3.0 將值移入 <code>attribute_values</code>，使用 <code>value1_id</code>、<code>value2_id</code> 取用。遷移移除舊文字欄位後，不能只靠 <code>AttributeValue verify</code> 認定內容與舊版相同。</p>
+  <p>把升級後查回的值和從同一份備份還原的 2.5 資料逐筆比對。這次固定 Event 的公開狀態、Distribution、六筆 Attribute 的 UUID、型別、值、<code>to_ids</code>，以及一個 Object 的 UUID 都一致。</p>
+</section>
+<section id="rollback">
+  <h2>另開 2.5 環境驗證回復</h2>
+  <p>保留 3.0 副本供對照，將原始備份還原到第三個專案，再啟動固定版本 2.5.53。用登入檢查和 Auth key 查詢確認會話、平台版本、Event UUID、Attribute 值及 Object 還在。</p>
+  <div class="note"><strong>回復以完整的一組舊版備份為準。</strong><p>正式回復時，應把同一回復點的資料庫、程式版本、設定、檔案與金鑰一起接回。官方指引也要求遷移後重啟 PHP，並驗收 Worker 與重新關聯的結果。</p></div>
+  <div class="terminal" data-output><div class="terminal-title">隔離遷移與回復紀錄</div><pre><code>MISP database migration rehearsal · 2026-12-02 (Asia/Taipei)
+Source: MISP 2.5.53 | MariaDB 10.11.20
+Target: MISP 3.0_wip @ 76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d | PHP 8.4.28
+Evidence excerpts from isolated database and CLI projects
+
+Before: Console/cake Admin schemaDiagnostics
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 10
+ Failed:  0
+ Deferred: 0
+ Pending: 132
+
+Console/cake Admin runUpgrade
+Upgrade complete.
+
+After: Console/cake Admin schemaDiagnostics
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 142
+ Failed:  0
+ Deferred: 0
+ Pending: 0
+
+Console/cake AttributeValue verify
+attributes: no text columns left to check the ids against.
+shadow_attributes: no text columns left to check the ids against.
+dictionary: 7 rows, 0 not matching their hash, 0.0 s.
+All rows verified.
+
+Independent 2.5 restore and before/after comparison
+PASS 2.5.53 web login, authenticated session and API read after SQL restore.
+PASS 2.5 restore and 3.0 converted copy match for Event metadata, 6 Attribute UUIDs/types/to_ids/values, and 1 Object.
+</code></pre></div>
+</section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>章節完成</strong><p>學習紀錄儲存在目前瀏覽器。</p></div>
+        <button class="button secondary" type="button" data-mark-read="17-misp-3-migration" aria-pressed="false">標記已讀</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="章節翻頁">
+  <a href="16-opencti-bridge.html"><small>上一章</small><strong>MISP → OpenCTI 串接實驗</strong></a>
+  <a href="../index.html#roadmap"><small>返回</small><strong>完整章節目錄</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav>
+    <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
+      <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
+      <p class="site-credit">網站策劃 <a href="https://stwater20.github.io/"><span lang="zh-Hant">陳勝舢 博士</span> <span lang="en">(Dr. Sheng-Shan Chen)</span></a></p>
+      <p><span class="footer-version">手冊 v1.3.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="維護與官方資源">
+      <a href="https://www.misp-project.org/">MISP 官方網站</a>
+      <a href="../chapters/14-official-reference.html">官方文件索引</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a>
+      <a href="../chapters/13-verification.html#release-history">更新紀錄</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI 姊妹手冊</a>
+      <a href="../privacy.html">隱私權政策</a>
+      <a href="../disclaimer.html">網站聲明與授權</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">搜尋手冊</h2><button class="button secondary" type="button" id="close-search" aria-label="關閉搜尋">✕</button></div>
+  <label for="search-input">輸入關鍵字、指令或錯誤訊息</label>
+  <input id="search-input" type="search" placeholder="例如 to_ids、Docker、備份" autocomplete="off">
+  <div class="search-suggestions" aria-label="常用搜尋">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 2.5 到 3.0：離線遷移與回復演練", "item": "https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html"}]}</script>
+</body>
+</html>

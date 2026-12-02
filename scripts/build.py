@@ -316,7 +316,7 @@ def chapter_html(edition, chapter, index, chapters, grouped, body, sections):
         {'@type': 'ListItem', 'position': 1, 'name': edition.name, 'item': f'{BASE}/{edition.directory}'},
         {'@type': 'ListItem', 'position': 2, 'name': chapter['title'], 'item': f'{BASE}/{edition.path(page)}'},
     ]}
-    published = DATE if edition.english or slug == '14-official-reference' else TESTED_DATE
+    published = DATE if edition.english or int(slug.split('-', 1)[0]) >= 14 else TESTED_DATE
     return head(edition, page, chapter['title'], chapter['description'], True, published) + f'''{body_tag(edition, page, slug)}
 {header(edition, page, article=True)}
 <div class="mobile-chapters" id="mobile-chapters" hidden>{navigation}</div>
@@ -372,7 +372,7 @@ def learning_paths(edition):
     t = edition.t
     cards = ''.join((
         task_card('▤', 'mint', t('認識 MISP', 'Get to know MISP'), t('先看情資怎麼從一筆線索變成可以合作的事件。', 'Turn an observation into an event that other analysts can use.'), 'chapters/00-introduction.html', t('讀入門導讀', 'Read the introduction')),
-        task_card('›_', 'blue', t('在本機架設', 'Set up a local lab'), t('用固定版本的 Docker Compose 啟動並驗收服務。', 'Start the pinned Docker Compose stack and check each service.'), 'chapters/02-docker.html', t('開始 Docker 部署', 'Deploy with Docker')),
+        task_card('›_', 'blue', t('在本機架設', 'Set up a local lab'), t('用固定版本的 Docker Compose 啟動並驗收服務。', 'Start the pinned Docker Compose stack and check each service.'), 'chapters/15-quickstart.html#one-click', t('開始 Docker 部署', 'Deploy with Docker')),
         task_card('◎', 'yellow', t('建立並分享事件', 'Build and share an event'), t('用虛構案例練習建模、關聯、標籤與分享範圍。', 'Use a fictional case to practice modeling, correlation, tags, and sharing.'), 'chapters/05-first-event.html', t('建第一個事件', 'Create your first event')),
         task_card('⌕', 'violet', t('排查問題', 'Troubleshoot an issue'), t('從啟動、登入與背景工作一路查到資料品質。', 'Check startup, login, background jobs, and data quality.'), 'chapters/11-troubleshooting.html', t('打開查錯清單', 'Use the checklist')),
     ))

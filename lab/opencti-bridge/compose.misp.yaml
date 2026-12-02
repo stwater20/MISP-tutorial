@@ -1,0 +1,11 @@
+services:
+  misp-nginx:
+    networks:
+      default:
+      misp_bridge:
+        aliases: [misp-bridge]
+
+networks:
+  misp_bridge:
+    name: sectools-misp-opencti
+    external: true

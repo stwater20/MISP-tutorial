@@ -155,9 +155,7 @@ def check_secrets(paths):
         *paths,
         *(ROOT / 'content').rglob('*.html'),
         *(ROOT / 'verification').glob('*'),
-        *(ROOT / 'lab').glob('*.py'),
-        *(ROOT / 'lab').glob('*.json'),
-        *(ROOT / 'lab').glob('*.md'),
+        *(path for path in (ROOT / 'lab').rglob('*') if path.suffix in {'.py', '.json', '.md', '.yaml'}),
         ROOT / 'README.md',
         *(ROOT / edition.search_file for edition in EDITIONS),
     ]

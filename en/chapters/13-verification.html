@@ -22,7 +22,7 @@
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/style.css?v=f9ec92d6a7">
   <script src="../../assets/app.js?v=af3f4dd4f2" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP Docker Lab Evidence and Reproduction Guide", "headline": "MISP Docker Lab Evidence and Reproduction Guide", "description": "Review the pinned environment and original output, reproduce the checks, and see the boundaries of the verified workflows.", "url": "https://misp-zh.sectools.tw/en/chapters/13-verification.html", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.2.0"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP Docker Lab Evidence and Reproduction Guide", "headline": "MISP Docker Lab Evidence and Reproduction Guide", "description": "Review the pinned environment and original output, reproduce the checks, and see the boundaries of the verified workflows.", "url": "https://misp-zh.sectools.tw/en/chapters/13-verification.html", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.0"}</script>
 </head>
 <body data-prefix="../" data-page="13-verification" data-search-index="../../assets/search-index.en.json">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -53,6 +53,8 @@
   <span>Docker installation</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="Read">✓</span>
 </a><a href="03-first-login.html">
   <span>First login and verification</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="Read">✓</span>
+</a><a href="15-quickstart.html">
+  <span>Quickstart and one-command setup</span><span class="sidebar-check" data-read-mark="15-quickstart" hidden aria-label="Read">✓</span>
 </a></div><div class="sidebar-group"><p>Event modeling and analysis</p><a href="04-data-model.html">
   <span>The data model and to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="Read">✓</span>
 </a><a href="05-first-event.html">
@@ -63,12 +65,16 @@
   <span>Feeds, modules, and imports</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="Read">✓</span>
 </a><a href="08-api-automation.html">
   <span>REST API and Python automation</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="Read">✓</span>
+</a><a href="16-opencti-bridge.html">
+  <span>MISP to OpenCTI lab</span><span class="sidebar-check" data-read-mark="16-opencti-bridge" hidden aria-label="Read">✓</span>
 </a></div><div class="sidebar-group"><p>Sharing and operations</p><a href="09-sharing-security.html">
   <span>Sharing, permissions, and security</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="Read">✓</span>
 </a><a href="10-operations.html">
   <span>Backup, upgrades, and monitoring</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="Read">✓</span>
 </a><a href="11-troubleshooting.html">
   <span>Troubleshooting checklist</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="Read">✓</span>
+</a><a href="17-misp-3-migration.html">
+  <span>3.0 migration and recovery</span><span class="sidebar-check" data-read-mark="17-misp-3-migration" hidden aria-label="Read">✓</span>
 </a></div><div class="sidebar-group"><p>Practice, evidence, and reference</p><a href="12-capstone.html">
   <span>End-to-end practice</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="Read">✓</span>
 </a><a href="13-verification.html" aria-current="page">
@@ -85,6 +91,8 @@
   <span>Docker installation</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="Read">✓</span>
 </a><a href="03-first-login.html">
   <span>First login and verification</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="Read">✓</span>
+</a><a href="15-quickstart.html">
+  <span>Quickstart and one-command setup</span><span class="sidebar-check" data-read-mark="15-quickstart" hidden aria-label="Read">✓</span>
 </a></div><div class="sidebar-group"><p>Event modeling and analysis</p><a href="04-data-model.html">
   <span>The data model and to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="Read">✓</span>
 </a><a href="05-first-event.html">
@@ -95,12 +103,16 @@
   <span>Feeds, modules, and imports</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="Read">✓</span>
 </a><a href="08-api-automation.html">
   <span>REST API and Python automation</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="Read">✓</span>
+</a><a href="16-opencti-bridge.html">
+  <span>MISP to OpenCTI lab</span><span class="sidebar-check" data-read-mark="16-opencti-bridge" hidden aria-label="Read">✓</span>
 </a></div><div class="sidebar-group"><p>Sharing and operations</p><a href="09-sharing-security.html">
   <span>Sharing, permissions, and security</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="Read">✓</span>
 </a><a href="10-operations.html">
   <span>Backup, upgrades, and monitoring</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="Read">✓</span>
 </a><a href="11-troubleshooting.html">
   <span>Troubleshooting checklist</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="Read">✓</span>
+</a><a href="17-misp-3-migration.html">
+  <span>3.0 migration and recovery</span><span class="sidebar-check" data-read-mark="17-misp-3-migration" hidden aria-label="Read">✓</span>
 </a></div><div class="sidebar-group"><p>Practice, evidence, and reference</p><a href="12-capstone.html">
   <span>End-to-end practice</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="Read">✓</span>
 </a><a href="13-verification.html" aria-current="page">
@@ -275,6 +287,7 @@ PASS restored training event found by UUID: 99f6f54e…
 </section>
 <section id="release-history">
   <h2>Handbook release history</h2>
+  <div class="release-note"><h3>v1.3.0 · 2026-12-02</h3><p>Added one-command deployment, a MISP to OpenCTI connector lab, and an isolated 3.0 database migration and 2.5 restore rehearsal. <a href="15-quickstart.html">Quickstart</a> · <a href="16-opencti-bridge.html">Connector results</a> · <a href="17-misp-3-migration.html">Migration evidence</a></p></div>
   <div class="release-note"><h3>v1.2.0 · 2026-12-02</h3><p>Added the English edition, matching language links, site planning credit, privacy and disclaimer pages, and licensing for original teaching content and software.</p></div>
   <div class="release-note"><h3>v1.1.0 · 2026-12-02</h3><p>Redesigned the handbook, introduced section-level search, reading progress, interactive Event and Distribution examples, an official reference index, and local screenshots.</p></div>
   <div class="release-note"><h3>v1.0.0 · 2026-11-27</h3><p>Published the first 14 chapters in Traditional Chinese with the pinned MISP 2.5.53 lab and original evidence.</p></div>
@@ -303,7 +316,7 @@ PASS restored training event found by UUID: 99f6f54e…
       <a class="brand" href="../index.html"><img src="../../assets/favicon.svg" alt="" width="32" height="32"><span>MISP Hands-on Handbook</span></a>
       <p>An independent educational resource maintained by <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a>. <a href="../index.html#about-sectools">About us</a></p>
       <p class="site-credit">Site planning <a href="https://stwater20.github.io/en/">Dr. Sheng-Shan Chen</a></p>
-      <p><span class="footer-version">Handbook v1.2.0</span> · MISP 2.5.53 · Updated <time datetime="2026-12-02">2026-12-02</time></p>
+      <p><span class="footer-version">Handbook v1.3.0</span> · MISP 2.5.53 · Updated <time datetime="2026-12-02">2026-12-02</time></p>
     </div>
     <nav class="footer-links" aria-label="Project and official resources">
       <a href="https://www.misp-project.org/">Official MISP website</a>

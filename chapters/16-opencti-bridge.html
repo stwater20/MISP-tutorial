@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP 情資如何進入 OpenCTI：Connector 實測 | SecTools.tw</title>
+  <meta name="description" content="用官方 Connector 匯入虛構釣魚事件，對照欄位、TLP、分發過濾與重跑結果。">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html">
+  <link rel="alternate" hreflang="zh-Hant" href="https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html">
+  <link rel="alternate" hreflang="en" href="https://misp-zh.sectools.tw/en/chapters/16-opencti-bridge.html">
+  <link rel="alternate" hreflang="x-default" href="https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="MISP 繁體中文實戰手冊">
+  <meta property="og:title" content="MISP 情資如何進入 OpenCTI：Connector 實測">
+  <meta property="og:description" content="用官方 Connector 匯入虛構釣魚事件，對照欄位、TLP、分發過濾與重跑結果。">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css?v=f9ec92d6a7">
+  <script src="../assets/app.js?v=af3f4dd4f2" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 情資如何進入 OpenCTI：Connector 實測", "headline": "MISP 情資如何進入 OpenCTI：Connector 實測", "description": "用官方 Connector 匯入虛構釣魚事件，對照欄位、TLP、分發過濾與重跑結果。", "url": "https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.0"}</script>
+</head>
+<body data-prefix="../" data-page="16-opencti-bridge" data-search-index="../assets/search-index.json">
+<a class="skip-link" href="#main">跳至主要內容</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>實戰手冊</span></span>
+    </a>
+    <nav class="header-nav" aria-label="主要導覽">
+      <a href="../index.html#roadmap">學習路線</a>
+      <a href="../chapters/13-verification.html">實測紀錄</a>
+      <a href="../chapters/14-official-reference.html">官方索引</a>
+      <a href="../index.html#about-sectools">關於 SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>搜尋</span><kbd>/</kbd></button>
+      <a class="language-switch button secondary" href="../en/chapters/16-opencti-bridge.html" hreflang="en" lang="en" data-language-switch>English</a>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>章節</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a><a href="15-quickstart.html">
+  <span>第一次上手與一鍵部署</span><span class="sidebar-check" data-read-mark="15-quickstart" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a><a href="16-opencti-bridge.html" aria-current="page">
+  <span>MISP → OpenCTI 串接實驗</span><span class="sidebar-check" data-read-mark="16-opencti-bridge" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a><a href="17-misp-3-migration.html">
+  <span>3.0 遷移與回復演練</span><span class="sidebar-check" data-read-mark="17-misp-3-migration" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="手冊章節"><div class="sidebar-group"><p>入門與部署</p><a href="00-introduction.html">
+  <span>從這裡開始</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="已讀">✓</span>
+</a><a href="01-architecture.html">
+  <span>平台架構與環境準備</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="已讀">✓</span>
+</a><a href="02-docker.html">
+  <span>Docker 安裝與啟動</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="已讀">✓</span>
+</a><a href="03-first-login.html">
+  <span>第一次登入與驗收</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="已讀">✓</span>
+</a><a href="15-quickstart.html">
+  <span>第一次上手與一鍵部署</span><span class="sidebar-check" data-read-mark="15-quickstart" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>事件建模與分析</p><a href="04-data-model.html">
+  <span>資料模型與 to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="已讀">✓</span>
+</a><a href="05-first-event.html">
+  <span>第一個事件與關聯</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="已讀">✓</span>
+</a><a href="07-analysis-workflow.html">
+  <span>分析、Sighting 與交付</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>資料整合與自動化</p><a href="06-feeds-modules.html">
+  <span>Feed、Modules 與匯入</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="已讀">✓</span>
+</a><a href="08-api-automation.html">
+  <span>API 與 Python 自動化</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="已讀">✓</span>
+</a><a href="16-opencti-bridge.html" aria-current="page">
+  <span>MISP → OpenCTI 串接實驗</span><span class="sidebar-check" data-read-mark="16-opencti-bridge" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>分享安全與維運</p><a href="09-sharing-security.html">
+  <span>分享、權限與安全</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="已讀">✓</span>
+</a><a href="10-operations.html">
+  <span>備份、升級與監控</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="已讀">✓</span>
+</a><a href="11-troubleshooting.html">
+  <span>疑難排解與查錯清單</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="已讀">✓</span>
+</a><a href="17-misp-3-migration.html">
+  <span>3.0 遷移與回復演練</span><span class="sidebar-check" data-read-mark="17-misp-3-migration" hidden aria-label="已讀">✓</span>
+</a></div><div class="sidebar-group"><p>實作、驗證與查閱</p><a href="12-capstone.html">
+  <span>端到端案例與驗收</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="已讀">✓</span>
+</a><a href="13-verification.html">
+  <span>實測紀錄與版本</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="已讀">✓</span>
+</a><a href="14-official-reference.html">
+  <span>官方文件索引</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="已讀">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>整合</span></nav>
+      <h1>MISP 情資如何進入 OpenCTI：Connector 實測</h1>
+      <p class="chapter-description">用官方 Connector 匯入虛構釣魚事件，對照欄位、TLP、分發過濾與重跑結果。</p>
+      <div class="chapter-meta"><span>約 3 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="16-opencti-bridge" hidden>✓ 已讀</span></div>
+    </div>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#goal">把同一份案例交到 OpenCTI</a><a href="#run">重現兩套本機 Lab</a><a href="#field-mapping">逐欄比對兩邊實際產物</a><a href="#verify">讀回 Report，再用新 Connector 身分重跑</a><a href="#cleanup">撤銷教學金鑰並保留案例</a></nav></details>
+    <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>核對同一份 Event 在 OpenCTI 的表示方式，辨識跨平台的偵測和可見性差異。</p></div>
+    <article>
+      <section id="goal">
+  <h2>把同一份案例交到 OpenCTI</h2>
+  <p>這個實驗把 MISP 2.5.53 的虛構釣魚 Event，透過與 OpenCTI 同版的官方 MISP Connector 匯入 OpenCTI 7.261124.0。兩端都是獨立的本機 Compose 專案，使用手冊樣本與文件保留位址。</p>
+  <p>只測 <strong>MISP → OpenCTI</strong>。先決定允許匯入的事件和目標權限，再檢查匯入後的偵測用途。<a href="https://github.com/OpenCTI-Platform/connectors/tree/master/external-import/misp">官方 Connector 文件</a> · <a href="https://octi-zh.sectools.tw/chapters/06-connectors.html">OpenCTI 整合與 Connector 教學</a></p>
+</section>
+<section id="run">
+  <h2>重現兩套本機 Lab</h2>
+  <p>使用同一個本機 Docker Engine，另建兩個 Compose 專案，並以無實際情資的新資料卷操作。從<a href="15-quickstart.html">一鍵部署</a>完成 MISP 啟動，依<a href="https://octi-zh.sectools.tw/chapters/02-docker.html">OpenCTI Docker 教學</a>完成另一端的啟動。若既有實例佔用預設埠，替隔離副本選擇不同的本機埠。</p>
+  <p>從兩個儲存庫所在的上層目錄設定路徑，且這組 <code>-p</code> 專案名稱在整個練習中應保持一致。</p>
+  <div class="terminal"><div class="terminal-title">Bash / zsh · 先啟動兩套隔離 Lab</div><pre><code>MISP_LAB="$PWD/MISP-tutorial/lab"
+OCTI_LAB="$PWD/opencti-tutorial/lab"
+BRIDGE="$MISP_LAB/opencti-bridge"
+
+COMPOSE_PROJECT_NAME=sectools-bridge-misp python3 "$MISP_LAB/start.py"
+python3 "$OCTI_LAB/init-env.py"
+(cd "$OCTI_LAB" &amp;&amp; docker compose -p sectools-bridge-octi up -d --wait opencti worker)
+python3 "$MISP_LAB/verify.py"</code></pre></div>
+  <p>若已經在同一組隔離專案初始化 OpenCTI，沿用其 <code>.env</code> 即可。MISP 樣本使用固定 UUID。準備程式會加上專用篩選標籤，建立同標籤但 Distribution 1 的負對照，並建立一把一小時到期的唯讀金鑰。</p>
+  <div class="terminal"><div class="terminal-title">隔離網路、唯讀金鑰與一次性匯入</div><pre><code>docker network create --internal sectools-misp-opencti
+(cd "$MISP_LAB" &amp;&amp; docker compose -p sectools-bridge-misp \
+  -f compose.yaml -f "$BRIDGE/compose.misp.yaml" up -d --wait misp-nginx)
+python3 "$BRIDGE/fixture.py" prepare
+
+(cd "$OCTI_LAB" &amp;&amp; docker compose -p sectools-bridge-octi \
+  --env-file .env --env-file "$BRIDGE/.env.bridge" \
+  -f compose.yaml -f "$BRIDGE/compose.opencti.yaml" run --rm --no-deps -T connector-misp)</code></pre></div>
+  <p>如果這個實驗的 Docker 網路已存在，可以沿用該網路。只有 Connector 和 MISP nginx 加入這個內部網段。OpenCTI token 使用獨立教學 Lab 的管理員金鑰；本機練習結束後請收回 MISP 短效金鑰。</p>
+</section>
+<section id="field-mapping">
+  <h2>逐欄比對兩邊實際產物</h2>
+  <div class="table-wrap"><table><thead><tr><th>MISP</th><th>OpenCTI 驗證結果</th></tr></thead><tbody>
+    <tr><td>已發布的固定 UUID Event</td><td>一份 Report，帶有原 MISP Event 的來源連結。</td></tr>
+    <tr><td><code>login.example</code> 與 <code>192.0.2.10</code></td><td>Domain Name 與 IPv4 Observable 都在 Report 中。</td></tr>
+    <tr><td>網域的 <code>to_ids=false</code></td><td>這組 Connector 設定仍替網域建立了 Indicator。匯入後須重新審查哪些 Indicator 可以交給偵測系統。</td></tr>
+    <tr><td>案例標籤、TLP 與 Galaxy</td><td>專用標籤成為 Label，Report 有 <code>TLP:CLEAR</code>，並包含名為 Phishing 的 Attack Pattern。此實體的 <code>x_mitre_id</code> 是空值，不能用名稱推定 T1566 欄位已保留。</td></tr>
+    <tr><td><code>domain-ip</code> 等事件內容</td><td>在 Report 下查到 <code>based-on</code> 和 <code>related-to</code> 關係。逐筆核對時仍應回看來源。</td></tr>
+    <tr><td>相同標籤的 Distribution 1 負對照</td><td>Connector 可讀來源事件，但這次只允許匯入 Distribution 0，因此沒有產生負對照的 Report。</td></tr>
+  </tbody></table></div>
+  <div class="note"><strong>可見性與偵測旗標在目的端要重新確認。</strong><p>實測的是 Connector 入口的分發過濾，OpenCTI 的 Report 可見性仍取決於其 markings、群組與權限。即使在 MISP 把資料留為分析脈絡，目的端也可能建立 Indicator。</p></div>
+  <figure class="ui-figure"><a href="../assets/screenshots/opencti-bridge-report.jpg" aria-label="開啟 OpenCTI Report 原尺寸截圖"><img src="../assets/screenshots/opencti-bridge-report.jpg" alt="OpenCTI 顯示匯入的虛構釣魚 Report，右側有 TLP:CLEAR 和 sectools-opencti-lab 標籤。" width="1280" height="720" loading="lazy"></a><figcaption><strong>OpenCTI 匯入後的實際報告。</strong>右側可看到 TLP 與實驗標籤，左側是報告包含的實體類型。<span>OpenCTI 7.261124.0 · 2026-12-02</span></figcaption></figure>
+  <p><a href="05-first-event.html#create-ui">對照同一案例在 MISP 的事件畫面</a> · <a href="../verification/opencti-bridge.json">下載匯入結果 JSON</a> · <a href="../lab/verify.py">下載來源案例產生器</a></p>
+</section>
+<section id="verify">
+  <h2>讀回 Report，再用新 Connector 身分重跑</h2>
+  <div class="terminal"><div class="terminal-title">第一輪查驗與記錄</div><pre><code>python3 "$BRIDGE/check.py" --opencti-env "$OCTI_LAB/.env" --snapshot bridge-first.json</code></pre></div>
+  <p>若 OpenCTI 使用不同的本機埠，加入 <code>--origin</code> 並填入它的本機 HTTP 網址。腳本等工作完成，查回 Report、來源連結、Observable、Indicator、關係與標記，並確認負對照不存在。</p>
+  <div class="terminal"><div class="terminal-title">第二輪完整匯入</div><pre><code>python3 "$BRIDGE/fixture.py" replay
+(cd "$OCTI_LAB" &amp;&amp; docker compose -p sectools-bridge-octi \
+  --env-file .env --env-file "$BRIDGE/.env.bridge" \
+  -f compose.yaml -f "$BRIDGE/compose.opencti.yaml" run --rm --no-deps -T connector-misp)
+python3 "$BRIDGE/check.py" --opencti-env "$OCTI_LAB/.env" --compare bridge-first.json</code></pre></div>
+  <p>新身分讓 Connector 從空游標重新取回同一份資料。比較同一 Report 與其物件集合，才能區分「重跑仍一份」和「沒有再送資料」。</p>
+  <div class="terminal" data-output><div class="terminal-title">實際匯入與重跑紀錄</div><pre><code>2026-12-02 Asia/Taipei · arm64 local Docker · synthetic data only
+MISP 2.5.53 → official opencti/connector-misp:7.261124.0 → OpenCTI 7.261124.0
+Connector image digest: sha256:86dba6295b116f1e5c62ab3ea590898eb99872df0f5a4645b09bcc2988b07365
+
+MISP seed:
+PASS MISP read-only key sees published 0 and 1 fixtures with the same lab tag.
+
+Run 1:
+PASS official Connector work complete with bundles processed and no errors.
+PASS one case Report; level 1 control absent; source reference verified.
+PASS domain and IP Observables; IP detection pattern present.
+OBSERVED context domain Indicator: True
+PASS markings, labels, Attack Patterns, and relationship types read from the Report.
+Report STIX ID: report--44398ccf-fa6e-5f37-b980-78950f11d90b
+Report objects: 16; Indicator 4; relationships: based-on 4, related-to 2.
+Report marking: TLP:CLEAR; label: sectools-opencti-lab.
+Attack Pattern: Phishing; x_mitre_id: null.
+
+Run 2, new Connector identity and empty cursor:
+PASS official Connector work complete with bundles processed and no errors.
+PASS one case Report; level 1 control absent; source reference verified.
+PASS domain and IP Observables; IP detection pattern present.
+OBSERVED context domain Indicator: True
+PASS markings, labels, Attack Patterns, and relationship types read from the Report.
+PASS full replay preserved the same Report and object set.
+</code></pre></div>
+</section>
+<section id="cleanup">
+  <h2>撤銷教學金鑰並保留案例</h2>
+  <div class="terminal"><div class="terminal-title">撤銷這個練習用的唯讀金鑰</div><pre><code>python3 "$BRIDGE/fixture.py" revoke</code></pre></div>
+  <p>這個操作移除本機 Connector 設定檔和其中所記錄的短效金鑰。用各 Lab 的 Compose 專案執行 <code>stop</code> 可暫停容器並保留資料，留作下次重看。</p>
+</section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>章節完成</strong><p>學習紀錄儲存在目前瀏覽器。</p></div>
+        <button class="button secondary" type="button" data-mark-read="16-opencti-bridge" aria-pressed="false">標記已讀</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>無法儲存，重新整理後可能會遺失這次的紀錄。</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="章節翻頁">
+  <a href="15-quickstart.html"><small>上一章</small><strong>第一次上手與一鍵部署</strong></a>
+  <a href="17-misp-3-migration.html"><small>下一章</small><strong>3.0 遷移與回復演練</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#goal">把同一份案例交到 OpenCTI</a><a href="#run">重現兩套本機 Lab</a><a href="#field-mapping">逐欄比對兩邊實際產物</a><a href="#verify">讀回 Report，再用新 Connector 身分重跑</a><a href="#cleanup">撤銷教學金鑰並保留案例</a></nav>
+    <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
+      <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
+      <p class="site-credit">網站策劃 <a href="https://stwater20.github.io/"><span lang="zh-Hant">陳勝舢 博士</span> <span lang="en">(Dr. Sheng-Shan Chen)</span></a></p>
+      <p><span class="footer-version">手冊 v1.3.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="維護與官方資源">
+      <a href="https://www.misp-project.org/">MISP 官方網站</a>
+      <a href="../chapters/14-official-reference.html">官方文件索引</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">手冊原始碼</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">回報問題</a>
+      <a href="../chapters/13-verification.html#release-history">更新紀錄</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI 姊妹手冊</a>
+      <a href="../privacy.html">隱私權政策</a>
+      <a href="../disclaimer.html">網站聲明與授權</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">搜尋手冊</h2><button class="button secondary" type="button" id="close-search" aria-label="關閉搜尋">✕</button></div>
+  <label for="search-input">輸入關鍵字、指令或錯誤訊息</label>
+  <input id="search-input" type="search" placeholder="例如 to_ids、Docker、備份" autocomplete="off">
+  <div class="search-suggestions" aria-label="常用搜尋">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP 繁體中文實戰手冊", "item": "https://misp-zh.sectools.tw/"}, {"@type": "ListItem", "position": 2, "name": "MISP 情資如何進入 OpenCTI：Connector 實測", "item": "https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html"}]}</script>
+</body>
+</html>

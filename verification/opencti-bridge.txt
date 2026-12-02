@@ -1,0 +1,25 @@
+2026-12-02 Asia/Taipei · arm64 local Docker · synthetic data only
+MISP 2.5.53 → official opencti/connector-misp:7.261124.0 → OpenCTI 7.261124.0
+Connector image digest: sha256:86dba6295b116f1e5c62ab3ea590898eb99872df0f5a4645b09bcc2988b07365
+
+MISP seed:
+PASS MISP read-only key sees published 0 and 1 fixtures with the same lab tag.
+
+Run 1:
+PASS official Connector work complete with bundles processed and no errors.
+PASS one case Report; level 1 control absent; source reference verified.
+PASS domain and IP Observables; IP detection pattern present.
+OBSERVED context domain Indicator: True
+PASS markings, labels, Attack Patterns, and relationship types read from the Report.
+Report STIX ID: report--44398ccf-fa6e-5f37-b980-78950f11d90b
+Report objects: 16; Indicator 4; relationships: based-on 4, related-to 2.
+Report marking: TLP:CLEAR; label: sectools-opencti-lab.
+Attack Pattern: Phishing; x_mitre_id: null.
+
+Run 2, new Connector identity and empty cursor:
+PASS official Connector work complete with bundles processed and no errors.
+PASS one case Report; level 1 control absent; source reference verified.
+PASS domain and IP Observables; IP detection pattern present.
+OBSERVED context domain Indicator: True
+PASS markings, labels, Attack Patterns, and relationship types read from the Report.
+PASS full replay preserved the same Report and object set.

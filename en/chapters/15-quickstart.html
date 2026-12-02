@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MISP Quickstart: One-command Setup and Sharing Checks | SecTools.tw</title>
+  <meta name="description" content="Start local MISP in one command, build a fictional Event, check sharing, and resume later.">
+  <meta name="theme-color" content="#f7f9f6">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://misp-zh.sectools.tw/en/chapters/15-quickstart.html">
+  <link rel="alternate" hreflang="zh-Hant" href="https://misp-zh.sectools.tw/chapters/15-quickstart.html">
+  <link rel="alternate" hreflang="en" href="https://misp-zh.sectools.tw/en/chapters/15-quickstart.html">
+  <link rel="alternate" hreflang="x-default" href="https://misp-zh.sectools.tw/chapters/15-quickstart.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:site_name" content="MISP Hands-on Handbook">
+  <meta property="og:title" content="MISP Quickstart: One-command Setup and Sharing Checks">
+  <meta property="og:description" content="Start local MISP in one command, build a fictional Event, check sharing, and resume later.">
+  <meta property="og:url" content="https://misp-zh.sectools.tw/en/chapters/15-quickstart.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/style.css?v=f9ec92d6a7">
+  <script src="../../assets/app.js?v=af3f4dd4f2" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP Quickstart: One-command Setup and Sharing Checks", "headline": "MISP Quickstart: One-command Setup and Sharing Checks", "description": "Start local MISP in one command, build a fictional Event, check sharing, and resume later.", "url": "https://misp-zh.sectools.tw/en/chapters/15-quickstart.html", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.0"}</script>
+</head>
+<body data-prefix="../" data-page="15-quickstart" data-search-index="../../assets/search-index.en.json">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../../assets/favicon.svg" alt="" width="35" height="35">
+      <span class="brand-title">MISP <span>Handbook</span></span>
+    </a>
+    <nav class="header-nav" aria-label="Main navigation">
+      <a href="../index.html#roadmap">Learning path</a>
+      <a href="../chapters/13-verification.html">Test evidence</a>
+      <a href="../chapters/14-official-reference.html">Reference</a>
+      <a href="../index.html#about-sectools">About SecTools.tw</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-trigger button secondary" type="button" aria-haspopup="dialog" hidden><span class="search-icon" aria-hidden="true"></span><span>Search</span><kbd>/</kbd></button>
+      <a class="language-switch button secondary" href="../../chapters/15-quickstart.html" hreflang="zh-Hant" lang="zh-Hant" data-language-switch>繁中</a>
+<button class="menu-toggle button secondary" type="button" aria-controls="mobile-chapters" aria-expanded="false" hidden>Chapters</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-chapters" id="mobile-chapters" hidden><nav class="sidebar-nav" aria-label="Handbook chapters"><div class="sidebar-group"><p>Getting started and deployment</p><a href="00-introduction.html">
+  <span>Start here</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="Read">✓</span>
+</a><a href="01-architecture.html">
+  <span>Architecture and prerequisites</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="Read">✓</span>
+</a><a href="02-docker.html">
+  <span>Docker installation</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="Read">✓</span>
+</a><a href="03-first-login.html">
+  <span>First login and verification</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="Read">✓</span>
+</a><a href="15-quickstart.html" aria-current="page">
+  <span>Quickstart and one-command setup</span><span class="sidebar-check" data-read-mark="15-quickstart" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Event modeling and analysis</p><a href="04-data-model.html">
+  <span>The data model and to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="Read">✓</span>
+</a><a href="05-first-event.html">
+  <span>Create and correlate an event</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="Read">✓</span>
+</a><a href="07-analysis-workflow.html">
+  <span>Analysis, sightings, and delivery</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Integration and automation</p><a href="06-feeds-modules.html">
+  <span>Feeds, modules, and imports</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="Read">✓</span>
+</a><a href="08-api-automation.html">
+  <span>REST API and Python automation</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="Read">✓</span>
+</a><a href="16-opencti-bridge.html">
+  <span>MISP to OpenCTI lab</span><span class="sidebar-check" data-read-mark="16-opencti-bridge" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Sharing and operations</p><a href="09-sharing-security.html">
+  <span>Sharing, permissions, and security</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="Read">✓</span>
+</a><a href="10-operations.html">
+  <span>Backup, upgrades, and monitoring</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="Read">✓</span>
+</a><a href="11-troubleshooting.html">
+  <span>Troubleshooting checklist</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="Read">✓</span>
+</a><a href="17-misp-3-migration.html">
+  <span>3.0 migration and recovery</span><span class="sidebar-check" data-read-mark="17-misp-3-migration" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Practice, evidence, and reference</p><a href="12-capstone.html">
+  <span>End-to-end practice</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="Read">✓</span>
+</a><a href="13-verification.html">
+  <span>Test evidence and releases</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="Read">✓</span>
+</a><a href="14-official-reference.html">
+  <span>Official documentation index</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="Read">✓</span>
+</a></div></nav></div>
+<div class="reading-shell">
+  <aside class="sidebar"><nav class="sidebar-nav" aria-label="Handbook chapters"><div class="sidebar-group"><p>Getting started and deployment</p><a href="00-introduction.html">
+  <span>Start here</span><span class="sidebar-check" data-read-mark="00-introduction" hidden aria-label="Read">✓</span>
+</a><a href="01-architecture.html">
+  <span>Architecture and prerequisites</span><span class="sidebar-check" data-read-mark="01-architecture" hidden aria-label="Read">✓</span>
+</a><a href="02-docker.html">
+  <span>Docker installation</span><span class="sidebar-check" data-read-mark="02-docker" hidden aria-label="Read">✓</span>
+</a><a href="03-first-login.html">
+  <span>First login and verification</span><span class="sidebar-check" data-read-mark="03-first-login" hidden aria-label="Read">✓</span>
+</a><a href="15-quickstart.html" aria-current="page">
+  <span>Quickstart and one-command setup</span><span class="sidebar-check" data-read-mark="15-quickstart" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Event modeling and analysis</p><a href="04-data-model.html">
+  <span>The data model and to_ids</span><span class="sidebar-check" data-read-mark="04-data-model" hidden aria-label="Read">✓</span>
+</a><a href="05-first-event.html">
+  <span>Create and correlate an event</span><span class="sidebar-check" data-read-mark="05-first-event" hidden aria-label="Read">✓</span>
+</a><a href="07-analysis-workflow.html">
+  <span>Analysis, sightings, and delivery</span><span class="sidebar-check" data-read-mark="07-analysis-workflow" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Integration and automation</p><a href="06-feeds-modules.html">
+  <span>Feeds, modules, and imports</span><span class="sidebar-check" data-read-mark="06-feeds-modules" hidden aria-label="Read">✓</span>
+</a><a href="08-api-automation.html">
+  <span>REST API and Python automation</span><span class="sidebar-check" data-read-mark="08-api-automation" hidden aria-label="Read">✓</span>
+</a><a href="16-opencti-bridge.html">
+  <span>MISP to OpenCTI lab</span><span class="sidebar-check" data-read-mark="16-opencti-bridge" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Sharing and operations</p><a href="09-sharing-security.html">
+  <span>Sharing, permissions, and security</span><span class="sidebar-check" data-read-mark="09-sharing-security" hidden aria-label="Read">✓</span>
+</a><a href="10-operations.html">
+  <span>Backup, upgrades, and monitoring</span><span class="sidebar-check" data-read-mark="10-operations" hidden aria-label="Read">✓</span>
+</a><a href="11-troubleshooting.html">
+  <span>Troubleshooting checklist</span><span class="sidebar-check" data-read-mark="11-troubleshooting" hidden aria-label="Read">✓</span>
+</a><a href="17-misp-3-migration.html">
+  <span>3.0 migration and recovery</span><span class="sidebar-check" data-read-mark="17-misp-3-migration" hidden aria-label="Read">✓</span>
+</a></div><div class="sidebar-group"><p>Practice, evidence, and reference</p><a href="12-capstone.html">
+  <span>End-to-end practice</span><span class="sidebar-check" data-read-mark="12-capstone" hidden aria-label="Read">✓</span>
+</a><a href="13-verification.html">
+  <span>Test evidence and releases</span><span class="sidebar-check" data-read-mark="13-verification" hidden aria-label="Read">✓</span>
+</a><a href="14-official-reference.html">
+  <span>Official documentation index</span><span class="sidebar-check" data-read-mark="14-official-reference" hidden aria-label="Read">✓</span>
+</a></div></nav><a class="sidebar-source" href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=sidebar">SecTools.tw</a></aside>
+  <main class="chapter-main" id="main">
+    <div class="chapter-hero">
+      <nav class="breadcrumbs" aria-label="Breadcrumbs"><a href="../index.html">Handbook home</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">Learning path</a><span aria-hidden="true">/</span><span>Deployment</span></nav>
+      <h1>MISP Quickstart: One-command Setup and Sharing Checks</h1>
+      <p class="chapter-description">Start local MISP in one command, build a fictional Event, check sharing, and resume later.</p>
+      <div class="chapter-meta"><span>About 3 min</span><a href="13-verification.html#tested-environment">Lab MISP 2.5.53</a><span data-read-mark="15-quickstart" hidden>✓ Read</span></div>
+    </div>
+    <details class="mobile-toc"><summary>In this chapter</summary><nav class="chapter-toc" aria-label="Chapter sections"><a href="#lab-goal">Complete one intelligence-sharing exercise</a><a href="#one-click">Start the Docker lab with one command</a><a href="#first-event">Create and read back your first Event</a><a href="#verify-sharing">Check sharing through the partner account</a><a href="#quickstart-evidence">Deployment and sharing results</a><a href="#pause">Pause the lab and keep your work</a></nav></details>
+    <div class="chapter-outcome"><strong>After this chapter, you can</strong><p>Start the local lab, sign in, read back an Event, and verify a partner’s view.</p></div>
+    <article>
+      <section id="lab-goal">
+  <h2>Complete one intelligence-sharing exercise</h2>
+  <p>This route uses one fictional phishing case to verify three things. You can sign in to a local MISP lab, read back a saved Event, and confirm what a partner can see. Start with a running Docker Engine, Docker Compose, and Python 3.</p>
+  <p>The lab uses MISP 2.5.53 and binds the web interface to loopback. The first image download and database initialization can take a while.</p>
+</section>
+<section id="one-click">
+  <h2>Start the Docker lab with one command</h2>
+  <p>Download or clone the <a href="https://github.com/stwater20/MISP-tutorial">handbook repository</a> and run this from its root:</p>
+  <div class="terminal"><div class="terminal-title">Repository root</div><pre><code>python3 lab/start.py</code></pre></div>
+  <p>The launcher checks Docker and Compose, creates or reuses <code>lab/.env</code>, validates the Compose configuration, waits for all five services, and checks the login page from the host. Docker downloads missing pinned images when needed.</p>
+  <div class="note"><strong>Acceptance check</strong><p>After <code>Lab ready</code> appears, open the displayed local URL (normally <code>http://127.0.0.1:18081</code>) and read the administrator credentials from <code>lab/.env</code> in a local editor. Running the launcher again keeps existing credentials and named volumes.</p></div>
+  <p>Follow the <a href="02-docker.html">manual Docker chapter</a> or <a href="11-troubleshooting.html#containers">container checklist</a> if the Docker daemon is unavailable or a service does not become healthy.</p>
+</section>
+<section id="first-event">
+  <h2>Create and read back your first Event</h2>
+  <p><a href="03-first-login.html#first-browser">Sign in</a>, then <a href="05-first-event.html#create-ui">build the Event in the interface</a>. Keep the fictional <code>login.example</code> domain as context and link it to the example IP with a <code>domain-ip</code> Object.</p>
+  <p>Run these two checks from <code>lab</code> to reproduce the handbook fixture. A manually created Event and the script’s fixed-UUID fixture can coexist.</p>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>python3 http-check.py
+python3 verify.py</code></pre></div>
+  <p><strong>Acceptance check.</strong> The login script reads back an authenticated session and API version. The Event script can read back its Attributes and Object, and rerunning it leaves one fixture with the same UUID.</p>
+</section>
+<section id="verify-sharing">
+  <h2>Check sharing through the partner account</h2>
+  <p>Try the <a href="09-sharing-security.html#sharing-lab">Distribution exercise</a>, then run the local permission check:</p>
+  <div class="terminal"><div class="terminal-title">From lab after running verify.py</div><pre><code>python3 sharing-check.py</code></pre></div>
+  <p><strong>Acceptance check.</strong> The partner organization cannot see the level 0 Event. It can see the community Event (1) and the Event for its Sharing Group (4), and it cannot edit the community Event used in the lab. Compare the output with the <a href="13-verification.html#sharing-proof">recorded local permission check</a>.</p>
+</section>
+<section id="quickstart-evidence">
+  <h2>Deployment and sharing results</h2>
+  One-command quickstart verification · 2026-12-02 (Asia/Taipei)
+Source: fresh isolated MISP 2.5.53 Compose project with new volumes
+
+PASS python3 lab/start.py: five services healthy and /users/login returned HTTP 200 on loopback.
+PASS http-check.py: administrator password login, authenticated session and API key.
+PASS verify.py: fictional Event and expected attributes read back through the API.
+PASS sharing-check.py: partner visibility hidden/visible/visible for Distribution 0/1/4.
+PASS sharing-check.py: partner could not edit the community Event; temporary key deleted.
+
+Separate credential-initialization check in a temporary directory
+PASS .env initialization and rerun preserve the private file byte-for-byte.
+
+</section>
+<section id="pause">
+  <h2>Pause the lab and keep your work</h2>
+  <div class="terminal"><div class="terminal-title">From the lab directory</div><pre><code>docker compose stop</code></pre></div>
+  <p>To resume, run <code>python3 lab/start.py</code> again from the repository root. To see the same intelligence in another platform, continue to the <a href="16-opencti-bridge.html">MISP to OpenCTI exercise</a>.</p>
+</section>
+
+      <div class="chapter-completion" data-learning-controls hidden>
+        <div><strong>Chapter completion</strong><p>Your reading progress is saved in this browser.</p></div>
+        <button class="button secondary" type="button" data-mark-read="15-quickstart" aria-pressed="false">Mark as read</button>
+        <p class="learning-storage-note" data-storage-note role="status" hidden>This browser blocked storage. Reloading may clear this session’s progress.</p>
+      </div>
+      <nav class="chapter-pagination" aria-label="Previous and next chapter">
+  <a href="14-official-reference.html"><small>Previous chapter</small><strong>Official documentation index</strong></a>
+  <a href="16-opencti-bridge.html"><small>Next chapter</small><strong>MISP to OpenCTI lab</strong></a>
+</nav>
+    </article>
+  </main>
+  <aside class="toc-sidebar">
+    <nav class="chapter-toc" aria-label="Chapter sections"><p>In this chapter</p><a href="#lab-goal">Complete one intelligence-sharing exercise</a><a href="#one-click">Start the Docker lab with one command</a><a href="#first-event">Create and read back your first Event</a><a href="#verify-sharing">Check sharing through the partner account</a><a href="#quickstart-evidence">Deployment and sharing results</a><a href="#pause">Pause the lab and keep your work</a></nav>
+    <div class="reading-progress" hidden><span>Reading progress</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="Reading progress">0%</progress></div>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="maintenance">
+      <a class="brand" href="../index.html"><img src="../../assets/favicon.svg" alt="" width="32" height="32"><span>MISP Hands-on Handbook</span></a>
+      <p>An independent educational resource maintained by <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a>. <a href="../index.html#about-sectools">About us</a></p>
+      <p class="site-credit">Site planning <a href="https://stwater20.github.io/en/">Dr. Sheng-Shan Chen</a></p>
+      <p><span class="footer-version">Handbook v1.3.0</span> · MISP 2.5.53 · Updated <time datetime="2026-12-02">2026-12-02</time></p>
+    </div>
+    <nav class="footer-links" aria-label="Project and official resources">
+      <a href="https://www.misp-project.org/">Official MISP website</a>
+      <a href="../chapters/14-official-reference.html">Official documentation index</a>
+      <a href="https://github.com/stwater20/MISP-tutorial">Handbook source</a>
+      <a href="https://github.com/stwater20/MISP-tutorial/issues">Report an issue</a>
+      <a href="../chapters/13-verification.html#release-history">Release history</a>
+      <a href="https://octi-zh.sectools.tw/">OpenCTI handbook (Chinese)</a>
+      <a href="../privacy.html">Privacy policy</a>
+      <a href="../disclaimer.html">Disclaimer and licensing</a>
+    </nav>
+  </div>
+</footer><dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading"><h2 id="search-title">Search the handbook</h2><button class="button secondary" type="button" id="close-search" aria-label="Close search">✕</button></div>
+  <label for="search-input">Enter a keyword, command, or error</label>
+  <input id="search-input" type="search" placeholder="Try to_ids, Docker, or backup" autocomplete="off">
+  <div class="search-suggestions" aria-label="Suggested searches">
+    <button type="button" data-search-query="Docker">Docker</button>
+    <button type="button" data-search-query="to_ids">to_ids</button>
+    <button type="button" data-search-query="Sharing Group">Sharing Group</button>
+    <button type="button" data-search-query="restSearch">restSearch</button>
+  </div>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MISP Hands-on Handbook", "item": "https://misp-zh.sectools.tw/en/"}, {"@type": "ListItem", "position": 2, "name": "MISP Quickstart: One-command Setup and Sharing Checks", "item": "https://misp-zh.sectools.tw/en/chapters/15-quickstart.html"}]}</script>
+</body>
+</html>

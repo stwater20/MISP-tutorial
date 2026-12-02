@@ -4,6 +4,8 @@ This single-instance lab uses fictional data and five Docker Compose services. I
 
 ## Start the lab
 
+With Docker Engine already running, use `python3 lab/start.py` from the repository root to initialize or reuse credentials, wait for healthy services, and verify the login page. The manual steps are below.
+
 From the repository root:
 
 ```sh
