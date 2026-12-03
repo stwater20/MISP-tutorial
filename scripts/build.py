@@ -16,8 +16,9 @@ REPO = 'https://github.com/stwater20/MISP-tutorial'
 OFFICIAL = 'https://www.misp-project.org/'
 PERSONAL = 'https://stwater20.github.io/'
 PLATFORM = 'MISP 2.5.53'
-DATE = '2026-12-02'
+DATE = '2026-12-03'
 TESTED_DATE = '2026-11-27'
+BILINGUAL_RELEASE_DATE = '2026-12-02'
 VERSION = (ROOT / 'VERSION').read_text().strip()
 CHAPTER_GROUPS = (
     ('setup', '入門與部署', 'Getting started and deployment', ('理解', '建置'), ('Foundations', 'Deployment')),
@@ -316,7 +317,7 @@ def chapter_html(edition, chapter, index, chapters, grouped, body, sections):
         {'@type': 'ListItem', 'position': 1, 'name': edition.name, 'item': f'{BASE}/{edition.directory}'},
         {'@type': 'ListItem', 'position': 2, 'name': chapter['title'], 'item': f'{BASE}/{edition.path(page)}'},
     ]}
-    published = DATE if edition.english or int(slug.split('-', 1)[0]) >= 14 else TESTED_DATE
+    published = BILINGUAL_RELEASE_DATE if edition.english or int(slug.split('-', 1)[0]) >= 14 else TESTED_DATE
     return head(edition, page, chapter['title'], chapter['description'], True, published) + f'''{body_tag(edition, page, slug)}
 {header(edition, page, article=True)}
 <div class="mobile-chapters" id="mobile-chapters" hidden>{navigation}</div>

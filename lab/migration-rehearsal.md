@@ -1,8 +1,8 @@
-# Reproduce the isolated MISP 3.0 database rehearsal
+# Reproduce the isolated MISP 3.0 migration and runtime rehearsal
 
-Run this only with the repository's fictional lab. The source is the Compose stack using MISP 2.5.53. The target is a standalone PHP CLI container with the MISP `3.0_wip` source fixed at commit `76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d`. The rollback is another Compose project using 2.5.53. They use different database volumes. The third project uses another loopback port.
+Run this with the repository's fictional lab. The source is the Compose stack using MISP 2.5.53. The target runs the MISP `3.0_wip` source fixed at commit `76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d`. First run the migration against an isolated database, then start a loopback-only web runtime on that copy. The rollback uses another database volume and loopback port.
 
-The [official Git installation migration](https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html) covers the full procedure for Ubuntu with Apache and Supervisor. This narrower Docker exercise uses the same application CLI to test a database migration without upgrading a running application.
+The [official Git installation migration](https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html) covers Ubuntu with Apache and Supervisor. This Docker exercise starts 3.0 code on a restored copy, using the 2.5.53 images for PHP, Supervisor and Nginx. Run the command blocks in Bash, starting in the repository root.
 
 ## Back up the source
 
@@ -10,6 +10,7 @@ Set `SOURCE_PROJECT` to the fictional Compose project actually running on your D
 
 ```sh
 umask 077
+set -euo pipefail
 LAB="$PWD/lab"
 SOURCE_PROJECT=sectools-misp-lab
 REHEARSAL="$(mktemp -d)"
@@ -41,18 +42,23 @@ docker compose -p "$TARGET" up -d --wait db redis
 docker compose -p "$TARGET" exec -T db sh -c \
   'exec mariadb -uroot -p"$MYSQL_ROOT_PASSWORD"' < "$REHEARSAL/misp25.sql"
 
-git clone --depth 1 --single-branch --branch 3.0_wip https://github.com/MISP/MISP.git "$REHEARSAL/source"
+git init -q "$REHEARSAL/source"
+git -C "$REHEARSAL/source" remote add origin https://github.com/MISP/MISP.git
+git -C "$REHEARSAL/source" fetch --depth 1 origin "$REV"
+git -C "$REHEARSAL/source" checkout --detach FETCH_HEAD
 test "$(git -C "$REHEARSAL/source" rev-parse HEAD)" = "$REV"
-git -C "$REHEARSAL/source" submodule update --init --depth 1 app/Lib/cakephp
+git -C "$REHEARSAL/source" submodule update --init --depth 1 \
+  app/Lib/cakephp app/files/misp-iconify app/files/misp-objects \
+  app/files/misp-workflow-blueprints app/files/misp-event-templates
 ```
 
-If the branch has advanced, fetch the pinned commit in the scratch checkout and check it out before proceeding. Make sure the commit check passes. The CLI container uses the lab's existing PHP 8.4 runtime, with the target code and Composer dependencies in a separate path.
+The pinned checkout keeps the exercise reproducible as the branch advances. The CLI container uses the lab's PHP 8.4 runtime, with the target code and Composer dependencies in a separate path. The PHP image's application entry point is bypassed.
 
 ```sh
-docker run -d --name "$CLI" --network "${TARGET}_default" --entrypoint sleep \
+docker run -d --name "$CLI" --network "${TARGET}_default" --network-alias misp-core --entrypoint sleep \
   ghcr.io/misp/misp-docker/misp-core:v2.5.53 infinity
 docker exec "$CLI" mkdir -p /srv/misp3/app/tmp/cache/models /srv/misp3/app/tmp/cache/persistent /srv/misp3/app/tmp/logs
-tar -C "$REHEARSAL/source" --exclude=.git -cf "$REHEARSAL/source.tar" .
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$REHEARSAL/source" --exclude=.git -cf "$REHEARSAL/source.tar" .
 docker cp - "$CLI:/srv/misp3/" < "$REHEARSAL/source.tar"
 
 docker cp "$REHEARSAL/config/database.php" "$CLI:/srv/misp3/app/Config/database.php"
@@ -60,7 +66,14 @@ docker cp "$REHEARSAL/config/config.php" "$CLI:/srv/misp3/app/Config/config.php"
 docker exec "$CLI" sh -c 'chown -R www-data:www-data /srv/misp3 && chmod 600 /srv/misp3/app/Config/config.php /srv/misp3/app/Config/database.php'
 docker exec -u www-data -w /srv/misp3/app "$CLI" sh -c \
   'cp Config/bootstrap.default.php Config/bootstrap.php && cp Config/core.default.php Config/core.php'
-docker exec -u www-data "$CLI" php -r 'require "/srv/misp3/app/Config/config.php"; $config["MISP"]["background_jobs"] = false; file_put_contents("/srv/misp3/app/Config/config.php", "<?php\n\$config = " . var_export($config, true) . ";\n");'
+docker exec -u www-data "$CLI" php -r '
+  $path = "/srv/misp3/app/Config/config.php";
+  require $path;
+  $config["MISP"]["background_jobs"] = false;
+  $config["MISP"]["disable_emailing"] = true;
+  $config["MISP"]["external_baseurl"] = "";
+  file_put_contents($path, "<?php\n\$config = " . var_export($config, true) . ";\n");
+'
 
 docker run --rm --entrypoint cat \
   composer@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 \
@@ -71,7 +84,7 @@ docker exec -u www-data -e COMPOSER_HOME=/tmp/composer-workshop "$CLI" \
   php /tmp/composer.phar --working-dir=/srv/misp3/app install --no-dev --no-interaction --prefer-dist
 ```
 
-The target's copied database configuration should point at `db` on the isolated target network. Its Redis instance is also isolated. No 2.5 web application or worker uses this target database. Disabling workers is specific to this CLI-only rehearsal.
+The target's copied database configuration should point at `db` on the isolated target network. Its Redis instance is also isolated. Keep the target's web and background writers stopped during the database conversion.
 
 ## Run and verify the migration
 
@@ -83,6 +96,56 @@ docker exec -u www-data -w /srv/misp3/app "$CLI" Console/cake AttributeValue ver
 ```
 
 Require zero failed and pending migrations. The value verifier can no longer compare the old text columns after the conversion drops them. For the separate content check, compare the source or rollback Attributes' `value1` and `value2` with joins from the migrated `value1_id` and `value2_id` to `attribute_values.value`. Keep the same Event UUID, Attribute type and detection flags, and Object UUID across the comparison.
+
+## Verify the 3.0 web runtime, queue and correlation
+
+Choose the free loopback port for the target. Keep the same DB and Redis in this project. Use the foreground PHP-FPM run by Supervisor with the lab's Nginx image. The disposable runtime container maps the Nginx document-root path to the staged 3.0 source. Nginx reads a separate, read-only volume populated from the target webroot. This section assumes the target has no sync peers or enabled feeds, which the check below verifies. Email is disabled for the target.
+
+```sh
+cd "$LAB"
+PORT=18104
+FILES="$LAB/migration-runtime"
+mkdir "$REHEARSAL/check"
+cp "$LAB/http-check.py" "$LAB/misplab.py" "$LAB/migration-runtime-check.py" "$REHEARSAL/check/"
+sed "s/^MISP_HTTP_PORT=.*/MISP_HTTP_PORT=$PORT/" "$LAB/.env" > "$REHEARSAL/check/.env"
+runtime_compose() {
+  docker compose --env-file "$REHEARSAL/check/.env" -p "$TARGET" \
+    -f "$LAB/compose.yaml" -f "$FILES/compose.web.yaml" "$@"
+}
+remote_counts="$(runtime_compose exec -T db sh -c \
+  'exec mariadb -uroot -p"$MYSQL_ROOT_PASSWORD" --batch --skip-column-names misp -e "SELECT COUNT(*) FROM servers UNION ALL SELECT COUNT(*) FROM feeds WHERE enabled = 1;"')"
+test "$remote_counts" = "$(printf '0\n0')"
+
+docker exec "$CLI" sh -c 'mv /var/www/MISP /var/www/misp25-image && ln -s /srv/misp3 /var/www/MISP'
+for file in fpm.conf supervisord.conf run-supervisor.sh; do
+  docker exec -i "$CLI" sh -c 'cat > "/tmp/misp-runtime-$1"' sh "$file" < "$FILES/$file"
+done
+docker exec -u www-data -w /srv/misp3/app "$CLI" Console/cake Admin setSetting MISP.baseurl "http://localhost:$PORT"
+docker exec -u www-data -w /srv/misp3/app "$CLI" Console/cake Admin setSetting MISP.background_jobs true
+runtime_compose up -d --no-start --no-deps misp-nginx
+docker exec "$CLI" tar -C /srv/misp3/app/webroot -cf - . |
+  docker run --rm -i --network none -v "${TARGET}_rehearsal_webroot:/static" --entrypoint sh \
+    ghcr.io/misp/misp-docker/misp-core:v2.5.53 -c 'tar -xf - -C /static && chmod -R a+rX /static'
+docker exec -d "$CLI" sh /tmp/misp-runtime-run-supervisor.sh
+runtime_compose up -d --no-deps --wait misp-nginx
+```
+
+Confirm the migrated event page with a password session and read the platform version and fixture with the Auth key. Queue publication of a new Distribution 0 draft with the priority Worker stopped. Then start the workers and check the same job and event. The publication action is the no-alert `/events/publish` route.
+
+```sh
+cd "$REHEARSAL/check"
+python3 http-check.py --expect-version 3.0.0 --event-uuid 99f6f54e-d6ce-5b2a-bea3-bdbf6fda1b87
+WORK_EVENT="$(python3 -c 'from uuid import uuid4; print(uuid4())')"
+python3 migration-runtime-check.py queue "$WORK_EVENT"
+for queue in default prio email cache update scheduler; do
+  docker exec -u www-data -w /srv/misp3/app "$CLI" Console/cake Admin startWorker "$queue"
+done
+python3 migration-runtime-check.py complete "$WORK_EVENT"
+docker exec -u www-data -w /srv/misp3/app "$CLI" Console/cake Admin jobGenerateCorrelation
+python3 migration-runtime-check.py correlation
+```
+
+Expect `Waiting` with the draft still unpublished. After starting the workers, expect `Completed` with 100% progress and the same Event published at Distribution 0. Run recorrelation on the small sample, then confirm the original related Event through the API. This exercise checks the six worker processes and exercises the priority queue with one job.
 
 ## Restore the same backup to 2.5.53
 
@@ -102,4 +165,4 @@ python3 http-check.py
 python3 -c "from misplab import find_event; e=find_event('99f6f54e-d6ce-5b2a-bea3-bdbf6fda1b87'); assert e and e['published'] and len(e['Attribute']) == 4 and len(e['Object']) == 1"
 ```
 
-This validates rollback to the old application and restored database for the sample. Plan separate restores and checks for production attachments, GPG, configuration, background jobs, and integrations. Stop the named exercise projects when finished and handle the private backups under your own retention rules.
+This validates rollback to the old application and restored database for the sample. Plan separate checks for production attachments, GPG, configuration and integrations. Stop the named exercise projects and standalone PHP container when finished, and handle the private backups under your own retention rules.

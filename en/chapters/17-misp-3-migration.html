@@ -22,7 +22,7 @@
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/style.css?v=f9ec92d6a7">
   <script src="../../assets/app.js?v=af3f4dd4f2" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 2.5 to 3.0: Offline Migration and Recovery Rehearsal", "headline": "MISP 2.5 to 3.0: Offline Migration and Recovery Rehearsal", "description": "Restore a MISP 2.5.53 database into an isolated copy and test the 3.0 development branch and 2.5 recovery.", "url": "https://misp-zh.sectools.tw/en/chapters/17-misp-3-migration.html", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.0"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 2.5 to 3.0: Offline Migration and Recovery Rehearsal", "headline": "MISP 2.5 to 3.0: Offline Migration and Recovery Rehearsal", "description": "Restore a MISP 2.5.53 database into an isolated copy and test the 3.0 development branch and 2.5 recovery.", "url": "https://misp-zh.sectools.tw/en/chapters/17-misp-3-migration.html", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-03", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.1"}</script>
 </head>
 <body data-prefix="../" data-page="17-misp-3-migration" data-search-index="../../assets/search-index.en.json">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -127,13 +127,13 @@
       <p class="chapter-description">Restore a MISP 2.5.53 database into an isolated copy and test the 3.0 development branch and 2.5 recovery.</p>
       <div class="chapter-meta"><span>About 3 min</span><a href="13-verification.html#tested-environment">Lab MISP 2.5.53</a><span data-read-mark="17-misp-3-migration" hidden>✓ Read</span></div>
     </div>
-    <details class="mobile-toc"><summary>In this chapter</summary><nav class="chapter-toc" aria-label="Chapter sections"><a href="#scope">Rehearse migration and recovery on separate copies</a><a href="#backup">Establish a recovery point and comparison data</a><a href="#upgrade">Run the 3.0 migration against the isolated copy</a><a href="#readback">Compare the source and migrated values</a><a href="#rollback">Verify recovery using a clean 2.5 project</a></nav></details>
+    <details class="mobile-toc"><summary>In this chapter</summary><nav class="chapter-toc" aria-label="Chapter sections"><a href="#scope">Rehearse migration and recovery on separate copies</a><a href="#backup">Establish a recovery point and comparison data</a><a href="#upgrade">Run the 3.0 migration against the isolated copy</a><a href="#readback">Compare the source and migrated values</a><a href="#runtime">Start 3.0 and verify sign-in, background publication, and correlation</a><a href="#rollback">Verify recovery using a clean 2.5 project</a></nav></details>
     <div class="chapter-outcome"><strong>After this chapter, you can</strong><p>Set up an isolated rehearsal, recognize migration success, and verify recovery from the 2.5 backup.</p></div>
     <article>
       <section id="scope">
   <h2>Rehearse migration and recovery on separate copies</h2>
   <p>We restored the MariaDB backup of the fictional 2.5.53 lab into a new Docker project and ran the official migration CLI from the <code>3.0_wip</code> source at commit <code>76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d</code>. We restored the same backup into another 2.5.53 instance to verify recovery through the old application.</p>
-  <p>The test used Apple Silicon arm64, MariaDB 10.11.20, and PHP CLI 8.4.28. The 3.0 checks cover offline database migration and data read-back. The production web runtime, workers, attachments, GPG material, and full service cutover require their own acceptance checks.</p>
+  <p>Both rehearsals used Apple Silicon arm64, MariaDB 10.11.20, and PHP 8.4.28. On December 3 we ran the offline migration again from a fresh backup, then started loopback-only PHP-FPM, Nginx, and Supervisor to verify the 3.0 web interface, API, background publication, and correlation. A production cutover also needs attachment, GPG key, synchronization, and integration checks.</p>
   <p><a href="../../lab/migration-rehearsal.md">Download the complete Docker rehearsal commands</a> · <a href="https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html">Official MISP upgrade guide for Ubuntu</a></p>
 </section>
 <section id="backup">
@@ -151,12 +151,55 @@
 Console/cake Admin runUpgrade
 Console/cake Admin schemaDiagnostics
 Console/cake AttributeValue verify</code></pre></div>
-  <p>The first diagnostics found 132 pending migrations. The run reported <code>Upgrade complete.</code> and the second diagnostics showed <code>Pending: 0</code> and <code>Failed: 0</code>. The value verifier checked seven dictionary entries and their hashes.</p>
+  <p>The first diagnostics found 132 pending migrations. The run reported <code>Upgrade complete.</code> and the second diagnostics showed <code>Pending: 0</code> and <code>Failed: 0</code>. The verifier checked the hashes of seven dictionary entries on December 2 and four in the smaller December 3 sample. All hashes matched in both runs.</p>
 </section>
 <section id="readback">
   <h2>Compare the source and migrated values</h2>
   <p>MISP 3.0 resolves values through <code>value1_id</code> and <code>value2_id</code> in the <code>attribute_values</code> dictionary. The dictionary verification runs after the legacy text columns have been removed, so it cannot compare directly with pre-upgrade values.</p>
   <p>We compared the migrated copy with the database restored from the same backup. Event publication and Distribution matched, as did UUIDs, types, values, and <code>to_ids</code> for six Attributes and the UUID of one Object.</p>
+</section>
+<section id="runtime">
+  <h2>Start 3.0 and verify sign-in, background publication, and correlation</h2>
+  <ol class="steps">
+    <li><h3>Open the migrated Event in the browser and API</h3><p>Sign in through the CSRF-protected password form and confirm that the session opens the migrated Event page. With the Auth key, verify version <code>3.0.0</code> and read back six Attributes, one Object, and the TLP tag.</p></li>
+    <li><h3>Follow one job from Waiting to Completed</h3><p>Save a separate fictional draft at Distribution 0. With the <code>prio</code> worker stopped, queue publication without notification through <code>/events/publish</code>. Confirm the job is <code>Waiting</code> and the Event remains a draft. Start all six workers, then confirm the same job is <code>Completed</code> at 100% and that the Event is published at Distribution 0. This checks all six worker processes and exercises one publication on the <code>prio</code> queue.</p></li>
+    <li><h3>Rebuild and verify the original correlation</h3><p>The relationship between the original Events was absent after the offline conversion. Run <code>Console/cake Admin jobGenerateCorrelation</code>, query the same Event UUID, and confirm that the original follow-up appears through the documentation address <code>192.0.2.10</code>.</p></li>
+  </ol>
+  <p><a href="../../verification/migration-runtime.txt" download>Download the 3.0 runtime evidence</a></p>
+  <div class="terminal" data-output><div class="terminal-title">Recorded 3.0 web, queue, and correlation checks</div><pre><code>MISP 3.0 post-migration runtime rehearsal · 2026-12-03 (Asia/Taipei)
+2.5.53 backup → 3.0_wip at 76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d
+Apple Silicon arm64 | MariaDB 10.11.20 | PHP 8.4.28 | PHP-FPM, Nginx and Supervisor
+
+Second offline conversion with the smaller fictional fixture
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 142
+ Failed:  0
+ Deferred: 0
+ Pending: 0
+dictionary: 4 rows, 0 not matching their hash, 0.0 s.
+
+Web session and authenticated API
+PASS homepage: HTTP 200, unauthenticated visitor redirected to /users/login
+PASS administrator password login: accepted with CSRF token; session value hidden
+PASS authenticated cookie session: admin / SecTools Lab
+PASS API auth key: MISP 3.0.0; perm_sync=True
+PASS migrated Event page: authenticated HTML contains the case title; the stylesheet is served.
+
+New lab draft and priority queue before the worker starts
+PASS MISP 3.0 API read-back: migrated Event, four direct Attributes, two Object Attributes and TLP:CLEAR.
+PASS MISP 3.0 API write/read: the new private Event is saved as a draft.
+PASS priority queue: publish_event is Waiting and its Event is still a draft.
+
+Priority Worker started
+PASS Supervisor and MISP agree that the default, prio, email, cache, update and scheduler Workers are healthy.
+PASS priority Worker: the same job is Completed (100%) and the Event is published at Distribution 0.
+
+Rebuild on the migrated database
+PASS correlation: the migrated phishing Event links to its original follow-up through 192.0.2.10.
+</code></pre></div>
 </section>
 <section id="rollback">
   <h2>Verify recovery using a clean 2.5 project</h2>
@@ -214,7 +257,7 @@ PASS 2.5 restore and 3.0 converted copy match for Event metadata, 6 Attribute UU
     </article>
   </main>
   <aside class="toc-sidebar">
-    <nav class="chapter-toc" aria-label="Chapter sections"><p>In this chapter</p><a href="#scope">Rehearse migration and recovery on separate copies</a><a href="#backup">Establish a recovery point and comparison data</a><a href="#upgrade">Run the 3.0 migration against the isolated copy</a><a href="#readback">Compare the source and migrated values</a><a href="#rollback">Verify recovery using a clean 2.5 project</a></nav>
+    <nav class="chapter-toc" aria-label="Chapter sections"><p>In this chapter</p><a href="#scope">Rehearse migration and recovery on separate copies</a><a href="#backup">Establish a recovery point and comparison data</a><a href="#upgrade">Run the 3.0 migration against the isolated copy</a><a href="#readback">Compare the source and migrated values</a><a href="#runtime">Start 3.0 and verify sign-in, background publication, and correlation</a><a href="#rollback">Verify recovery using a clean 2.5 project</a></nav>
     <div class="reading-progress" hidden><span>Reading progress</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="Reading progress">0%</progress></div>
   </aside>
 </div>
@@ -224,7 +267,7 @@ PASS 2.5 restore and 3.0 converted copy match for Event metadata, 6 Attribute UU
       <a class="brand" href="../index.html"><img src="../../assets/favicon.svg" alt="" width="32" height="32"><span>MISP Hands-on Handbook</span></a>
       <p>An independent educational resource maintained by <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a>. <a href="../index.html#about-sectools">About us</a></p>
       <p class="site-credit">Site planning <a href="https://stwater20.github.io/en/">Dr. Sheng-Shan Chen</a></p>
-      <p><span class="footer-version">Handbook v1.3.0</span> · MISP 2.5.53 · Updated <time datetime="2026-12-02">2026-12-02</time></p>
+      <p><span class="footer-version">Handbook v1.3.1</span> · MISP 2.5.53 · Updated <time datetime="2026-12-03">2026-12-03</time></p>
     </div>
     <nav class="footer-links" aria-label="Project and official resources">
       <a href="https://www.misp-project.org/">Official MISP website</a>

@@ -1,0 +1,7 @@
+services:
+  misp-nginx:
+    volumes:
+      - rehearsal_webroot:/var/www/MISP/app/webroot:ro
+
+volumes:
+  rehearsal_webroot:

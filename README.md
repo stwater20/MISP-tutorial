@@ -24,7 +24,7 @@
 
 MISP 登入、事件詳細頁與 OpenCTI 匯入報告的實際截圖存於 `assets/screenshots/`，附版本、日期、去識別說明與 SHA-256。原始紀錄在 `verification/`，執行方式見 [lab/README.md](lab/README.md)。本實驗採 `localhost:18081`；不要把它和教學網站網址混淆。上述 11 月紀錄的範圍為單機 2.5.53。
 
-2026-12-02 另用隔離環境驗證[一鍵部署](https://misp-zh.sectools.tw/chapters/15-quickstart.html)、[MISP → OpenCTI Connector](https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html)，以及[用備份副本從 2.5.53 演練 3.0 資料庫遷移與還原 2.5](https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html)。3.0 演練涵蓋離線 CLI、資料比對及 2.5 登入與 API 還原。
+2026-12-02 另用隔離環境驗證[一鍵部署](https://misp-zh.sectools.tw/chapters/15-quickstart.html)、[MISP → OpenCTI Connector](https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html)，以及[用備份副本從 2.5.53 演練 3.0 資料庫遷移與還原 2.5](https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html)。3.0 演練涵蓋離線 CLI、資料比對及 2.5 登入與 API 還原。 2026-12-03 另在 3.0 副本驗收 PHP-FPM 網頁登入、API 讀寫、六個 Worker 的健康狀態、虛構草稿的背景發布與關聯重建。
 
 ## 學習進度與操作練習
 

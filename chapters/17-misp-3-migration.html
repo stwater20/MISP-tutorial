@@ -22,7 +22,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/style.css?v=f9ec92d6a7">
   <script src="../assets/app.js?v=af3f4dd4f2" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 2.5 到 3.0：離線遷移與回復演練", "headline": "MISP 2.5 到 3.0：離線遷移與回復演練", "description": "把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。", "url": "https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-02", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.0"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 2.5 到 3.0：離線遷移與回復演練", "headline": "MISP 2.5 到 3.0：離線遷移與回復演練", "description": "把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。", "url": "https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-03", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.1"}</script>
 </head>
 <body data-prefix="../" data-page="17-misp-3-migration" data-search-index="../assets/search-index.json">
 <a class="skip-link" href="#main">跳至主要內容</a>
@@ -127,13 +127,13 @@
       <p class="chapter-description">把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。</p>
       <div class="chapter-meta"><span>約 3 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="17-misp-3-migration" hidden>✓ 已讀</span></div>
     </div>
-    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav></details>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#runtime">啟動 3.0，驗收登入、背景發布與關聯</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav></details>
     <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>準備隔離副本、辨識遷移完成的訊號並切回經驗證的 2.5 備份。</p></div>
     <article>
       <section id="scope">
   <h2>先在副本走完遷移與回復</h2>
   <p>這次把 2.5.53 教學 Lab 的 MariaDB 備份還原到全新的 Docker 專案，用 <code>3.0_wip</code> 固定提交 <code>76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d</code> 執行官方遷移 CLI。另以同一份備份啟動一套 2.5.53，驗證回復後仍能登入、呼叫 API 和讀回樣本。</p>
-  <p>使用 Apple Silicon arm64、MariaDB 10.11.20 與 PHP CLI 8.4.28。3.0 僅驗證離線資料庫遷移與資料讀回；正式 Web 服務、Worker、附件、GPG 與整套環境的切換需各自驗收。</p>
+  <p>兩次演練使用 Apple Silicon arm64、MariaDB 10.11.20 與 PHP 8.4.28。12 月 3 日從新備份再跑一次離線遷移，接著啟動只供本機存取的 PHP-FPM、Nginx 與 Supervisor，驗證 3.0 的網頁、API、背景發布與事件關聯。正式切換還要驗收附件、GPG 金鑰、同步與其他整合。</p>
   <p><a href="../lab/migration-rehearsal.md">下載此 Docker 演練的完整指令</a> · <a href="https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html">MISP 官方 Ubuntu 遷移指南</a></p>
 </section>
 <section id="backup">
@@ -151,12 +151,55 @@
 Console/cake Admin runUpgrade
 Console/cake Admin schemaDiagnostics
 Console/cake AttributeValue verify</code></pre></div>
-  <p>實測一開始有 132 筆待處理遷移。執行後看到 <code>Upgrade complete.</code>，診斷為 <code>Pending: 0</code> 和 <code>Failed: 0</code>。獨立驗證檢查值字典的七筆值及其雜湊。</p>
+  <p>實測一開始有 132 筆待處理遷移。執行後看到 <code>Upgrade complete.</code>，診斷為 <code>Pending: 0</code> 和 <code>Failed: 0</code>。12 月 2 日與 3 日分別檢查值字典的七筆與四筆樣本，兩次雜湊均一致。</p>
 </section>
 <section id="readback">
   <h2>比較升級前後的資料</h2>
   <p>3.0 將值移入 <code>attribute_values</code>，使用 <code>value1_id</code>、<code>value2_id</code> 取用。遷移移除舊文字欄位後，不能只靠 <code>AttributeValue verify</code> 認定內容與舊版相同。</p>
   <p>把升級後查回的值和從同一份備份還原的 2.5 資料逐筆比對。這次固定 Event 的公開狀態、Distribution、六筆 Attribute 的 UUID、型別、值、<code>to_ids</code>，以及一個 Object 的 UUID 都一致。</p>
+</section>
+<section id="runtime">
+  <h2>啟動 3.0，驗收登入、背景發布與關聯</h2>
+  <ol class="steps">
+    <li><h3>確認原事件在網頁和 API 都讀得到</h3><p>用密碼通過登入表單的 CSRF 驗證，確認會話能打開遷移後的事件頁。再用 Auth key 確認版本為 <code>3.0.0</code>，查回六筆 Attribute、一個 Object 與 TLP 標籤。</p></li>
+    <li><h3>看同一筆工作從等待變成完成</h3><p>另存一筆 Distribution 0 的虛構草稿。先停住 <code>prio</code> Worker，透過 <code>/events/publish</code> 排入不發通知的發布工作。確認 Jobs 顯示 <code>Waiting</code>，而事件仍是草稿。啟動六個 Worker 後，檢查同一筆工作為 <code>Completed</code>、進度 100%，事件已發布且維持 Distribution 0。本次查驗六個 Worker 的健康狀態，並在 <code>prio</code> 佇列實際執行一筆發布。</p></li>
+    <li><h3>重建後確認原關聯回來</h3><p>離線轉換後，原本兩筆事件的關聯尚未出現。執行 <code>Console/cake Admin jobGenerateCorrelation</code>，再查同一個 Event UUID，確認能透過文件保留位址 <code>192.0.2.10</code> 找到原本的後續事件。</p></li>
+  </ol>
+  <p><a href="../verification/migration-runtime.txt" download>下載 3.0 執行環境驗收紀錄</a></p>
+  <div class="terminal" data-output><div class="terminal-title">3.0 網頁、工作佇列與關聯的實際輸出</div><pre><code>MISP 3.0 post-migration runtime rehearsal · 2026-12-03 (Asia/Taipei)
+2.5.53 backup → 3.0_wip at 76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d
+Apple Silicon arm64 | MariaDB 10.11.20 | PHP 8.4.28 | PHP-FPM, Nginx and Supervisor
+
+Second offline conversion with the smaller fictional fixture
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 142
+ Failed:  0
+ Deferred: 0
+ Pending: 0
+dictionary: 4 rows, 0 not matching their hash, 0.0 s.
+
+Web session and authenticated API
+PASS homepage: HTTP 200, unauthenticated visitor redirected to /users/login
+PASS administrator password login: accepted with CSRF token; session value hidden
+PASS authenticated cookie session: admin / SecTools Lab
+PASS API auth key: MISP 3.0.0; perm_sync=True
+PASS migrated Event page: authenticated HTML contains the case title; the stylesheet is served.
+
+New lab draft and priority queue before the worker starts
+PASS MISP 3.0 API read-back: migrated Event, four direct Attributes, two Object Attributes and TLP:CLEAR.
+PASS MISP 3.0 API write/read: the new private Event is saved as a draft.
+PASS priority queue: publish_event is Waiting and its Event is still a draft.
+
+Priority Worker started
+PASS Supervisor and MISP agree that the default, prio, email, cache, update and scheduler Workers are healthy.
+PASS priority Worker: the same job is Completed (100%) and the Event is published at Distribution 0.
+
+Rebuild on the migrated database
+PASS correlation: the migrated phishing Event links to its original follow-up through 192.0.2.10.
+</code></pre></div>
 </section>
 <section id="rollback">
   <h2>另開 2.5 環境驗證回復</h2>
@@ -214,7 +257,7 @@ PASS 2.5 restore and 3.0 converted copy match for Event metadata, 6 Attribute UU
     </article>
   </main>
   <aside class="toc-sidebar">
-    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav>
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#runtime">啟動 3.0，驗收登入、背景發布與關聯</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav>
     <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
   </aside>
 </div>
@@ -224,7 +267,7 @@ PASS 2.5 restore and 3.0 converted copy match for Event metadata, 6 Attribute UU
       <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
       <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
       <p class="site-credit">網站策劃 <a href="https://stwater20.github.io/"><span lang="zh-Hant">陳勝舢 博士</span> <span lang="en">(Dr. Sheng-Shan Chen)</span></a></p>
-      <p><span class="footer-version">手冊 v1.3.0</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-02">2026-12-02</time></p>
+      <p><span class="footer-version">手冊 v1.3.1</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-03">2026-12-03</time></p>
     </div>
     <nav class="footer-links" aria-label="維護與官方資源">
       <a href="https://www.misp-project.org/">MISP 官方網站</a>
