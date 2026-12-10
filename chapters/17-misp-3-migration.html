@@ -22,7 +22,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/style.css?v=f9ec92d6a7">
   <script src="../assets/app.js?v=af3f4dd4f2" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 2.5 到 3.0：離線遷移與回復演練", "headline": "MISP 2.5 到 3.0：離線遷移與回復演練", "description": "把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。", "url": "https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-03", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.1"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "MISP 2.5 到 3.0：離線遷移與回復演練", "headline": "MISP 2.5 到 3.0：離線遷移與回復演練", "description": "把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。", "url": "https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html", "inLanguage": "zh-Hant", "publisher": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "datePublished": "2026-12-02", "dateModified": "2026-12-11", "author": {"@type": "Organization", "name": "SecTools.tw", "url": "https://sectools.tw/"}, "version": "v1.3.2"}</script>
 </head>
 <body data-prefix="../" data-page="17-misp-3-migration" data-search-index="../assets/search-index.json">
 <a class="skip-link" href="#main">跳至主要內容</a>
@@ -125,15 +125,15 @@
       <nav class="breadcrumbs" aria-label="麵包屑"><a href="../index.html">手冊首頁</a><span aria-hidden="true">/</span><a href="../index.html#roadmap">學習路線</a><span aria-hidden="true">/</span><span>維運</span></nav>
       <h1>MISP 2.5 到 3.0：離線遷移與回復演練</h1>
       <p class="chapter-description">把 2.5.53 的資料庫備份還原到隔離副本，驗證 MISP 3.0 開發分支的離線遷移與 2.5 回復。</p>
-      <div class="chapter-meta"><span>約 3 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="17-misp-3-migration" hidden>✓ 已讀</span></div>
+      <div class="chapter-meta"><span>約 4 分鐘</span><a href="13-verification.html#tested-environment">實驗 MISP 2.5.53</a><span data-read-mark="17-misp-3-migration" hidden>✓ 已讀</span></div>
     </div>
-    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#runtime">啟動 3.0，驗收登入、背景發布與關聯</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav></details>
+    <details class="mobile-toc"><summary>本章目錄</summary><nav class="chapter-toc" aria-label="本章段落"><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#runtime">啟動 3.0，驗收登入、背景發布與關聯</a><a href="#recovery">還原附件與 GPG，驗收跨版本同步</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav></details>
     <div class="chapter-outcome"><strong>讀完這一章，你可以</strong><p>準備隔離副本、辨識遷移完成的訊號並切回經驗證的 2.5 備份。</p></div>
     <article>
       <section id="scope">
   <h2>先在副本走完遷移與回復</h2>
   <p>這次把 2.5.53 教學 Lab 的 MariaDB 備份還原到全新的 Docker 專案，用 <code>3.0_wip</code> 固定提交 <code>76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d</code> 執行官方遷移 CLI。另以同一份備份啟動一套 2.5.53，驗證回復後仍能登入、呼叫 API 和讀回樣本。</p>
-  <p>兩次演練使用 Apple Silicon arm64、MariaDB 10.11.20 與 PHP 8.4.28。12 月 3 日從新備份再跑一次離線遷移，接著啟動只供本機存取的 PHP-FPM、Nginx 與 Supervisor，驗證 3.0 的網頁、API、背景發布與事件關聯。正式切換還要驗收附件、GPG 金鑰、同步與其他整合。</p>
+  <p>演練使用 Apple Silicon arm64、MariaDB 10.11.20 與 PHP 8.4.28。12 月 3 日驗證了 3.0 的網頁、API、背景發布與事件關聯。12 月 11 日再用新的隔離資料庫補測附件、GPG、跨版本同步與本機模組。正式切換時，仍要以自己的儲存方式、金鑰、TLS、同步對象和整合設定驗收。</p>
   <p><a href="../lab/migration-rehearsal.md">下載此 Docker 演練的完整指令</a> · <a href="https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html">MISP 官方 Ubuntu 遷移指南</a></p>
 </section>
 <section id="backup">
@@ -201,6 +201,63 @@ Rebuild on the migrated database
 PASS correlation: the migrated phishing Event links to its original follow-up through 192.0.2.10.
 </code></pre></div>
 </section>
+<section id="recovery">
+  <h2>還原附件與 GPG，驗收跨版本同步</h2>
+  <ol class="steps">
+    <li><h3>同時保留資料庫與附件檔案</h3><p>在 2.5.53 上傳一份虛構純文字附件。遷移資料庫後，3.0 API 查得到相同的 Attribute UUID，但檔案下載回傳 HTTP 404。還原檔案後，下載內容與原檔逐位元組相同，SHA-256 也一致。</p></li>
+    <li><h3>以遷移前的公鑰驗證簽章</h3><p>還原前，3.0 的 <code>/cryptographicKeys/serverSign</code> 無法產生簽章。把虛構實例的 GPG 金鑰環與配套設定還原後，3.0 能產生獨立簽章。另一個只匯入原公鑰的環境驗章成功，同一份內容改動後則驗章失敗。這一輪測的是伺服器簽章與金鑰復原。</p></li>
+    <li><h3>驗收單向拉取與分發範圍</h3><p>在獨立 Docker 網路上，讓 3.0 用專用 Sync user 的短效金鑰從 2.5.53 拉取。兩筆來源事件均已發布。層級 2 的事件保留 UUID 與網域值，在 3.0 端降為層級 1。層級 0 的事件維持不可見。重跑後，接收端仍只有一筆相同的事件。</p></li>
+    <li><h3>檢查可離線重做的整合</h3><p>從 3.0 呼叫本機 <code>misp-modules</code> 3.1.6 的 YARA 語法驗證器，合法測試規則通過，破損規則被拒絕。</p></li>
+  </ol>
+  <p><a href="../lab/migration-rehearsal.md">重現步驟</a> · <a href="../verification/migration-recovery.txt" download>下載 12 月 11 日驗收紀錄</a> · <a href="https://www.circl.lu/doc/misp/sharing/index.html">官方同步指南</a> · <a href="https://www.circl.lu/doc/misp/cryptographic-keys/index.html">官方簽章指南</a></p>
+  <div class="terminal" data-output><div class="terminal-title">附件、GPG、同步與模組實測</div><pre><code>MISP 3.0 recovery and sync rehearsal · 2026-12-11
+MISP 2.5.53 → 3.0_wip @ 76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d
+Apple Silicon arm64 | MariaDB 10.11.20 | PHP 8.4.28 | fictional data only
+
+Post-conversion schemaDiagnostics
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 142
+ Failed:  0
+ Deferred: 0
+ Pending: 0
+
+SQL-only control on the migrated 3.0 database
+PASS SQL-only control: attachment metadata present but download failed (HTTP 404).
+PASS SQL-only control: signing failed before keyring restore (HTTP 500).
+
+After restoring the matching files and keyring
+PASS restored attachment is byte-identical; SHA-256 971e13b0efb1320f9c2c738957defd201f5a9b70165172540716c0c4a6521c3f.
+PASS MISP 3.0 serverSign returned a detached OpenPGP signature after keyring restore.
+
+GPG check in a network-disabled container with only the pre-upgrade public key
+PASS independent public-key-only verifier accepted the restored server signature.
+PASS independent verifier rejected the changed payload.
+
+2.5.53 to 3.0 external-style pull on an isolated Docker network
+Pull completed. 1 events pulled, 0 events could not be pulled, 0 proposals pulled, 0 sightings pulled, 0 clusters pulled, 0 analyst data pulled, 0 collections pulled.
+
+UUID, value and distribution read-back
+PASS 3.0 pull: the same Event UUID and domain were imported at Distribution 1; Distribution 0 fixture stayed absent.
+
+Second pull
+Pull completed. 0 events pulled, 0 events could not be pulled, 0 proposals pulled, 0 sightings pulled, 0 clusters pulled, 0 analyst data pulled, 0 collections pulled.
+
+Second read-back
+PASS second pull: one Event with the same local ID and no private fixture.
+
+Offline integration
+PASS 3.0 to local misp-modules 3.1.6: valid YARA syntax accepted; malformed rule rejected.
+
+Credential cleanup
+PASS short-lived source sync key revoked and rejected by the API.
+
+Observed setup behavior
+REST server creation returned HTTP 500 while rendering the response. The row was already saved, and Test Connection reported status 1, MISP 2.5.53.
+</code></pre></div>
+</section>
 <section id="rollback">
   <h2>另開 2.5 環境驗證回復</h2>
   <p>保留 3.0 副本供對照，將原始備份還原到第三個專案，再啟動固定版本 2.5.53。用登入檢查和 Auth key 查詢確認會話、平台版本、Event UUID、Attribute 值及 Object 還在。</p>
@@ -257,7 +314,7 @@ PASS 2.5 restore and 3.0 converted copy match for Event metadata, 6 Attribute UU
     </article>
   </main>
   <aside class="toc-sidebar">
-    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#runtime">啟動 3.0，驗收登入、背景發布與關聯</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav>
+    <nav class="chapter-toc" aria-label="本章段落"><p>本章目錄</p><a href="#scope">先在副本走完遷移與回復</a><a href="#backup">先建立回復點和查核基準</a><a href="#upgrade">在隔離副本執行 3.0 遷移</a><a href="#readback">比較升級前後的資料</a><a href="#runtime">啟動 3.0，驗收登入、背景發布與關聯</a><a href="#recovery">還原附件與 GPG，驗收跨版本同步</a><a href="#rollback">另開 2.5 環境驗證回復</a></nav>
     <div class="reading-progress" hidden><span>本章閱讀進度</span><strong id="progress-text">0%</strong><progress id="progress-bar" value="0" max="100" aria-label="本章閱讀進度">0%</progress></div>
   </aside>
 </div>
@@ -267,7 +324,7 @@ PASS 2.5 restore and 3.0 converted copy match for Event metadata, 6 Attribute UU
       <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="32" height="32"><span>MISP 繁體中文實戰手冊</span></a>
       <p>由 <a href="https://sectools.tw/?utm_source=misp-tutorial&amp;utm_medium=referral&amp;utm_campaign=misp-handbook&amp;utm_content=maintenance">SecTools.tw</a> 維護的獨立教學資源。<a href="../index.html#about-sectools">認識我們</a></p>
       <p class="site-credit">網站策劃 <a href="https://stwater20.github.io/"><span lang="zh-Hant">陳勝舢 博士</span> <span lang="en">(Dr. Sheng-Shan Chen)</span></a></p>
-      <p><span class="footer-version">手冊 v1.3.1</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-03">2026-12-03</time></p>
+      <p><span class="footer-version">手冊 v1.3.2</span> · MISP 2.5.53 · 更新 <time datetime="2026-12-11">2026-12-11</time></p>
     </div>
     <nav class="footer-links" aria-label="維護與官方資源">
       <a href="https://www.misp-project.org/">MISP 官方網站</a>

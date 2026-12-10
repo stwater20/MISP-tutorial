@@ -1,0 +1,46 @@
+MISP 3.0 recovery and sync rehearsal · 2026-12-11
+MISP 2.5.53 → 3.0_wip @ 76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d
+Apple Silicon arm64 | MariaDB 10.11.20 | PHP 8.4.28 | fictional data only
+
+Post-conversion schemaDiagnostics
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 142
+ Failed:  0
+ Deferred: 0
+ Pending: 0
+
+SQL-only control on the migrated 3.0 database
+PASS SQL-only control: attachment metadata present but download failed (HTTP 404).
+PASS SQL-only control: signing failed before keyring restore (HTTP 500).
+
+After restoring the matching files and keyring
+PASS restored attachment is byte-identical; SHA-256 971e13b0efb1320f9c2c738957defd201f5a9b70165172540716c0c4a6521c3f.
+PASS MISP 3.0 serverSign returned a detached OpenPGP signature after keyring restore.
+
+GPG check in a network-disabled container with only the pre-upgrade public key
+PASS independent public-key-only verifier accepted the restored server signature.
+PASS independent verifier rejected the changed payload.
+
+2.5.53 to 3.0 external-style pull on an isolated Docker network
+Pull completed. 1 events pulled, 0 events could not be pulled, 0 proposals pulled, 0 sightings pulled, 0 clusters pulled, 0 analyst data pulled, 0 collections pulled.
+
+UUID, value and distribution read-back
+PASS 3.0 pull: the same Event UUID and domain were imported at Distribution 1; Distribution 0 fixture stayed absent.
+
+Second pull
+Pull completed. 0 events pulled, 0 events could not be pulled, 0 proposals pulled, 0 sightings pulled, 0 clusters pulled, 0 analyst data pulled, 0 collections pulled.
+
+Second read-back
+PASS second pull: one Event with the same local ID and no private fixture.
+
+Offline integration
+PASS 3.0 to local misp-modules 3.1.6: valid YARA syntax accepted; malformed rule rejected.
+
+Credential cleanup
+PASS short-lived source sync key revoked and rejected by the API.
+
+Observed setup behavior
+REST server creation returned HTTP 500 while rendering the response. The row was already saved, and Test Connection reported status 1, MISP 2.5.53.

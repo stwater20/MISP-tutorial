@@ -147,6 +147,38 @@ python3 migration-runtime-check.py correlation
 
 Expect `Waiting` with the draft still unpublished. After starting the workers, expect `Completed` with 100% progress and the same Event published at Distribution 0. Run recorrelation on the small sample, then confirm the original related Event through the API. This exercise checks the six worker processes and exercises the priority queue with one job.
 
+## Rehearse attachment, GPG and peer recovery
+
+Before the SQL snapshot, create a private fictional Event in 2.5.53 and attach a plain text file of your choice. Record its Event ID, Attribute ID and Attribute UUID. Download it from `GET /attributes/download/{attribute_id}` and save the bytes privately for comparison. For the local-storage layout in this Compose lab, include the attachment bytes and the GPG home in the same recovery point. With the source writers stopped, back them up separately from the SQL. Use the numeric IDs from your own fixture.
+
+```sh
+docker exec "$SOURCE_CORE" tar -C /var/www/MISP/app/files -cf - "$ATTACH_EVENT/$ATTACH_ID" > "$REHEARSAL/attachment.tar"
+docker exec "$SOURCE_CORE" tar --exclude='S.gpg-agent*' -C /var/www/MISP -cf - .gnupg > "$REHEARSAL/gnupg.tar"
+docker exec -u www-data "$SOURCE_CORE" gpg --homedir /var/www/MISP/.gnupg --batch --armor --export > "$REHEARSAL/original-public.asc"
+```
+
+If the source container itself is stopped, read its named volumes through a temporary container instead of starting the application writers. Keep the keyring archive, passphrase and copied configuration in private storage. For external attachment storage, use the storage provider's matching recovery point and test that path separately.
+
+Before restoring the files, use the target API to compare the Attribute UUID and test download. In the rehearsal the metadata was visible and the download returned HTTP 404. Then restore the file and keyring to the isolated target. The target already has the source GPG configuration and passphrase from the protected configuration backup.
+
+```sh
+docker exec -i "$CLI" tar -C /srv/misp3/app/files -xf - < "$REHEARSAL/attachment.tar"
+docker exec -i "$CLI" tar -C /srv/misp3 -xf - < "$REHEARSAL/gnupg.tar"
+docker exec "$CLI" sh -c 'chown -R www-data:www-data /srv/misp3/.gnupg && chmod 700 /srv/misp3/.gnupg'
+```
+
+Download the same Attribute again and compare the complete bytes and SHA-256. For a separate GPG check, call `POST /cryptographicKeys/serverSign` with the compact JSON payload `{"check":"misp3-gpg-recovery"}` and authorized lab credentials. Decode the returned Base64 signature. On this revision, the endpoint signs the payload with whitespace removed, so write the same compact bytes to a file without a trailing newline. In a fresh `GNUPGHOME` that has only `original-public.asc`, run `gpg --verify signature.bin payload.json`. Verify again with a changed payload and expect failure.
+
+For sync, publish two **new** fictional Events on 2.5.53 after taking the SQL snapshot. Use Distribution 2 for one and Distribution 0 for the other. Create a Sync user belonging to a different local organization from the event creator, with a short-lived Auth key. Verify the key sees the Distribution 2 Event and cannot see the Distribution 0 Event. Attach only the 2.5 nginx and 3.0 app to a private Docker bridge. Add the 2.5 server in 3.0 using the bridge hostname, HTTP within the lab, the source host organization, Pull enabled, Push disabled, and Internal disabled. Use **Test Connection** to check the source version. On the tested revision, the REST create request returned HTTP 500 during response serialization after saving the row. Check the saved server list and connection before retrying to avoid creating a duplicate.
+
+```sh
+docker exec -u www-data -w /srv/misp3/app "$CLI" Console/cake Server pull "$SITE_ADMIN_ID" "$PEER_SERVER_ID" full
+```
+
+Check both Event UUIDs in 3.0. Expect the allowed Event to arrive at Distribution 1 with its original UUID and domain, and the private Event to remain absent. Repeat the pull and verify the same local ID with no duplicate. Revoke the lab Sync key and verify that the API rejects it. This exercises the native pull path with the stated version pair. For protected Event propagation, test the receiving peer's signature policy separately.
+
+For local enrichment, attach a lab-only `misp-modules` 3.1.6 container with the `misp-modules` network alias and confirm the target's enrichment URL points to it. Enable the YARA syntax validator and reuse the valid and malformed rule requests from `lab/modules-check.py`. This portion does not require external lookups.
+
 ## Restore the same backup to 2.5.53
 
 Restore into a third project using another free, loopback-only port. The 3.0 database stays in its own project.
@@ -165,4 +197,4 @@ python3 http-check.py
 python3 -c "from misplab import find_event; e=find_event('99f6f54e-d6ce-5b2a-bea3-bdbf6fda1b87'); assert e and e['published'] and len(e['Attribute']) == 4 and len(e['Object']) == 1"
 ```
 
-This validates rollback to the old application and restored database for the sample. Plan separate checks for production attachments, GPG, configuration and integrations. Stop the named exercise projects and standalone PHP container when finished, and handle the private backups under your own retention rules.
+This validates rollback to the old application and restored database for the sample. Test production attachments, GPG and integrations on their own recovery points. When finished with disposable lab resources, remove the named exercise projects and standalone PHP container. Use volume removal only on those disposable projects, and handle the private backups under your own retention rules.

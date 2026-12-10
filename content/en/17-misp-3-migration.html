@@ -1,7 +1,7 @@
 <section id="scope">
   <h2>Rehearse migration and recovery on separate copies</h2>
   <p>We restored the MariaDB backup of the fictional 2.5.53 lab into a new Docker project and ran the official migration CLI from the <code>3.0_wip</code> source at commit <code>76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d</code>. We restored the same backup into another 2.5.53 instance to verify recovery through the old application.</p>
-  <p>Both rehearsals used Apple Silicon arm64, MariaDB 10.11.20, and PHP 8.4.28. On December 3 we ran the offline migration again from a fresh backup, then started loopback-only PHP-FPM, Nginx, and Supervisor to verify the 3.0 web interface, API, background publication, and correlation. A production cutover also needs attachment, GPG key, synchronization, and integration checks.</p>
+  <p>The rehearsals used Apple Silicon arm64, MariaDB 10.11.20, and PHP 8.4.28. On December 3 we checked the 3.0 web interface, API, background publication, and correlation. On December 11 we used a fresh isolated database to check attachments, GPG, cross-version synchronization, and local enrichment. Repeat those checks against your own storage, keys, TLS, peers, and integrations before a production cutover.</p>
   <p><a href="../lab/migration-rehearsal.md">Download the complete Docker rehearsal commands</a> · <a href="https://www.circl.lu/doc/misp/upgrade-2-5-to-3-0/index.html">Official MISP upgrade guide for Ubuntu</a></p>
 </section>
 <section id="backup">
@@ -35,6 +35,17 @@ Console/cake AttributeValue verify</code></pre></div>
   </ol>
   <p><a href="../verification/migration-runtime.txt" download>Download the 3.0 runtime evidence</a></p>
   <div class="terminal" data-output><div class="terminal-title">Recorded 3.0 web, queue, and correlation checks</div><pre><code>{{evidence:migration-runtime.txt}}</code></pre></div>
+</section>
+<section id="recovery">
+  <h2>Restore attachments and GPG, then test cross-version sync</h2>
+  <ol class="steps">
+    <li><h3>Back up both the database and attachment files</h3><p>Upload a fictional text file to 2.5.53. After migrating the database, the 3.0 API returned the same Attribute UUID, but the download returned HTTP 404. After restoring the file, the download matched the original byte for byte and by SHA-256.</p></li>
+    <li><h3>Verify the restored signature with the original public key</h3><p>Before restoring the keyring, the 3.0 <code>/cryptographicKeys/serverSign</code> endpoint could not sign. After restoring the fictional instance's keyring and matching settings, it produced a detached signature. An independent environment with only the original public key verified the signature and rejected the changed payload. This checks server signing and key recovery.</p></li>
+    <li><h3>Check one-way pull and distribution</h3><p>Over an isolated Docker network, 3.0 pulled from 2.5.53 using a short-lived key for a dedicated Sync user. Both fixture Events were published at the source. The Distribution 2 Event kept its UUID and domain value and arrived at Distribution 1. The Distribution 0 Event stayed out. Repeating the pull left one copy of the same Event.</p></li>
+    <li><h3>Check an integration that runs offline</h3><p>From 3.0, call the local <code>misp-modules</code> 3.1.6 YARA syntax validator. The valid test rule passed and the malformed rule was rejected.</p></li>
+  </ol>
+  <p><a href="../lab/migration-rehearsal.md">Reproduction steps</a> · <a href="../verification/migration-recovery.txt" download>Download December 11 evidence</a> · <a href="https://www.circl.lu/doc/misp/sharing/index.html">Official synchronization guide</a> · <a href="https://www.circl.lu/doc/misp/cryptographic-keys/index.html">Official signing guide</a></p>
+  <div class="terminal" data-output><div class="terminal-title">Recorded attachment, GPG, sync, and module checks</div><pre><code>{{evidence:migration-recovery.txt}}</code></pre></div>
 </section>
 <section id="rollback">
   <h2>Verify recovery using a clean 2.5 project</h2>
