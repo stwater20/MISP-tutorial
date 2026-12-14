@@ -47,9 +47,36 @@ Console/cake AttributeValue verify</code></pre></div>
   <p><a href="../lab/migration-rehearsal.md">重現步驟</a> · <a href="../verification/migration-recovery.txt" download>下載 12 月 11 日驗收紀錄</a> · <a href="https://www.circl.lu/doc/misp/sharing/index.html">官方同步指南</a> · <a href="https://www.circl.lu/doc/misp/cryptographic-keys/index.html">官方簽章指南</a></p>
   <div class="terminal" data-output><div class="terminal-title">附件、GPG、同步與模組實測</div><pre><code>{{evidence:migration-recovery.txt}}</code></pre></div>
 </section>
+<section id="protected-sync">
+  <h2>同步受保護事件，驗證接收端會拒絕未授權的簽署者</h2>
+  <p>用 2.5.53 當來源，固定的 3.0 開發版當接收端。兩端走獨立 Docker 網路，用專用 Sync user 的短效 Auth key 執行單向 Pull，連線的 Internal 選項關閉。接收端只有公鑰。</p>
+  <ol class="steps">
+    <li><h3>先測第一次匯入</h3><p>來源發布兩筆皆為 Distribution 2 的受保護事件。允許來源簽章金鑰的事件成功匯入，保留 UUID、值、保護狀態及原公鑰指紋，並依分發規則降為層級 1。只允許另一把公鑰的對照事件未匯入。</p></li>
+    <li><h3>在接收端驗證拒收更新</h3><p>只在接收端的測試事件把授權清單換成另一把公鑰。來源仍用原金鑰簽署並發布更新。這次 Pull 顯示一筆無法拉取，接收端保留原事件內容。</p></li>
+    <li><h3>恢復授權後重拉同一筆更新</h3><p>把原公鑰加回接收端的授權清單，再拉一次。這次原事件更新成功，本機 ID 相同，仍只有一筆。</p></li>
+  </ol>
+  <p>簽章用於驗證簽署者及內容完整性，存取範圍仍由 Distribution 與 Sharing Group 決定。正式環境應先透過可信管道核對夥伴指紋，再調整授權金鑰；Internal 與具特殊權限的同步路徑有不同的信任條件。此實驗範圍為一般外部連線的單向拉取。</p>
+  <p><a href="../verification/protected-sync.txt" download>下載受保護事件實測紀錄</a> · <a href="https://www.circl.lu/doc/misp/cryptographic-keys/index.html">官方簽章與同步指南</a></p>
+  <div class="terminal" data-output><div class="terminal-title">受保護事件的匯入、拒收與恢復紀錄</div><pre><code>{{evidence:protected-sync.txt}}</code></pre></div>
+</section>
 <section id="rollback">
   <h2>另開 2.5 環境驗證回復</h2>
   <p>保留 3.0 副本供對照，將原始備份還原到第三個專案，再啟動固定版本 2.5.53。用登入檢查和 Auth key 查詢確認會話、平台版本、Event UUID、Attribute 值及 Object 還在。</p>
   <div class="note"><strong>回復以完整的一組舊版備份為準。</strong><p>正式回復時，應把同一回復點的資料庫、程式版本、設定、檔案與金鑰一起接回。官方指引也要求遷移後重啟 PHP，並驗收 Worker 與重新關聯的結果。</p></div>
   <div class="terminal" data-output><div class="terminal-title">隔離遷移與回復紀錄</div><pre><code>{{evidence:migration.txt}}</code></pre></div>
+</section>
+<section id="cutover">
+  <h2>正式切換前，為每項驗收訂出停手條件</h2>
+  <p>先用自己的資料量與拓撲跑一次完整演練。記下備份完成時間、遷移耗時、可接受的停機上限、最後可回復的時間點，以及誰有權決定恢復寫入。驗收期間維持寫入、排程匯入和對外同步暫停，並保留版本配套的回復點。</p>
+  <div class="table-wrap"><table>
+    <caption>MISP 3.0 切換驗收表</caption>
+    <thead><tr><th scope="col">項目</th><th scope="col">放行證據</th><th scope="col">暫停切換的情況</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">資料庫與回復</th><td><code>Pending: 0</code>、<code>Failed: 0</code>，抽查事件、物件與欄位一致。舊版副本已實際還原。</td><td>遷移仍在跑、樣本內容不符，或舊版副本無法啟動。</td></tr>
+      <tr><th scope="row">登入與背景工作</th><td>管理員與一般使用者各自以預期權限登入。可讀回指定事件，並追蹤一筆背景工作到完成。</td><td>登入權限異常、佇列停滯，或工作完成後沒有預期結果。</td></tr>
+      <tr><th scope="row">附件與金鑰</th><td>抽樣附件可下載且雜湊一致。以事先確認的公鑰通過驗章。</td><td>附件查得到卻無法下載，或簽章指紋與預先核對的值不符。</td></tr>
+      <tr><th scope="row">夥伴同步與整合</th><td>經核准的夥伴與整合通過 TLS、權限和資料範圍驗收。各驗一筆允許與應排除的事件。</td><td>允許的事件未到、應排除的事件出現，或受保護事件的簽章不符預期。</td></tr>
+    </tbody>
+  </table></div>
+  <p>若必須回復，先暫停寫入與出站工作，記錄切換後可能已新增或送出的資料，再按已演練的流程還原相同回復點的程式、資料庫、檔案及金鑰。舊版通過登入、API 與同步範圍抽查後，再開放服務。</p>
 </section>

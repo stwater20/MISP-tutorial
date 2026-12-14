@@ -47,9 +47,36 @@ Console/cake AttributeValue verify</code></pre></div>
   <p><a href="../lab/migration-rehearsal.md">Reproduction steps</a> · <a href="../verification/migration-recovery.txt" download>Download December 11 evidence</a> · <a href="https://www.circl.lu/doc/misp/sharing/index.html">Official synchronization guide</a> · <a href="https://www.circl.lu/doc/misp/cryptographic-keys/index.html">Official signing guide</a></p>
   <div class="terminal" data-output><div class="terminal-title">Recorded attachment, GPG, sync, and module checks</div><pre><code>{{evidence:migration-recovery.txt}}</code></pre></div>
 </section>
+<section id="protected-sync">
+  <h2>Verify that protected synchronization rejects an unauthorized signer</h2>
+  <p>The source ran 2.5.53 and the receiver ran the pinned 3.0 development build. The peers ran on an isolated Docker network and used a short-lived key for a dedicated Sync user. The connection had Pull enabled and Internal disabled. The receiver held only public keys.</p>
+  <ol class="steps">
+    <li><h3>Check initial import</h3><p>The source published two protected Events at Distribution 2. The Event that authorized the source signing key imported with its original UUID, value, protection flag, and fingerprint. Its distribution became 1. The control Event that authorized only a different public key stayed out.</p></li>
+    <li><h3>Check rejection at the receiver</h3><p>On the receiver's test Event, replace the allowed key with the unrelated public key. The source signs and publishes an update with its original key. The next pull reports one failed import, and the receiving Event retains its previous contents.</p></li>
+    <li><h3>Restore trust and pull the same update</h3><p>Add the original public key back to the receiver's authorized keys and repeat the pull. The original Event is updated under the same local ID, with no duplicate.</p></li>
+  </ol>
+  <p>Signatures verify the signer and payload integrity. Distribution and Sharing Groups still determine access. Verify partner fingerprints through a trusted channel before editing authorized keys in production. Internal and specially privileged sync paths have different trust rules. This experiment covers ordinary external-style pull only.</p>
+  <p><a href="../verification/protected-sync.txt" download>Download the protected-sync evidence</a> · <a href="https://www.circl.lu/doc/misp/cryptographic-keys/index.html">Official signing and synchronization guide</a></p>
+  <div class="terminal" data-output><div class="terminal-title">Recorded protected import, rejection, and repeat pull</div><pre><code>{{evidence:protected-sync.txt}}</code></pre></div>
+</section>
 <section id="rollback">
   <h2>Verify recovery using a clean 2.5 project</h2>
   <p>Leave the migrated copy available for comparison. Restore the original backup into the third Compose project and start the pinned 2.5.53 services. Use password login and the Auth key check to confirm the session and software version, then verify the same Event and its children over the API.</p>
   <div class="note"><strong>Recover the matching set together.</strong><p>A production rollback should restore compatible code, database, configuration, files, and keys from the same recovery point. The official upgrade guide also requires restarting PHP and checking workers and recorrelation when reopening the upgraded instance.</p></div>
   <div class="terminal" data-output><div class="terminal-title">Recorded isolated migration and recovery checks</div><pre><code>{{evidence:migration.txt}}</code></pre></div>
+</section>
+<section id="cutover">
+  <h2>Set the acceptance and stop criteria before cutover</h2>
+  <p>Rehearse with your own data volume and topology. Record backup completion, migration duration, the outage limit, the last usable restore point, and who can reopen writes. Keep writes, scheduled ingestion, and outbound sync paused during verification and retain a recovery point with the matching application version.</p>
+  <div class="table-wrap"><table>
+    <caption>MISP 3.0 cutover acceptance checks</caption>
+    <thead><tr><th scope="col">Area</th><th scope="col">Evidence to proceed</th><th scope="col">When to pause</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Database and recovery</th><td><code>Pending: 0</code> and <code>Failed: 0</code>. Sampled Events, Objects, and values match. A separate copy has restored successfully on the old version.</td><td>A migration is still running, sample data differs, or the old copy fails to start.</td></tr>
+      <tr><th scope="row">Sign-in and background jobs</th><td>Administrator and ordinary user can sign in with expected permissions. Read back a known Event and follow a representative job to completion.</td><td>Permissions differ, a queue stalls, or a completed job has no expected effect.</td></tr>
+      <tr><th scope="row">Attachments and keys</th><td>Sampled attachments download with matching hashes. Verify a signature with the previously confirmed public key.</td><td>An attachment is listed but unavailable, or the signing fingerprint differs from the trusted value.</td></tr>
+      <tr><th scope="row">Partner sync and integrations</th><td>Approved peers and integrations pass TLS, permission, and scope checks. Confirm an allowed and an excluded Event.</td><td>An allowed Event is missing, excluded data appears, or a protected Event's signature differs from expectations.</td></tr>
+    </tbody>
+  </table></div>
+  <p>If recovery is needed, pause writes and outbound jobs and record the data that may have been written or transferred since cutover. Restore the tested set of code, database, files, and keys from the same recovery point. Reopen the old instance after it passes sign-in, API, and representative sync-scope checks.</p>
 </section>

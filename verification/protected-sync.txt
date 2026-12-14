@@ -1,0 +1,43 @@
+Protected MISP Event synchronization rehearsal · 2026-12-14
+Source: MISP 2.5.53 | Receiver: 3.0_wip @ 76dc5858bc2a0bb9fb9729de1b9ef6b16e14257d
+Fictional data, isolated Docker network, dedicated Sync user, external-style pull
+
+After the receiver database migration
+# Database
+ db_version: 159
+
+# Migrations
+ Applied: 142
+ Failed:  0
+ Deferred: 0
+ Pending: 0
+
+
+Published controls on the source
+PASS both fixtures are protected, published and use Distribution 2; one allows the sender key, the other only an unrelated public key.
+PASS connection uses a dedicated ordinary Sync user in a separate organization.
+
+First pull
+Pull completed. 1 events pulled, 0 events could not be pulled, 0 proposals pulled, 0 sightings pulled, 0 clusters pulled, 0 analyst data pulled, 0 collections pulled.
+
+First receiving copy
+PASS native pull preserved the original UUID, value, protection and source public-key fingerprint; Distribution 2 arrived as 1.
+PASS receiver held no private signing key; the equally published Event that authorized only an unrelated key stayed absent.
+
+Source published a signed update
+PASS source published a new version of the same protected Event using its original signing key.
+
+Second pull with a different authorized fingerprint at the receiver
+Pull completed. 0 events pulled, 1 events could not be pulled, 0 proposals pulled, 0 sightings pulled, 0 clusters pulled, 0 analyst data pulled, 0 collections pulled.
+
+Receiver read-back after signature rejection
+PASS the receiver rejected the signed update when its authorized fingerprint differed; the original protected Event stayed intact.
+
+Third pull after authorizing the original fingerprint again
+Pull completed. 1 events pulled, 0 events could not be pulled, 0 proposals pulled, 0 sightings pulled, 0 clusters pulled, 0 analyst data pulled, 0 collections pulled.
+
+Receiver read-back after trust was restored
+PASS adding the source fingerprint back allowed the same update on repeat pull, with one Event and the same local ID.
+
+Credential cleanup
+PASS the disposable Sync user key was revoked and was rejected on reuse.

@@ -179,6 +179,17 @@ Check both Event UUIDs in 3.0. Expect the allowed Event to arrive at Distributio
 
 For local enrichment, attach a lab-only `misp-modules` 3.1.6 container with the `misp-modules` network alias and confirm the target's enrichment URL points to it. Enable the YARA syntax validator and reuse the valid and malformed rule requests from `lab/modules-check.py`. This portion does not require external lookups.
 
+## Verify a protected Event over the external-style pull
+
+Use the isolated 2.5.53 source and 3.0 receiver from the previous exercise. Use the same dedicated Sync user and external-style pull-only link. Keep the source's private key on the source. There should be no signing private key on the receiver. Use an unrelated lab public key for the negative control. Confirm the two fingerprints independently before adding them to the fixtures.
+
+1. Create two Distribution 2 Events after the snapshot. On the source, protect both Events, add the source public key to the first and the unrelated public key to the second, then publish both. The administrative actions are `POST /events/protect/{id}`, `POST /cryptographicKeys/add/Event/{id}` with a `CryptographicKey` of type `pgp` and the armored public key in `key_data`, and `POST /events/publish/{id}`.
+2. Run `Console/cake Server pull "$SITE_ADMIN_ID" "$PEER_SERVER_ID" full` in the 3.0 target. The first Event should arrive with its original UUID, the protected flag, the source's authorized fingerprint, and Distribution 1. The second should stay absent. Use `/events/restSearch` to verify the Event and compare the stored fingerprint from the Event's key record. On the pinned revision, the single-Event REST view tried to sign its response and returned HTTP 500 on the receiver without a private key.
+3. On the receiver's fictional Event, add the unrelated public key and remove the source public key from the allowed list. Publish an edit to that same protected Event on the source using its original configuration. Pull again. The job should report one failed pull, and the receiver should retain the old contents.
+4. Add the source's original public key back to the authorized list on the receiver. Repeat the pull. Check that the same UUID and local ID now have the edited content, that the protected flag remains set, and that the API finds one copy. Revoke the lab key and confirm the source rejects it.
+
+This tests inbound signature enforcement against the receiver's existing authorized fingerprints. Leave partner trust lists alone while testing the procedure on real infrastructure. For production changes, confirm fingerprints out of band and verify the intended relay path before changing authorization. See the [MISP signing and synchronization guide](https://www.circl.lu/doc/misp/cryptographic-keys/index.html).
+
 ## Restore the same backup to 2.5.53
 
 Restore into a third project using another free, loopback-only port. The 3.0 database stays in its own project.
