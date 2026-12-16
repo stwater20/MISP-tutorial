@@ -108,6 +108,7 @@ def alternate_urls(page):
 
 
 SUPPORT_STYLE = """<style>
+@media (max-width: 400px) { .evidence-actions .button { white-space: normal; text-align: center; } }
 /* Buy Me a Coffee */
 .st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 12px; }
 a.st-coffee {
