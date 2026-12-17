@@ -110,18 +110,18 @@ def alternate_urls(page):
 SUPPORT_STYLE = """<style>
 @media (max-width: 400px) { .evidence-actions .button { white-space: normal; text-align: center; } }
 /* Buy Me a Coffee */
-.st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 12px; }
-a.st-coffee {
+.st-support { display: flex; align-items: center; box-sizing: border-box; width: 100%; padding: 14px 0 0; justify-content: flex-start; }
+.st-support a.st-coffee {
   display: inline-flex; align-items: center; justify-content: center;
   box-sizing: border-box; max-width: 100%; width: fit-content; min-height: 44px;
   padding: 10px 18px; gap: 8px; border: 0; border-radius: 24px;
   background: #ffdd00; color: #202419; text-decoration: none; text-transform: none;
   font: 700 15px/1.4 system-ui, sans-serif; letter-spacing: normal; white-space: nowrap;
 }
-a.st-coffee svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; }
-a.st-coffee span { font: inherit; color: inherit; letter-spacing: inherit; }
-a.st-coffee:hover { background: #ffcf00; color: #202419; text-decoration: underline; text-underline-offset: 3px; }
-a.st-coffee:focus-visible { outline: 3px solid #356c76; outline-offset: 4px; }
+.st-support a.st-coffee svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; }
+.st-support a.st-coffee span { font: inherit; color: inherit; letter-spacing: inherit; }
+.st-support a.st-coffee:hover { background: #ffcf00; color: #202419; text-decoration: underline; text-underline-offset: 3px; }
+.st-support a.st-coffee:focus-visible { outline: 3px solid #356c76; outline-offset: 4px; }
 @media print { .st-support, a.st-coffee { display: none; } }
 </style>"""
 
@@ -244,6 +244,7 @@ def sidebar(edition, grouped, active):
 
 def footer(edition, page):
     t = edition.t
+    support = f"""<div class="st-support"><a class="st-coffee" href="https://buymeacoffee.com/stwater20" target="_blank" rel="noopener noreferrer" title="Buy Me a Coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{t('請我喝杯咖啡', 'Buy me a coffee')}</span></a></div>""" if page == 'index.html' else ''
     prefix = '../' if page.startswith('chapters/') else ''
     icon = relative(edition.path(page), 'assets/favicon.svg')
     org = f'<a href="{cta("maintenance")}">SecTools.tw</a>'
@@ -256,7 +257,7 @@ def footer(edition, page):
       <a class="brand" href="{prefix}index.html"><img src="{icon}" alt="" width="32" height="32"><span>{edition.name}</span></a>
       <p>{t(f'由 {org} 維護的獨立教學資源。{about}', f'An independent educational resource maintained by {org}. {about}')}</p>
       <p class="site-credit">{t('網站策劃', 'Site planning')} <a href="{author_url}">{name}</a></p>
-      <p><span class="footer-version">{t('手冊', 'Handbook')} {VERSION}</span> · {PLATFORM} · {t('更新', 'Updated')} <time datetime="{DATE}">{DATE}</time></p>
+      <p><span class="footer-version">{t('手冊', 'Handbook')} {VERSION}</span> · {PLATFORM} · {t('更新', 'Updated')} <time datetime="{DATE}">{DATE}</time></p>{support}
     </div>
     <nav class="footer-links" aria-label="{t('維護與官方資源', 'Project and official resources')}">
       <a href="{OFFICIAL}">{t('MISP 官方網站', 'Official MISP website')}</a>
@@ -494,7 +495,6 @@ def home_html(edition, chapters, grouped):
   {group_catalogue(edition, chapters, grouped)}
   {about_sectools(edition)}
 </main>
-<div class="st-support"><a class="st-coffee" href="https://buymeacoffee.com/stwater20" target="_blank" rel="noopener noreferrer" title="Buy Me a Coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{t('請我喝杯咖啡', 'Buy me a coffee')}</span></a></div>
 {footer(edition, page)}{search_dialog(edition)}
 </body>
 </html>
