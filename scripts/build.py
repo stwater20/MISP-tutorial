@@ -109,7 +109,7 @@ def alternate_urls(page):
 
 SUPPORT_STYLE = """<style>
 @media (max-width: 400px) { .evidence-actions .button { white-space: normal; text-align: center; } }
-/* Buy Me a Coffee */
+/* Ko-fi */
 .st-support { display: flex; align-items: center; box-sizing: border-box; width: 100%; padding: 14px 0 0; justify-content: flex-start; }
 .st-support a.st-coffee {
   display: inline-flex; align-items: center; justify-content: center;
@@ -244,7 +244,7 @@ def sidebar(edition, grouped, active):
 
 def footer(edition, page):
     t = edition.t
-    support = f"""<div class="st-support"><a class="st-coffee" href="https://buymeacoffee.com/stwater20" target="_blank" rel="noopener noreferrer" title="Buy Me a Coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{t('請我喝杯咖啡', 'Buy me a coffee')}</span></a></div>""" if page == 'index.html' else ''
+    support = f"""<div class="st-support"><a class="st-coffee" href="https://ko-fi.com/stwater20" target="_blank" rel="noopener noreferrer" title="Ko-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{t('請我喝杯咖啡', 'Support on Ko-fi')}</span></a></div>""" if page == 'index.html' else ''
     prefix = '../' if page.startswith('chapters/') else ''
     icon = relative(edition.path(page), 'assets/favicon.svg')
     org = f'<a href="{cta("maintenance")}">SecTools.tw</a>'
