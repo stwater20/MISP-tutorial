@@ -244,7 +244,7 @@ def sidebar(edition, grouped, active):
 
 def footer(edition, page):
     t = edition.t
-    support = f"""<div class="st-support"><a class="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{t('贊助一杯咖啡', 'Sponsor a coffee')}</span></a></div>""" if page == 'index.html' else ''
+    support = f"""<div class="st-support"><a class="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{t('小額贊助', 'Donate')}</span></a></div>""" if page == 'index.html' else ''
     prefix = '../' if page.startswith('chapters/') else ''
     icon = relative(edition.path(page), 'assets/favicon.svg')
     org = f'<a href="{cta("maintenance")}">SecTools.tw</a>'
