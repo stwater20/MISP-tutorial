@@ -110,7 +110,7 @@ def alternate_urls(page):
 SUPPORT_STYLE = """<style>
 @media (max-width: 400px) { .evidence-actions .button { white-space: normal; text-align: center; } }
 /* SecTools.tw support */
-.st-support { display: flex; align-items: center; box-sizing: border-box; width: 100%; padding: 14px 0 0; justify-content: flex-start; }
+.st-support { display: inline-flex; gap: 0 12px; align-items: center; vertical-align: middle; }
 .st-support a.st-coffee {
   display: inline-flex; align-items: center; justify-content: center;
   box-sizing: border-box; max-width: 100%; width: fit-content; min-height: 44px;
@@ -122,7 +122,7 @@ SUPPORT_STYLE = """<style>
 .st-support a.st-coffee span { font: inherit; color: inherit; letter-spacing: inherit; }
 .st-support a.st-coffee:hover { background: transparent; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .st-support a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-@media print { .st-support, a.st-coffee { display: none; } }
+@media print { a.st-coffee { display: none; } }
 </style>"""
 
 def head(edition, page, title, description, article=False, published=DATE, policy=False):
@@ -244,11 +244,13 @@ def sidebar(edition, grouped, active):
 
 def footer(edition, page):
     t = edition.t
-    support = f"""<div class="st-support"><a class="st-coffee" href="{t('https://sectools.tw/support', 'https://sectools.tw/en/support')}" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{t('小額贊助', 'Donate')}</span></a></div>""" if page == 'index.html' else ''
+    support = f"""<a class="st-coffee" href="{t('https://sectools.tw/support', 'https://sectools.tw/en/support')}" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{t('小額贊助', 'Donate')}</span></a>""" if page == 'index.html' else ''
     prefix = '../' if page.startswith('chapters/') else ''
     icon = relative(edition.path(page), 'assets/favicon.svg')
     org = f'<a href="{cta("maintenance")}">SecTools.tw</a>'
     about = f'<a href="{prefix}index.html#about-sectools">{t("認識我們", "About us")}</a>'
+    if support:
+        about = f'<span class="st-support">{about}{support}</span>'
     name = t('<span lang="zh-Hant">陳勝舢 博士</span> <span lang="en">(Dr. Sheng-Shan Chen)</span>', 'Dr. Sheng-Shan Chen')
     author_url = PERSONAL + t('', 'en/')
     return f'''<footer class="site-footer">
@@ -257,7 +259,7 @@ def footer(edition, page):
       <a class="brand" href="{prefix}index.html"><img src="{icon}" alt="" width="32" height="32"><span>{edition.name}</span></a>
       <p>{t(f'由 {org} 維護的獨立教學資源。{about}', f'An independent educational resource maintained by {org}. {about}')}</p>
       <p class="site-credit">{t('網站策劃', 'Site planning')} <a href="{author_url}">{name}</a></p>
-      <p><span class="footer-version">{t('手冊', 'Handbook')} {VERSION}</span> · {PLATFORM} · {t('更新', 'Updated')} <time datetime="{DATE}">{DATE}</time></p>{support}
+      <p><span class="footer-version">{t('手冊', 'Handbook')} {VERSION}</span> · {PLATFORM} · {t('更新', 'Updated')} <time datetime="{DATE}">{DATE}</time></p>
     </div>
     <nav class="footer-links" aria-label="{t('維護與官方資源', 'Project and official resources')}">
       <a href="{OFFICIAL}">{t('MISP 官方網站', 'Official MISP website')}</a>
