@@ -1,0 +1,58 @@
+<section id="try">
+  <h2>夥伴已經發布 v2，為什麼我還看到 v1？</h2>
+  <p>小安的 MISP 昨天還能從夥伴站拉回事件。今天夥伴更新了事件，也換了 HTTPS 憑證。小安按下 Pull，原本的事件還在，標題卻停在昨天的版本。</p>
+  <p>先把兩件事分開看。接收端要信任簽發憑證的機構（CA），而且憑證的主體別名（SAN）要涵蓋連線網址中的主機名稱。</p>
+  <noscript><p>一旦 CA 不受信任或主機名稱不符，TLS 握手就會失敗。接收端會保留原本的 v1。</p></noscript>
+  <div class="tls-lab" data-tls-lab hidden>
+    <fieldset>
+      <legend>模擬 Pull，假設金鑰有效、分發允許，從 v1 開始</legend>
+      <label><input type="checkbox" id="tls-issuer" checked><span>接收端信任簽發憑證的 CA</span></label>
+      <label><input type="checkbox" id="tls-hostname"><span>憑證的 SAN 包含 <code>source.misp.test</code></span></label>
+    </fieldset>
+    <div role="status" aria-atomic="true">
+      <div class="tls-flow">
+        <div>來源端<strong>v2</strong></div>
+        <div class="tls-link"><span>TLS<br><span data-tls-verdict></span></span></div>
+        <div>接收端<strong data-tls-copy></strong></div>
+      </div>
+      <p data-tls-reason="ca"><strong>先核對憑證鏈。</strong>接收端無法驗證簽發者，這次拉取會停在 TLS 握手，原本的 v1 會留下來。</p>
+      <p data-tls-reason="name"><strong>主機名稱不符。</strong>即使是同一家 CA 簽發，只列出 <code>other.misp.test</code> 的憑證也不適用。接收端保留 v1。</p>
+      <p data-tls-reason="ok"><strong>這筆更新可以送達。</strong>兩項驗證都通過。案例中的 v2 會更新同一筆事件，接收端仍只有一份。</p>
+    </div>
+  </div>
+  <p class="caption">v1、v2 是同一筆虛構事件的兩版標題。每次切換都從 v1 重新推演，僅在瀏覽器內計算。<a href="#run">用 Docker 重現</a> · <a href="#evidence">直接看 Docker 實測紀錄</a></p>
+</section>
+<section id="run">
+  <h2>一個指令重現雙站同步</h2>
+  <p>準備 Python 3.9 以上、已啟動的本機 Docker Engine 和支援 <code>!reset</code> 的 Docker Compose。<a href="https://github.com/stwater20/MISP-tutorial/archive/refs/heads/main.zip">下載 ZIP 並解壓縮</a>，在根目錄執行下列指令。這次會同時啟動兩套 MISP 2.5.53，共十個服務。實測的 Docker 虛擬機配置為 4 CPU、8 GiB 記憶體。</p>
+  <div class="terminal"><div class="terminal-title">儲存庫根目錄</div><pre><code>python3 lab/tls-sync/rehearse.py</code></pre></div>
+  <p>不必先啟動<a href="15-quickstart.html#one-click">單機 Lab</a>。腳本會產生兩組新帳密，建立兩個有隨機名稱的 Compose 專案。連接兩站的內部網路只加入來源端的 Nginx 和接收端的 MISP Core。主機沒有對外開放實驗連接埠，測試 CA 也只安裝在接收端容器。</p>
+  <div class="note"><strong>怎樣才算跑完？</strong><p>確認兩次預期的拒絕、兩次成功拉取，以及最後的金鑰撤銷和資源清理都通過。正常結束時，腳本會移除兩個暫存專案的容器、資料卷與三個網路。既有 Lab 和映像會保留。若 Docker 在途中意外關閉，重啟後依終端機開頭印出的專案名稱檢查殘留資源。</p></div>
+</section>
+<section id="rotation">
+  <h2>四次 Pull，逐次查回同一個 UUID</h2>
+  <p>來源端發布兩筆事件。第一筆含有 <code>level-2.example</code>，分發層級為 2。第二筆只限來源組織（0）。接收端使用另一個組織的專用 Sync user 金鑰，連往 <code>https://source.misp.test:8443</code>。只開 Pull，關閉 Push、Internal 和允許自簽憑證的選項。</p>
+  <ol class="steps">
+    <li><h3>還沒信任測試 CA</h3><p>主機名稱正確，但接收端無法驗證簽發者。OpenSSL 顯示 <code>unable to get local issuer certificate</code>。MISP 無法連線，兩筆事件都沒進來。</p></li>
+    <li><h3>安裝 CA 公開憑證後重拉</h3><p>接收端的 Test Connection 回報兩站都是 2.5.53，POST 測試也通過。第一筆保留 UUID、網域和 v1 標題，Distribution 從 2 降為 1。第二筆仍查不到。</p></li>
+    <li><h3>發布 v2，換上另一個主機的憑證</h3><p>這張憑證由同一個 CA 簽發，SAN 卻只列出 <code>other.misp.test</code>。接收端看到 <code>hostname mismatch</code>，Pull 失敗。用 <code>/events/restSearch</code> 查原 UUID，仍是同一個本機 ID 和 v1 標題。</p></li>
+    <li><h3>換上名稱正確的新憑證</h3><p>確認 Nginx 送出的憑證序號已改變。沿用原本的同步設定和金鑰，重拉剛才的更新。接收端讀到 v2，UUID 和本機 ID 都沒變，只有一份。層級 0 的對照事件仍未出現。</p></li>
+  </ol>
+</section>
+<section id="diagnose">
+  <h2>看懂 curl error 60，避免誤判成功</h2>
+  <p>這次兩種憑證錯誤都讓 MISP 的 Test Connection 回報 <code>status=2</code>。原生 Pull 印出 <code>ERROR: curl error 60</code>，程序退出碼卻是 <code>0</code>。自動驗收時，一定要判讀工作訊息，再查回預期的事件版本。</p>
+  <dl class="glossary">
+    <div><dt>簽發者無法驗證</dt><dd>從實際發出 Pull 的環境檢查信任的 CA 和伺服器送出的中繼憑證。先透過可信管道核對 CA 來源，再按組織流程安裝。</dd></div>
+    <div><dt>主機名稱不符</dt><dd>核對 Remote Servers 的網址、憑證 SAN 和反向代理實際送出的憑證。保留主機名稱驗證，修正設定或重新簽發憑證。</dd></div>
+    <div><dt>測試連線成功，事件仍未更新</dt><dd>用同一個 Sync user 核對發布狀態、Distribution、Sharing Group、Pull 規則和來源時間戳記。若是受保護事件，另查<a href="17-misp-3-migration.html#protected-sync">事件簽章與授權指紋</a>。</dd></div>
+  </dl>
+  <p>本次 <code>POST /servers/add</code> 回傳 HTTP 500 後，站台清單已經出現一筆設定。腳本先比對網址、遠端組織和同步選項，再跑連線與資料驗收。遇到同類錯誤，先查清單與日誌，避免直接重送。</p>
+</section>
+<section id="evidence">
+  <h2>實測紀錄與範圍</h2>
+  <p>2026 年 12 月 29 日在隔離 Docker 網路驗證 2.5.53 雙站的單向 Pull，換的是同一 CA 簽發的伺服器憑證。正式夥伴、雙向 TLS（mTLS）、更換根 CA 和 3.0 接收端都要另外驗收。</p>
+  <div class="terminal" data-output><div class="terminal-title">雙站 HTTPS 同步實測</div><pre><code>{{evidence:https-sync.txt}}</code></pre></div>
+  <p><a href="../verification/https-sync.txt" download>下載實測紀錄</a> · <a href="https://github.com/stwater20/MISP-tutorial/tree/main/lab/tls-sync">查看完整實驗程式</a> · <a href="../lab/tls-sync/rehearse.py">查看驗收邏輯</a></p>
+  <p>延伸閱讀包括 <a href="https://www.circl.lu/doc/misp/sharing/index.html">MISP 官方同步與連線測試指南</a>、<a href="https://docs.docker.com/engine/network/ca-certs/">Docker 容器的 CA 信任設定</a> 和 <a href="https://docs.openssl.org/3.5/man1/openssl-s_client/">OpenSSL s_client 驗證選項</a>。官方同步指南另有 3.0 的說明，本章輸出以固定的 2.5.53 映像為準。</p>
+</section>

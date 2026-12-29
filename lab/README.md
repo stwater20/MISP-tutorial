@@ -18,6 +18,12 @@ docker compose up -d --wait --wait-timeout 900
 
 若 `.env` 已存在，初始化程式會保留原檔並停止；不要為了重跑測試更換既有的 `ENCRYPTION_KEY`。只在本機編輯器查看管理員帳號密碼，不公開 `.env`。本配置設定 `DISABLE_PRINTING_PLAINTEXT_CREDENTIALS=true`，容器日誌不會印出憑證。
 
+## 獨立的雙站 HTTPS 實驗
+
+在儲存庫根目錄執行 `python3 lab/tls-sync/rehearse.py`。需要 Python 3.9 以上及支援 [`!reset`](https://docs.docker.com/reference/compose-file/merge/) 的 Docker Compose。兩套 2.5.53 共十個服務，會用到獨立的帳密及資料卷。無須啟動單機 Lab。所有服務均在內部網路，不發布主機連接埠。
+
+程式依序測試未信任 CA、加入 CA、主機名稱不符與換發正確憑證。每次 Pull 後比對接收端事件，最後撤銷實驗金鑰並清除暫存專案。若中途 Docker 中斷，依啟動輸出的隨機名稱核對殘留資源。詳見[雙站同步教學](https://misp-zh.sectools.tw/chapters/18-https-sync.html)與[實測紀錄](../verification/https-sync.txt)。
+
 ## 功能驗證
 
 以下都在 `lab` 目錄執行。主機腳本只用 Python 標準函式庫；PyMISP 檢查使用 misp-core 映像內建的 PyMISP，不需要在主機安裝套件。

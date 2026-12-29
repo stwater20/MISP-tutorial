@@ -71,6 +71,26 @@ if (sharingLab) {
   sharingLab.hidden = false;
 }
 
+const tlsLab = document.querySelector('[data-tls-lab]');
+if (tlsLab) {
+  const issuer = tlsLab.querySelector('#tls-issuer');
+  const hostname = tlsLab.querySelector('#tls-hostname');
+  const verdict = tlsLab.querySelector('[data-tls-verdict]');
+  const copy = tlsLab.querySelector('[data-tls-copy]');
+  const reasons = tlsLab.querySelectorAll('[data-tls-reason]');
+  function showPullResult() {
+    const accepted = issuer.checked && hostname.checked;
+    const outcome = accepted ? 'ok' : issuer.checked ? 'name' : 'ca';
+    tlsLab.dataset.accepted = String(accepted);
+    verdict.textContent = accepted ? t('通過', 'Verified') : t('拒絕', 'Blocked');
+    copy.textContent = accepted ? 'v2' : 'v1';
+    for (const reason of reasons) reason.hidden = reason.dataset.tlsReason !== outcome;
+  }
+  tlsLab.addEventListener('change', showPullResult);
+  showPullResult();
+  tlsLab.hidden = false;
+}
+
 const nodeDetails = english ? {
   report: ['An Event describes the observation.', 'An Event records the title, date, threat level, analysis status, and distribution. You still need evidence to establish how its observations are related.'],
   actor: ['A Galaxy provides context.', 'ATT&CK Phishing (T1566) describes the behavior in this case. Attributing the event to a real actor requires additional evidence.'],

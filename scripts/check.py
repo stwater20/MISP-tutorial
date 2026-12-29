@@ -4,10 +4,11 @@
 import hashlib
 import json
 import re
+from html import escape
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
-from build import BASE, EDITIONS, PERSONAL, ROOT, VERSION, chapter_path
+from build import BASE, DATE, EDITIONS, PERSONAL, ROOT, VERSION, chapter_path
 
 REPO = 'https://github.com/stwater20/MISP-tutorial'
 POLICIES = ('privacy.html', 'disclaimer.html')
@@ -134,6 +135,22 @@ def check_disclosures(parsed):
     assert 'LICENSE-MIT' in (ROOT / 'LICENSE').read_text()
 
 
+def check_evidence(parsed, chapters):
+    """Check both editions against the original output, including line breaks."""
+    for edition in EDITIONS:
+        history = parsed[ROOT / edition.path('chapters/13-verification.html')]
+        assert f'<h3>{VERSION} · {DATE}</h3>' in history.text, (history.path, 'missing release note')
+        for chapter in chapters:
+            page = parsed[ROOT / edition.path(chapter)]
+            source = (edition.content / page.path.name).read_text()
+            assert '{{evidence:' not in page.text, (page.path, 'unresolved evidence')
+            for filename in re.findall(r'{{evidence:([a-z-]+\.txt)}}', source):
+                output = (ROOT / 'verification' / filename).read_text()
+                lines = '\n'.join(line.rstrip() for line in output.split('\n'))
+                assert lines.strip() and f'<pre><code>{escape(lines)}</code></pre>' in page.text, (
+                    page.path, filename, 'missing or unformatted evidence')
+
+
 def check_screenshots():
     capture_dir = ROOT / 'assets/screenshots'
     manifest = json.loads((capture_dir / 'manifest.json').read_text())
@@ -144,10 +161,8 @@ def check_screenshots():
 
 def check_secrets(paths):
     env = ROOT / 'lab/.env'
-    if not env.exists():
-        return
     secrets = []
-    for line in env.read_text().splitlines():
+    for line in env.read_text().splitlines() if env.exists() else []:
         key, _, value = line.partition('=')
         if value and any(marker in key for marker in ('PASSWORD', 'TOKEN', 'KEY', 'PASSPHRASE')):
             secrets.append(value)
@@ -160,7 +175,9 @@ def check_secrets(paths):
         *(ROOT / edition.search_file for edition in EDITIONS),
     ]
     for path in sources:
-        assert not any(secret in path.read_text() for secret in secrets), (path, 'secret detected')
+        text = path.read_text()
+        assert not re.search(r'-----BEGIN [\w ]*PRIVATE KEY(?: BLOCK)?-----', text), (path, 'private key')
+        assert not any(secret in text for secret in secrets), (path, 'secret detected')
 
 
 def main():
@@ -175,9 +192,10 @@ def main():
     check_links(parsed)
     check_search(parsed, expected)
     check_disclosures(parsed)
+    check_evidence(parsed, expected)
     check_screenshots()
     check_secrets(paths)
-    print(f'PASS: {len(paths)} pages, matched translations and anchors, search indexes, privacy and licensing links, screenshots, and secret checks.')
+    print(f'PASS: {len(paths)} pages, matched translations and anchors, search indexes, privacy and licensing links, evidence, screenshots, and secret checks.')
 
 
 if __name__ == '__main__':

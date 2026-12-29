@@ -8,7 +8,7 @@
 
 ## 內容與版本
 
-繁中與英文版各有 18 篇教學、官方文件導讀與實測紀錄，包含可下載的 Compose、MISP JSON／STIX 2.1 範例與 Python 驗證程式。手冊版本以根目錄 `VERSION` 為準；每頁顯示手冊版本、MISP 版本及日期，更新紀錄位於[版本與實測頁](https://misp-zh.sectools.tw/chapters/13-verification.html#release-history)。
+繁中與英文版各有 19 篇教學、官方文件導讀與實測紀錄，包含可下載的 Compose、MISP JSON／STIX 2.1 範例與 Python 驗證程式。手冊版本以根目錄 `VERSION` 為準；每頁顯示手冊版本、MISP 版本及日期，更新紀錄位於[版本與實測頁](https://misp-zh.sectools.tw/chapters/13-verification.html#release-history)。
 
 2026-11-27 本機實測 MISP：`2.5.53`（misp-modules `3.1.6`、PyMISP `3.0.0`）。已驗證：
 
@@ -25,6 +25,16 @@
 MISP 登入、事件詳細頁與 OpenCTI 匯入報告的實際截圖存於 `assets/screenshots/`，附版本、日期、去識別說明與 SHA-256。原始紀錄在 `verification/`，執行方式見 [lab/README.md](lab/README.md)。本實驗採 `localhost:18081`；不要把它和教學網站網址混淆。上述 11 月紀錄的範圍為單機 2.5.53。
 
 2026-12-02 另用隔離環境驗證[一鍵部署](https://misp-zh.sectools.tw/chapters/15-quickstart.html)、[MISP → OpenCTI Connector](https://misp-zh.sectools.tw/chapters/16-opencti-bridge.html)，以及[用備份副本從 2.5.53 演練 3.0 資料庫遷移與還原 2.5](https://misp-zh.sectools.tw/chapters/17-misp-3-migration.html)。3.0 演練涵蓋離線 CLI、資料比對及 2.5 登入與 API 還原。 2026-12-03 另在 3.0 副本驗收 PHP-FPM 網頁登入、API 讀寫、六個 Worker 的健康狀態、虛構草稿的背景發布與關聯重建。 2026-12-11 再驗證 3.0 的附件與 GPG 復原、由 2.5.53 單向拉取、分發與去重，以及離線模組。 2026-12-14 補上受保護事件的匯入、未授權簽署更新的拒收、恢復授權後重拉，以及正式切換的驗收條件。
+
+## 雙站 HTTPS 同步與換證演練
+
+2026-12-29 新增[繁中教學](https://misp-zh.sectools.tw/chapters/18-https-sync.html)與[英文版](https://misp-zh.sectools.tw/en/chapters/18-https-sync.html)。瀏覽器內可以切換 CA 信任與主機名稱條件。要重現實測，可用 Python 3.9 以上與支援 `!reset` 的 Docker Compose，在儲存庫根目錄執行下列指令。
+
+```sh
+python3 lab/tls-sync/rehearse.py
+```
+
+兩台 MISP 2.5.53 使用獨立的虛構資料與帳密，透過內部網路測試四次 Pull。比對受信任的簽發者、主機名稱、憑證序號、事件版本、接收端 ID 和分發層級。結束時撤銷短效金鑰並移除這輪的兩個暫存專案、網路與資料卷。[下載實測紀錄](verification/https-sync.txt)。
 
 ## 學習進度與操作練習
 

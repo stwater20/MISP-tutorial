@@ -1,0 +1,17 @@
+# Only for the disposable two-peer exercise. The regular lab keeps its ports.
+services:
+  db:
+    restart: "no"
+  redis:
+    restart: "no"
+  misp-modules:
+    restart: "no"
+  misp-core:
+    restart: "no"
+  misp-nginx:
+    restart: "no"
+    ports: !reset []
+
+networks:
+  default:
+    internal: true

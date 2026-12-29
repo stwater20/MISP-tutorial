@@ -79,4 +79,5 @@ Console/cake AttributeValue verify</code></pre></div>
     </tbody>
   </table></div>
   <p>If recovery is needed, pause writes and outbound jobs and record the data that may have been written or transferred since cutover. Restore the tested set of code, database, files, and keys from the same recovery point. Reopen the old instance after it passes sign-in, API, and representative sync-scope checks.</p>
+  <p>Practice TLS troubleshooting with <a href="18-https-sync.html#run">two 2.5.53 instances and a certificate change</a>. Repeat acceptance checks with your target version and approved partner configuration before cutover.</p>
 </section>

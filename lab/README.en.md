@@ -18,6 +18,12 @@ docker compose up -d --wait --wait-timeout 900
 
 The initializer leaves an existing `.env` in place. Keep its encryption key with the data it protects. Read administrator credentials in a local editor and keep them out of logs and demonstrations.
 
+## Run the separate two-peer HTTPS exercise
+
+Run `python3 lab/tls-sync/rehearse.py` from the repository root with Python 3.9 or newer and Docker Compose supporting [`!reset`](https://docs.docker.com/reference/compose-file/merge/). The two 2.5.53 projects run ten services with independent credentials and volumes on internal networks with no published ports. The single-instance lab can stay off.
+
+The script tests an untrusted CA, installation of that CA, a hostname mismatch and a new certificate for the correct name. It checks the receiver after each Pull, revokes the temporary key and removes the disposable projects. If Docker stops unexpectedly, check the random project names printed at startup for leftovers. See the [two-peer chapter](https://misp-zh.sectools.tw/en/chapters/18-https-sync.html) and [recorded results](../verification/https-sync.txt).
+
 ## Verify the workflows
 
 Run these commands from `lab`. The host scripts use the Python standard library. The PyMISP check uses the version included in the core image.

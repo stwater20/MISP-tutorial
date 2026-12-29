@@ -3,6 +3,7 @@
   <p>The original tests ran on November 27, 2026 in the Asia/Taipei time zone. The local Docker environment was recreated with clean lab volumes before running the recorded checks. The data is fictional and uses reserved addresses.</p>
   <p>Coverage includes bringing up the five services, password and API authentication, event modeling and correlation, publication and detection queries, two formats of import, STIX export, workers and modules, Warninglists, PyMISP and Sightings, local organization visibility, persistence, and a MariaDB-only restore.</p>
   <div class="note"><strong>Test boundaries</strong><p>The recorded run was a single instance. Cross-instance synchronization, live external feeds, HTTPS or SSO, cross-version upgrades, and full disaster recovery were outside the run.</p></div>
+  <p>Later, separate labs covered <a href="17-misp-3-migration.html#recovery">cross-version recovery and sync</a> and <a href="18-https-sync.html#evidence">HTTPS certificate rotation</a>. Each records the versions and conditions tested.</p>
 </section>
 <section id="tested-environment">
   <h2>Align the environment before comparing results</h2>
@@ -106,6 +107,7 @@ python3 persistence-check.py</code></pre></div>
 </section>
 <section id="release-history">
   <h2>Handbook release history</h2>
+  <div class="release-note"><h3>v1.4.0 · 2026-12-29</h3><p>Added a <a href="18-https-sync.html">two-peer HTTPS and certificate rotation exercise</a>. Simulate trust checks in a browser or run four native pulls with one command to verify updates, distribution and cleanup.</p></div>
   <div class="release-note"><h3>v1.3.3 · 2026-12-14</h3><p>Verified protected-event import, rejection of an update from an unauthorized signer, and repeat pull after restoring trust. Added a cutover acceptance table. <a href="17-misp-3-migration.html#protected-sync">Protected synchronization evidence</a></p></div>
   <div class="release-note"><h3>v1.3.2 · 2026-12-11</h3><p>Verified attachment and GPG recovery, pull from 2.5 into 3.0, and local enrichment after migration. <a href="17-misp-3-migration.html#recovery">Recovery and sync evidence</a></p></div>
   <div class="release-note"><h3>v1.3.1 · 2026-12-03</h3><p>Verified web sign-in, API read-back, worker health, queued publication, and recorrelation on the isolated 3.0 copy. <a href="17-misp-3-migration.html#runtime">3.0 runtime checks</a></p></div>
